@@ -7,6 +7,8 @@ MODELES = ["CMCC_CM2_VHR4", "FGOALS_f3_H", "HiRAM_SIT_HR", "MRI_AGCM3_2_S",
            "EC_Earth3P_HR", "MPI_ESM1_2_XR", "NICAM16_8S"]
 DEBUT_SERIE = "1990-07-01"     # 1er juillet précédant la première campagne (1991)
 FIN_SERIE = "2050-12-31"       # à confirmer avec verifier_couverture (T14)
+# Racine des données : la même que le stockage Parquet (montée sur /data dans Docker)
+DONNEES = Path(os.environ.get("FLORA_DATA_DIR", "data"))
 PERIODES = [(1991, 2020), (2021, 2050), (2011, 2020), (2021, 2030), (2031, 2040), (2041, 2050)]
 
 

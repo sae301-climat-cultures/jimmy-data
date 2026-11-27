@@ -1,6 +1,6 @@
 """T15 · Rattache chaque commune d'un département au point de grille Open-Meteo qui la couvre.
 
-Usage : python -m outils.rattacher_communes --dept 77 [--sortie data/reference]
+Usage : python -m flora_data.outils.rattacher_communes --dept 77 [--sortie <FLORA_DATA_DIR>/reference]
 Méthode : pour le centre de chaque commune, un appel d'un jour à l'API renvoie les coordonnées
 du point de grille réellement utilisé. Coût : 1 appel par commune, mis en cache.
 Sorties : point_grille.csv et commune_point.csv (contratInterface §4).
@@ -12,9 +12,9 @@ from pathlib import Path
 
 import requests
 
-from app.services.export_series import ecrire_csv, id_point
-from app.services.openmeteo_client import ClientOpenMeteo, QuotaDepasse
-from outils._commun import charger_env, configurer_logs
+from flora_data.export_series import ecrire_csv, id_point
+from flora_data.adaptateurs.openmeteo_client import ClientOpenMeteo, QuotaDepasse
+from flora_data.outils._commun import DONNEES, charger_env, configurer_logs
 
 URL_COMMUNES = "https://geo.api.gouv.fr/departements/{dept}/communes"
 MODELE_REFERENCE = "MRI_AGCM3_2_S"   # grille supposée commune aux modèles : à vérifier (T14)
@@ -41,7 +41,7 @@ def communes_du_departement(dept: str) -> list[dict]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dept", default="77")
-    ap.add_argument("--sortie", default="data/reference")
+    ap.add_argument("--sortie", default=str(DONNEES / "reference"))
     args = ap.parse_args()
     charger_env(); configurer_logs()
 

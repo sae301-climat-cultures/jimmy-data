@@ -216,3 +216,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# FLORA-Data : séries, téléchargements bruts et caches (des centaines de Go, jamais dans Git)
+data/
+cache/
+*.parquet
+*.nc

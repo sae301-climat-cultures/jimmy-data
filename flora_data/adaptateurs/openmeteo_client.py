@@ -67,8 +67,10 @@ class ClientOpenMeteo:
         self.nb_appels_reseau = 0
 
     @classmethod
-    def depuis_environnement(cls, dossier_cache: str | os.PathLike = "cache/openmeteo") -> "ClientOpenMeteo":
+    def depuis_environnement(cls, dossier_cache: str | os.PathLike | None = None) -> "ClientOpenMeteo":
         """Construit le client avec la clé lue dans OPENMETEO_API_KEY (fichier .env)."""
+        if dossier_cache is None:
+            dossier_cache = Path(os.environ.get("FLORA_DATA_DIR", "data")) / "cache" / "openmeteo"
         return cls(dossier_cache, cle_api=os.environ.get("OPENMETEO_API_KEY"))
 
     # ------------------------------------------------------------------ public

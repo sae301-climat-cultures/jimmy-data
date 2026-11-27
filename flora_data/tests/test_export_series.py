@@ -1,9 +1,9 @@
 """Export au format E1/E3 (contratInterface §3 et §5) et rattachement des communes (§4)."""
 import csv
 
-from app.services.export_series import (COLONNES_E1, bilan_completude, ecrire_csv, id_point,
+from flora_data.export_series import (COLONNES_E1, bilan_completude, ecrire_csv, id_point,
                                         jours, lignes_e1, plage_periode)
-from tests.test_openmeteo_client import FausseReponse, FausseSession, reponse_api
+from flora_data.tests.test_openmeteo_client import FausseReponse, FausseSession, reponse_api
 
 
 def test_1_csv_conforme_au_contrat(tmp_path):
@@ -71,7 +71,7 @@ def test_bilan_trous_et_hors_plage():
 
 
 def test_12_deux_communes_meme_point(tmp_path, monkeypatch):
-    import outils.rattacher_communes as rc
+    import flora_data.outils.rattacher_communes as rc
     communes = [
         {"nom": "Melun", "code": "77288", "codeDepartement": "77", "centre": {"coordinates": [2.6608, 48.5394]}},
         {"nom": "Saint-Fargeau-Ponthierry", "code": "77407", "codeDepartement": "77",

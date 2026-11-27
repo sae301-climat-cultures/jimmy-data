@@ -1,5 +1,5 @@
 # Image du service FLORA-Data : API locale (gunicorn) et outils d'import.
-# Construite depuis la racine du dépôt : docker compose build flora-data
+# Construite depuis la racine du dépôt : docker compose build
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 FLORA_DATA_DIR=/data

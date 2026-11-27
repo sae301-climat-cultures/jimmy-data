@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from typing import Iterable
 
-from app.services.openmeteo_client import VARIABLES
+from flora_data.adaptateurs.openmeteo_client import VARIABLES
 
 SOURCE = "OPEN_METEO"
 SCENARIO = "HIGHRESMIP"

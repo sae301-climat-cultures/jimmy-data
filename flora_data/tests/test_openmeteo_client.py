@@ -5,7 +5,7 @@ import logging
 import pytest
 import requests
 
-from app.services.openmeteo_client import (ClientOpenMeteo, ParametreInvalide, QuotaDepasse,
+from flora_data.adaptateurs.openmeteo_client import (ClientOpenMeteo, ParametreInvalide, QuotaDepasse,
                                            ReponseInvalide, ServiceIndisponible)
 
 CLE = "CLE-SECRETE-123"
@@ -151,7 +151,7 @@ def test_11_arret_pendant_ecriture_sans_fichier_partiel(tmp_path, monkeypatch):
 
     def plante(*a, **k):
         raise KeyboardInterrupt
-    monkeypatch.setattr("app.services.openmeteo_client.json.dump", plante)
+    monkeypatch.setattr("flora_data.adaptateurs.openmeteo_client.json.dump", plante)
     with pytest.raises(KeyboardInterrupt):
         appel(c)
     assert fichiers_cache(tmp_path) == []

@@ -1,10 +1,10 @@
 """T16 · Télécharge les séries d'un ensemble de points × modèles et les exporte au format E1 et E3.
 
 Usage :
-  python -m outils.telecharger_series --points P_48.54_2.66 --modeles MRI_AGCM3_2_S FGOALS_f3_H   (échantillon)
-  python -m outils.telecharger_series                                                             (tout le 77)
-Entrée : data/reference/point_grille.csv (produit par rattacher_communes).
-Sorties : data/series/serie_*.csv et data/series/bilan_completude.csv (ignorés par Git).
+  python -m flora_data.outils.telecharger_series --points P_48.54_2.66 --modeles MRI_AGCM3_2_S FGOALS_f3_H   (échantillon)
+  python -m flora_data.outils.telecharger_series                                                             (tout le 77)
+Entrée : <FLORA_DATA_DIR>/reference/point_grille.csv (produit par rattacher_communes).
+Sorties : <FLORA_DATA_DIR>/export/openmeteo/serie_*.csv et bilan_completude.csv (ignorés par Git).
 Coût : ≈ 1 580 appels pondérés par point × modèle ; le cache permet de reprendre après un arrêt.
 """
 import argparse
@@ -12,11 +12,11 @@ import csv
 import logging
 from pathlib import Path
 
-from app.services.export_series import (COLONNES_E1, COLONNES_E3, bilan_completude, ecrire_csv,
+from flora_data.export_series import (COLONNES_E1, COLONNES_E3, bilan_completude, ecrire_csv,
                                         lignes_e1, nom_fichier_serie)
-from app.services.openmeteo_client import (ClientOpenMeteo, ParametreInvalide, QuotaDepasse,
+from flora_data.adaptateurs.openmeteo_client import (ClientOpenMeteo, ParametreInvalide, QuotaDepasse,
                                            ReponseInvalide, ServiceIndisponible)
-from outils._commun import DEBUT_SERIE, FIN_SERIE, MODELES, PERIODES, charger_env, configurer_logs
+from flora_data.outils._commun import DONNEES, DEBUT_SERIE, FIN_SERIE, MODELES, PERIODES, charger_env, configurer_logs
 
 log = logging.getLogger(__name__)
 
@@ -25,8 +25,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--points", nargs="*", help="id_point à traiter (défaut : tous)")
     ap.add_argument("--modeles", nargs="*", default=MODELES)
-    ap.add_argument("--reference", default="data/reference/point_grille.csv")
-    ap.add_argument("--sortie", default="data/series")
+    ap.add_argument("--reference", default=str(DONNEES / "reference" / "point_grille.csv"))
+    ap.add_argument("--sortie", default=str(DONNEES / "export" / "openmeteo"))
     ap.add_argument("--fin", default=FIN_SERIE)
     args = ap.parse_args()
     charger_env(); configurer_logs()
