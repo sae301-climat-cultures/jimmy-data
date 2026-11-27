@@ -4,7 +4,8 @@ Usage : python -m flora_data.outils.verifier_couverture
 Coût : 7 appels légers (moins de 2 semaines de données chacun).
 """
 from flora_data.adaptateurs.openmeteo_client import ClientOpenMeteo, ErreurOpenMeteo, valider_reponse
-from flora_data.outils._commun import MODELES, charger_env, configurer_logs
+from flora_data.adaptateurs.open_meteo import MODELES
+from flora_data.outils._commun import charger_env, configurer_logs
 
 LAT, LON = 48.54, 2.66        # Melun, comme au J1
 

@@ -3,13 +3,14 @@ import logging
 import os
 from pathlib import Path
 
-MODELES = ["CMCC_CM2_VHR4", "FGOALS_f3_H", "HiRAM_SIT_HR", "MRI_AGCM3_2_S",
-           "EC_Earth3P_HR", "MPI_ESM1_2_XR", "NICAM16_8S"]
-DEBUT_SERIE = "1990-07-01"     # 1er juillet précédant la première campagne (1991)
-FIN_SERIE = "2050-12-31"       # à confirmer avec verifier_couverture (T14)
 # Racine des données : la même que le stockage Parquet (montée sur /data dans Docker)
 DONNEES = Path(os.environ.get("FLORA_DATA_DIR", "data"))
-PERIODES = [(1991, 2020), (2021, 2050), (2011, 2020), (2021, 2030), (2031, 2040), (2041, 2050)]
+
+# Zones d'import des sources sur fichiers (degrés, longitudes en -180..180)
+ZONES = {
+    "france": {"sud": 41.0, "nord": 51.5, "ouest": -5.5, "est": 10.0},
+    "77": {"sud": 48.1, "nord": 49.2, "ouest": 2.35, "est": 3.6},     # Seine-et-Marne, pour un premier essai
+}
 
 
 def charger_env(fichier: str = ".env") -> None:
@@ -25,4 +26,4 @@ def charger_env(fichier: str = ".env") -> None:
 
 
 def configurer_logs() -> None:
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")

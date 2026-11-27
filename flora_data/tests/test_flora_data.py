@@ -109,6 +109,9 @@ def test_calendrier_360_jours(tmp_path):
     sim = Simulation("NEX_GDDP", MODELE, "SSP245")
     serie = sto.lire_serie(sim, sto.points("NEX_GDDP")["id_point"].iloc[0])
     assert len(serie) == 358            # 12 mois de 30 jours, moins les 29 et 30 février qui n'existent pas en 2050
+    meta = sto.meta(sim)
+    assert meta["calendrier"] == "360_day" and meta["jours_hors_calendrier_2050_2050"] == 2
+    assert meta["membres"] == {"ssp245": "r1i1p1f1"}
 
 
 def test_stockage_refuse_les_chemins(tmp_path):

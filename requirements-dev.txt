@@ -1,0 +1,3 @@
+# Développement : dépendances du service + tests
+-r flora_data/requirements.txt
+pytest>=8

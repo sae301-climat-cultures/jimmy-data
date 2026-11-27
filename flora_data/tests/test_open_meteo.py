@@ -1,8 +1,10 @@
-"""Export au format E1/E3 (contratInterface §3 et §5) et rattachement des communes (§4)."""
+"""Adaptateur Open-Meteo : export E1/E3 (contratInterface §3 et §5), stockage, rattachement des communes (§4)."""
 import csv
 
-from flora_data.export_series import (COLONNES_E1, bilan_completude, ecrire_csv, id_point,
-                                        jours, lignes_e1, plage_periode)
+from flora_data.adaptateurs.open_meteo import (bilan_completude, id_point, importer_reponse, jours, lignes_e1)
+from flora_data.export import COLONNES_E1, ecrire_csv
+from flora_data.periodes import plage_periode
+from flora_data.stockage import Simulation, Stockage
 from flora_data.tests.test_openmeteo_client import FausseReponse, FausseSession, reponse_api
 
 
@@ -88,3 +90,22 @@ def test_12_deux_communes_meme_point(tmp_path, monkeypatch):
     with open(tmp_path / "commune_point.csv", encoding="utf-8") as f:
         lignes = list(csv.DictReader(f, delimiter=";"))
     assert {l["id_point"] for l in lignes} == {"P_48.54_2.66"} and len(lignes) == 2
+
+
+def test_rattachement_ecrit_la_source(tmp_path, monkeypatch):
+    test_12_deux_communes_meme_point(tmp_path, monkeypatch)
+    with open(tmp_path / "commune_point.csv", encoding="utf-8") as f:
+        assert {l["source"] for l in csv.DictReader(f, delimiter=";")} == {"OPEN_METEO"}
+    with open(tmp_path / "point_grille.csv", encoding="utf-8") as f:
+        assert next(csv.DictReader(f, delimiter=";"))["altitude_m"] == "60.0"
+
+
+def test_reponse_importee_dans_le_stockage(tmp_path):
+    sto = Stockage(tmp_path)
+    rep = reponse_api(time=["2049-01-02", "2049-01-01", "2049-01-02"])
+    pid = importer_reponse(sto, rep, "MRI_AGCM3_2_S")
+    sim = Simulation("OPEN_METEO", "MRI_AGCM3_2_S", "HIGHRESMIP")
+    serie = sto.lire_serie(sim, pid)
+    assert list(serie["date"].astype(str)) == ["2049-01-01", "2049-01-02"]       # doublon écarté, tri
+    assert sto.points("OPEN_METEO")["altitude_m"].iloc[0] == 60.0
+    assert sto.meta(sim)["calendrier"] == "standard"

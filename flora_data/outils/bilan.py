@@ -1,0 +1,75 @@
+"""Bilan de complétude E3 de toutes les séries du stockage, quelle que soit leur source.
+
+Usage :
+  python -m flora_data.outils.bilan                               toutes les simulations
+  python -m flora_data.outils.bilan --source NEX_GDDP             une source
+  python -m flora_data.outils.bilan --periodes 2051-2080 2071-2100   périodes en plus de dim_horizon
+Sorties :
+  - <FLORA_DATA_DIR>/bilans/<source>/<scenario>/<modele>.parquet  (servi par l'API : GET /bilans)
+  - <FLORA_DATA_DIR>/export/bilan_completude.csv                  (E3, toutes simulations)
+Seules les périodes qui recoupent une série sont évaluées. Les valeurs ne sont jamais modifiées.
+"""
+import argparse
+import logging
+
+import pandas as pd
+
+from flora_data import qualite
+from flora_data.export import COLONNES_E3, ecrire_csv
+from flora_data.outils._commun import DONNEES, configurer_logs
+from flora_data.periodes import HORIZONS, lire_libelle
+from flora_data.stockage import Simulation, Stockage
+
+log = logging.getLogger(__name__)
+
+
+def bilan_simulation(stockage: Stockage, sim: Simulation, periodes: list[tuple[int, int]]) -> pd.DataFrame:
+    cal = stockage.meta(sim).get("calendrier", "standard")
+    lignes = []
+    for pid in stockage.points_de(sim):
+        serie = stockage.lire_serie(sim, pid)
+        for a, b in qualite.periodes_couvertes(serie, periodes):
+            lignes.append(qualite.bilan(serie, id_point=pid, source=sim.source, modele=sim.modele,
+                                        scenario=sim.scenario, annee_debut=a, annee_fin=b, calendrier=cal))
+    return pd.DataFrame(lignes, columns=COLONNES_E3)
+
+
+def resumer(df: pd.DataFrame) -> dict:
+    niveaux = df["t_dates"].map(qualite.niveau).value_counts().to_dict() if not df.empty else {}
+    return {"lignes": len(df), "incoherences": int(df["n_incoherences"].sum()) if not df.empty else 0, **niveaux}
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--source")
+    ap.add_argument("--modele")
+    ap.add_argument("--scenario")
+    ap.add_argument("--periodes", nargs="*", default=[], help="AAAA-AAAA, en plus des horizons de la base")
+    args = ap.parse_args()
+    configurer_logs()
+    try:
+        periodes = list(dict.fromkeys(HORIZONS + [lire_libelle(p) for p in args.periodes]))
+    except ValueError as e:
+        raise SystemExit(str(e))
+
+    stockage = Stockage()
+    sims = [s for s in stockage.simulations()
+            if (args.source in (None, s.source)) and (args.modele in (None, s.modele))
+            and (args.scenario in (None, s.scenario))]
+    if not sims:
+        raise SystemExit("Aucune simulation dans le stockage pour ces critères.")
+    for sim in sims:
+        df = bilan_simulation(stockage, sim, periodes)
+        stockage.ecrire_bilans(sim, df)
+        log.info("%s %s %s : %s", sim.source, sim.modele, sim.scenario, resumer(df))
+
+    tous = [stockage.bilans(s) for s in stockage.simulations()]
+    tous = [t for t in tous if not t.empty]
+    if tous:
+        ecrire_csv(DONNEES / "export" / "bilan_completude.csv",
+                   pd.concat(tous).to_dict(orient="records"), COLONNES_E3)
+        log.info("E3 écrit : %s", DONNEES / "export" / "bilan_completude.csv")
+
+
+if __name__ == "__main__":
+    main()

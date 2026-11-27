@@ -1,24 +1,35 @@
 # FLORA-Data
 
-Extraction des séries climatiques et API locale de FLORA2050. Chaque source a son adaptateur, qui
-importe les données dans un stockage Parquet commun au format E1 du contrat. L'API sert ensuite ces séries.
+Extraction des séries climatiques de FLORA2050, contrôle qualité et API locale. Chaque source a son
+adaptateur, qui importe les données dans un stockage Parquet commun au format E1 du contrat.
+Un contrôle qualité commun produit le bilan E3, et l'API sert les séries et les bilans.
 
 **Dépôt séparé de l'application web** (`sae301-climat-cultures`, sur GitHub) et **local uniquement**.
 Les deux dépôts ne communiquent que par le **contrat d'interface**
 (`sae301-climat-cultures/docs/conception/contratInterface.md`, formats E1 à E3) et par l'API ci-dessous.
 Si un format change, on modifie d'abord le contrat, puis les deux dépôts.
-Conception du service : `architecture.md` §3.4 et `noteConception.md` §8, dans le dépôt de l'application.
+
+## Sources
+
+| Source | Accès | Adaptateur | État |
+|---|---|---|---|
+| Open-Meteo Climate | API HTTP, quota d'appels | `adaptateurs/open_meteo.py` et `openmeteo_client.py` | Codé, testé, en attente des vrais appels |
+| NEX-GDDP-CMIP6 (NASA) | THREDDS, découpe France, sans compte | `adaptateurs/nex_gddp.py` | Codé, testé, en attente du 1er téléchargement |
+| DRIAS-2020 (Météo-France) | Commande sur le portail, compte obligatoire | `adaptateurs/drias.py` | Codé sur les conventions CORDEX/DRIAS, **à valider sur un vrai export** |
+
+Règle R8 : une simulation = source × modèle × scénario. Elles ne sont jamais mélangées.
 
 ## Contenu
 
 | Chemin | Rôle |
 |---|---|
-| `flora_data/stockage.py` | Stockage Parquet, un fichier par point × simulation, au format E1 |
-| `flora_data/adaptateurs/nex_gddp.py` | NEX-GDDP-CMIP6 : découpe France via THREDDS, conversion des unités, calendriers |
-| `flora_data/adaptateurs/openmeteo_client.py` | Client Open-Meteo : cache, nouveaux essais, quota |
-| `flora_data/export_series.py` | Export CSV E1 et bilan de complétude E3 |
-| `flora_data/outils/` | Lignes de commande Open-Meteo : couverture, rattachement des communes, téléchargement |
-| `flora_data/telecharger_nex.py` | Ligne de commande NEX-GDDP |
+| `flora_data/stockage.py` | Stockage Parquet : séries, catalogue des points, métadonnées, bilans |
+| `flora_data/qualite.py` | **Contrôle qualité commun** : bilan E3 de n'importe quelle série |
+| `flora_data/periodes.py` | Périodes de lecture, copie de `dim_horizon` |
+| `flora_data/rattachement.py` | Rattachement commune × source → point (E2) |
+| `flora_data/export.py` | Écriture des CSV E1, E2 et E3 |
+| `flora_data/adaptateurs/` | Une source → séries E1 dans le stockage |
+| `flora_data/outils/` | Lignes de commande (import, rattachement, bilan) |
 | `flora_data/api.py` | API locale |
 
 ## Démarrer (PC de développement ou serveur, avec Docker)
@@ -27,32 +38,65 @@ Conception du service : `architecture.md` §3.4 et `noteConception.md` §8, dans
    par exemple `D:/flora-data`. Il faut jusqu'à ~300 Go pour la France.
 2. `docker compose up -d --build` lance l'API sur http://127.0.0.1:8200/sante.
 
-Toutes les données vont dans `FLORA_DATA_HOTE` (`/data` dans les conteneurs) :
+Toutes les données vont dans `FLORA_DATA_HOTE` (`/data` dans les conteneurs), jamais dans Git :
 
 ```
 series/<source>/<scenario>/<modele>/<id_point>.parquet   séries normalisées (E1), lues par l'API
 catalogue/points_<source>.parquet                         points de grille de chaque source
-brut/nex/                 découpes NetCDF téléchargées (reprise après arrêt)
-cache/openmeteo/          réponses Open-Meteo en cache
-reference/                point_grille.csv, commune_point.csv (E2)
-export/openmeteo/         exports CSV Open-Meteo et bilan_completude.csv (E3)
+meta/<source>/<scenario>/<modele>.json                    calendrier du modèle, fichiers, jours écartés
+bilans/<source>/<scenario>/<modele>.parquet               bilan de complétude (E3)
+brut/nex/        découpes NetCDF NEX téléchargées (reprise après arrêt)
+brut/drias/      fichiers NetCDF commandés sur le portail DRIAS (à déposer ici)
+cache/openmeteo/ réponses Open-Meteo en cache
+reference/<SOURCE>/   point_grille.csv, commune_point.csv (E2)
+export/          bilan_completude.csv (E3, toutes sources) ; export/openmeteo/ : CSV E1 Open-Meteo
 ```
 
-## Importer NEX-GDDP-CMIP6
+Dans les commandes ci-dessous, `outils` est le conteneur ponctuel : `docker compose run --rm outils python -m …`.
 
-Premier essai, volontairement petit : un modèle, un scénario, deux ans, la Seine-et-Marne.
+## Le pipeline, source par source
+
+**NEX-GDDP-CMIP6.** Premier essai, volontairement petit : un modèle, un scénario, deux ans, la Seine-et-Marne.
 ```
-docker compose run --rm outils python -m flora_data.telecharger_nex --modeles MRI-ESM2-0 --scenarios ssp245 --debut 2049 --fin 2050 --zone 77
+python -m flora_data.outils.telecharger_nex --modeles MRI-ESM2-0 --scenarios ssp245 --debut 2049 --fin 2050 --zone 77
 ```
 Une fois le volume et la durée mesurés : `--zone france --debut 1990 --fin 2100`, avec plusieurs modèles et les deux scénarios.
 
-## Importer Open-Meteo
+**DRIAS-2020.** Commander sur le portail les données quotidiennes corrigées (tasmin, tasmax, tas et prtot
+en « Adjust »), en NetCDF, historique et RCP. Déposer les fichiers dans `brut/drias/`, puis :
+```
+python -m flora_data.outils.importer_drias --zone 77
+```
+Si le modèle ou le scénario n'est ni dans les attributs du fichier ni dans son nom : `--modele` et `--scenario`.
 
+**Open-Meteo.**
 ```
-docker compose run --rm outils python -m flora_data.outils.verifier_couverture
-docker compose run --rm outils python -m flora_data.outils.rattacher_communes --dept 77
-docker compose run --rm outils python -m flora_data.outils.telecharger_series
+python -m flora_data.outils.verifier_couverture
+python -m flora_data.outils.rattacher_communes --source OPEN_METEO --dept 77
+python -m flora_data.outils.telecharger_openmeteo
 ```
+
+**Ensuite, pour chaque source :**
+```
+python -m flora_data.outils.rattacher_communes --source NEX_GDDP --dept 77    (ou DRIAS)
+python -m flora_data.outils.bilan                                             (toutes les simulations)
+```
+
+## Contrôle qualité (E3)
+
+`qualite.bilan()` s'applique à toutes les sources, pour chaque point × simulation × période de `dim_horizon`
+couverte au moins un an. Les valeurs ne sont **jamais corrigées** : elles sont comptées et décrites.
+
+| Contrôle | Champs E3 |
+|---|---|
+| Jours attendus (bissextiles comprises), présents, doublons, hors plage | `n_attendues`, `n_presentes`, `n_doublons`, `n_hors_plage`, `t_dates` |
+| Part des jours renseignés, variable par variable | `t_t_min`, `t_t_max`, `t_t_moy`, `t_precip` |
+| Cohérence : `t_min > t_max`, `t_moy` hors `[t_min ; t_max]`, `precip < 0` | `n_incoherences`, `commentaire` |
+| Vraisemblance : température hors [-60 ; 60] °C, precip > 500 mm/jour (erreur d'unité) | `n_incoherences`, `commentaire` |
+| Calendrier du modèle (360 jours, sans 29 février) : jours absents par construction | `commentaire` |
+
+Les seuils de lecture sont ceux de `param_calcul` : 93 % pour CALCULABLE et 86 % pour AVEC_RESERVE.
+L'outil `bilan` affiche la répartition par simulation.
 
 ## API
 
@@ -62,6 +106,7 @@ docker compose run --rm outils python -m flora_data.outils.telecharger_series
 | `GET /simulations` | Combinaisons source × modèle × scénario disponibles |
 | `GET /points?source=NEX_GDDP` | Points de grille de la source |
 | `GET /series?source=NEX_GDDP&modele=MRI-ESM2-0&scenario=SSP245&id_point=P_48.625_2.625&debut=2041-01-01&fin=2050-12-31` | Série au format E1, en CSV (`&format=json` pour du JSON) |
+| `GET /bilans?source=NEX_GDDP&modele=MRI-ESM2-0&scenario=SSP245[&id_point=…][&periode=2041-2050]` | Bilan E3, en CSV ou JSON |
 | `GET /evaluation`, `GET /cycle` | 501 tant que le moteur phénologique n'est pas intégré |
 
 Les paramètres sont vérifiés contre le catalogue réel. Le débit est limité par adresse IP
@@ -69,15 +114,21 @@ Les paramètres sont vérifiés contre le catalogue réel. Le débit est limité
 
 ## Tests
 
-`pytest` à la racine. Les tests tournent sans réseau : les serveurs de la NASA et d'Open-Meteo sont simulés.
+```
+pip install -r requirements-dev.txt
+pytest
+```
+Les tests tournent sans réseau : la NASA, Open-Meteo et les fichiers DRIAS sont simulés.
 
 ## À vérifier au premier vrai téléchargement
 
-- La découpe en deux morceaux de longitude (grille de 0 à 360°) est-elle bien acceptée par le service NetcdfSubset ?
-- Le volume et la durée pour un modèle sur la France, avant de lancer les 34.
+- NEX : la découpe en deux morceaux de longitude (grille de 0 à 360°) est-elle bien acceptée par NetcdfSubset ?
+  Combien de volume et de temps faut-il pour un modèle sur la France, avant de lancer les 34 ?
+- DRIAS : les noms de variables, les attributs globaux, la grille (y, x) et les unités d'un vrai export.
+  Quelle mémoire et quel temps faut-il pour la France (`--bloc-annees` règle la mémoire) ?
+- Open-Meteo : la dernière date servie par modèle (`verifier_couverture`, T14).
 
 ## Reste à faire
 
-- Bilan de complétude E3 commun à toutes les sources. Aujourd'hui, seul Open-Meteo en produit un, NEX-GDDP non.
-- Adaptateur DRIAS-2020, qui attend le compte sur le portail DRIAS.
 - `/evaluation` et `/cycle`, qui attendent le moteur phénologique.
+- DRIAS au format texte (CSV du portail), si le NetCDF n'est pas proposé pour certaines variables.

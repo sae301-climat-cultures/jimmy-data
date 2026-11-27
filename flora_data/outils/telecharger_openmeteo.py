@@ -1,0 +1,74 @@
+"""T16 · Télécharge les séries Open-Meteo d'un ensemble de points × modèles.
+
+Usage :
+  python -m flora_data.outils.telecharger_openmeteo --points P_48.54_2.66 --modeles MRI_AGCM3_2_S FGOALS_f3_H   (échantillon)
+  python -m flora_data.outils.telecharger_openmeteo                                                             (tout le 77)
+Entrée : <FLORA_DATA_DIR>/reference/OPEN_METEO/point_grille.csv (produit par rattacher_communes).
+Sorties :
+  - stockage Parquet (servi par l'API FLORA-Data, comme les autres sources) ;
+  - <FLORA_DATA_DIR>/export/openmeteo/serie_*.csv (E1) et bilan_completude.csv (E3, sur la réponse brute).
+Coût : environ 1 580 appels pondérés par point × modèle ; le cache permet de reprendre après un arrêt.
+"""
+import argparse
+import csv
+import logging
+from pathlib import Path
+
+from flora_data.adaptateurs import open_meteo as om
+from flora_data.adaptateurs.openmeteo_client import (ClientOpenMeteo, ParametreInvalide, QuotaDepasse,
+                                                     ReponseInvalide, ServiceIndisponible)
+from flora_data.export import COLONNES_E1, COLONNES_E3, ecrire_csv
+from flora_data.outils._commun import DONNEES, charger_env, configurer_logs
+from flora_data.periodes import HORIZONS
+from flora_data.stockage import Stockage
+
+log = logging.getLogger(__name__)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--points", nargs="*", help="id_point à traiter (défaut : tous)")
+    ap.add_argument("--modeles", nargs="*", default=om.MODELES)
+    ap.add_argument("--reference", default=str(DONNEES / "reference" / om.SOURCE / "point_grille.csv"))
+    ap.add_argument("--sortie", default=str(DONNEES / "export" / "openmeteo"))
+    ap.add_argument("--fin", default=om.FIN_SERIE)
+    args = ap.parse_args()
+    charger_env(); configurer_logs()
+
+    inconnus = set(args.modeles) - set(om.MODELES)
+    if inconnus:
+        raise SystemExit(f"Modèles inconnus : {', '.join(sorted(inconnus))}")
+    with open(args.reference, encoding="utf-8") as f:
+        points = list(csv.DictReader(f, delimiter=";"))
+    if args.points:
+        points = [p for p in points if p["id_point"] in set(args.points)]
+    if not points:
+        raise SystemExit("Aucun point à traiter.")
+
+    client, stockage = ClientOpenMeteo.depuis_environnement(), Stockage()
+    sortie, bilans = Path(args.sortie), []
+    for p in points:
+        for m in args.modeles:
+            try:
+                r = client.serie_journaliere(float(p["lat_api"]), float(p["lon_api"]), om.DEBUT_SERIE, args.fin, m)
+            except QuotaDepasse:
+                log.error("Quota dépassé après %d appels réseau : relancer plus tard (reprise par le cache).",
+                          client.nb_appels_reseau)
+                break
+            except (ParametreInvalide, ReponseInvalide, ServiceIndisponible) as e:
+                log.error("%s × %s ignoré : %s", p["id_point"], m, e)
+                continue
+            ecrire_csv(sortie / om.nom_fichier_serie(p["id_point"], m), om.lignes_e1(r, m), COLONNES_E1)
+            om.importer_reponse(stockage, r, m)
+            bilans += [om.bilan_completude(r, m, a, b) for a, b in HORIZONS]
+            log.info("%s × %s exporté", p["id_point"], m)
+        else:
+            continue
+        break
+    if bilans:
+        ecrire_csv(sortie / "bilan_completude.csv", bilans, COLONNES_E3)
+    log.info("Terminé : %d appels réseau, le reste venait du cache.", client.nb_appels_reseau)
+
+
+if __name__ == "__main__":
+    main()

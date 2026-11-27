@@ -1,55 +1,40 @@
-"""T15 · Rattache chaque commune d'un département au point de grille Open-Meteo qui la couvre.
+"""T15 · Rattache chaque commune d'un département à son point de grille, pour une source donnée.
 
-Usage : python -m flora_data.outils.rattacher_communes --dept 77 [--sortie <FLORA_DATA_DIR>/reference]
-Méthode : pour le centre de chaque commune, un appel d'un jour à l'API renvoie les coordonnées
-du point de grille réellement utilisé. Coût : 1 appel par commune, mis en cache.
-Sorties : point_grille.csv et commune_point.csv (contratInterface §4).
+Usage :
+  python -m flora_data.outils.rattacher_communes --source OPEN_METEO --dept 77
+  python -m flora_data.outils.rattacher_communes --source NEX_GDDP --dept 77     (après l'import NEX)
+  python -m flora_data.outils.rattacher_communes --source DRIAS --dept 77        (après l'import DRIAS)
+Méthode :
+  - OPEN_METEO : un appel d'un jour au centre de chaque commune ; l'API renvoie le point qu'elle utilise
+    réellement (1 appel par commune, mis en cache) ;
+  - NEX_GDDP, DRIAS : point du catalogue importé le plus proche du centre de la commune.
+Sorties (contratInterface §4, E2), dans <FLORA_DATA_DIR>/reference/<SOURCE>/ :
+  point_grille.csv et commune_point.csv.
 """
 import argparse
 import logging
-import math
 from pathlib import Path
 
-import requests
+import pandas as pd
 
-from flora_data.export_series import ecrire_csv, id_point
+from flora_data import rattachement
+from flora_data.adaptateurs.open_meteo import SOURCE as OPEN_METEO, id_point
 from flora_data.adaptateurs.openmeteo_client import ClientOpenMeteo, QuotaDepasse
+from flora_data.export import COLONNES_E2_COMMUNES, COLONNES_E2_POINTS, ecrire_csv
 from flora_data.outils._commun import DONNEES, charger_env, configurer_logs
+from flora_data.stockage import Stockage
 
-URL_COMMUNES = "https://geo.api.gouv.fr/departements/{dept}/communes"
-MODELE_REFERENCE = "MRI_AGCM3_2_S"   # grille supposée commune aux modèles : à vérifier (T14)
+MODELE_REFERENCE = "MRI_AGCM3_2_S"   # grille supposée commune aux modèles Open-Meteo : à vérifier (T14)
+SOURCES = ["OPEN_METEO", "NEX_GDDP", "DRIAS"]
 log = logging.getLogger(__name__)
 
-
-def distance_km(lat1, lon1, lat2, lon2) -> float:
-    r = 6371.0
-    p1, p2 = math.radians(lat1), math.radians(lat2)
-    dp, dl = p2 - p1, math.radians(lon2 - lon1)
-    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
-    return 2 * r * math.asin(math.sqrt(a))
+# Conservé pour les tests et la compatibilité : la fonction vit dans flora_data.rattachement
+communes_du_departement = rattachement.communes_du_departement
 
 
-def communes_du_departement(dept: str) -> list[dict]:
-    if not dept.isalnum() or len(dept) > 3:
-        raise ValueError(f"Code département invalide : {dept}")
-    r = requests.get(URL_COMMUNES.format(dept=dept),
-                     params={"fields": "nom,code,centre,codeDepartement", "format": "json"}, timeout=30)
-    r.raise_for_status()
-    return r.json()
-
-
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--dept", default="77")
-    ap.add_argument("--sortie", default=str(DONNEES / "reference"))
-    args = ap.parse_args()
-    charger_env(); configurer_logs()
-
+def _open_meteo(communes: list[dict]) -> tuple[pd.DataFrame, list[dict]]:
     client = ClientOpenMeteo.depuis_environnement()
-    communes = communes_du_departement(args.dept)
-    log.info("%d communes dans le %s", len(communes), args.dept)
-
-    points, rattachements = {}, []
+    points, lignes = {}, []
     for c in communes:
         lon_c, lat_c = c["centre"]["coordinates"]
         try:
@@ -58,22 +43,43 @@ def main() -> None:
             log.error("Quota dépassé : relancer plus tard, le cache reprendra où on s'est arrêté.")
             raise SystemExit(1)
         pid = id_point(r["latitude"], r["longitude"])
-        points[pid] = {"id_point": pid, "lat_api": r["latitude"], "lon_api": r["longitude"],
-                       "altitude_m": r.get("elevation", "")}
-        rattachements.append({
+        points[pid] = {"id_point": pid, "lat": r["latitude"], "lon": r["longitude"], "altitude_m": r.get("elevation")}
+        lignes.append({
             "code_insee": c["code"], "nom": c["nom"], "code_dept": c["codeDepartement"],
-            "lat_centre": round(lat_c, 4), "lon_centre": round(lon_c, 4), "id_point": pid,
-            "distance_km": round(distance_km(lat_c, lon_c, r["latitude"], r["longitude"]), 2),
+            "lat_centre": round(lat_c, 4), "lon_centre": round(lon_c, 4), "source": OPEN_METEO, "id_point": pid,
+            "distance_km": round(rattachement.distance_km(lat_c, lon_c, r["latitude"], r["longitude"]), 2),
         })
+    return pd.DataFrame(list(points.values())), sorted(lignes, key=lambda l: l["code_insee"])
 
-    sortie = Path(args.sortie)
-    ecrire_csv(sortie / "point_grille.csv", sorted(points.values(), key=lambda p: p["id_point"]),
-               ["id_point", "lat_api", "lon_api", "altitude_m"])
-    ecrire_csv(sortie / "commune_point.csv", sorted(rattachements, key=lambda c: c["code_insee"]),
-               ["code_insee", "nom", "code_dept", "lat_centre", "lon_centre", "id_point", "distance_km"])
-    loin = [c for c in rattachements if c["distance_km"] > 7]
-    log.info("%d communes, %d points de grille, %d rattachements à plus de 7 km",
-             len(rattachements), len(points), len(loin))
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--source", choices=SOURCES, default="OPEN_METEO")
+    ap.add_argument("--dept", default="77")
+    ap.add_argument("--sortie", help="dossier de sortie (défaut : <FLORA_DATA_DIR>/reference/<SOURCE>)")
+    args = ap.parse_args()
+    charger_env(); configurer_logs()
+
+    communes = communes_du_departement(args.dept)
+    log.info("%d communes dans le %s", len(communes), args.dept)
+    if args.source == OPEN_METEO:
+        points, lignes = _open_meteo(communes)
+    else:
+        points = Stockage().points(args.source)
+        try:
+            lignes = rattachement.plus_proches(communes, points, args.source)
+        except ValueError as e:
+            raise SystemExit(str(e))
+
+    sortie = Path(args.sortie) if args.sortie else DONNEES / "reference" / args.source
+    ids = {l["id_point"] for l in lignes}
+    ecrire_csv(sortie / "point_grille.csv", rattachement.lignes_points(points, ids, args.source), COLONNES_E2_POINTS)
+    ecrire_csv(sortie / "commune_point.csv", lignes, COLONNES_E2_COMMUNES)
+    seuil = rattachement.DISTANCE_ALERTE_KM[args.source]
+    loin = [l for l in lignes if l["distance_km"] > seuil]
+    log.info("%d communes, %d points de grille, %d rattachements à plus de %d km", len(lignes), len(ids), len(loin), seuil)
+    for l in loin[:10]:
+        log.warning("%s %s : point à %.1f km", l["code_insee"], l["nom"], l["distance_km"])
 
 
 if __name__ == "__main__":

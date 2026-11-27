@@ -15,6 +15,7 @@ import logging
 import re
 import tempfile
 import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +23,7 @@ import pandas as pd
 import requests
 import xarray as xr
 
+from flora_data.adaptateurs.commun import calendrier, dates_reelles
 from flora_data.stockage import Simulation, Stockage
 
 log = logging.getLogger(__name__)
@@ -139,6 +141,7 @@ def importer(stockage: Stockage, client: ClientNex, modele: str, scenario: str,
     sim = Simulation(SOURCE, modele, libelle_scenario(scenario))
     taches = annees_par_scenario(scenario, debut, fin)
     catalogues, membres, points_vus = {}, {}, {}
+    cal, jours_hors_calendrier = "standard", set()
     for i in range(0, len(taches), bloc_annees):
         bloc = taches[i:i + bloc_annees]
         tableaux = []
@@ -158,14 +161,16 @@ def importer(stockage: Stockage, client: ClientNex, modele: str, scenario: str,
         df = pd.concat(tableaux, ignore_index=True)
         df = df.dropna(subset=list(VARIABLES.values()), how="all")       # mer : aucune valeur
         # Calendriers de modèles : « noleap » (pas de 29 février) ou « 360_day » (30 février...).
-        # Un jour qui n'existe pas dans le calendrier réel est écarté et compté ; un jour absent
-        # apparaîtra comme manquant dans le bilan de complétude.
-        dates = pd.to_datetime(df["time"].astype(str).str[:10], errors="coerce")
+        # Un jour qui n'existe pas dans le calendrier réel est écarté et compté (métadonnées) ;
+        # un jour absent apparaît comme manquant dans le bilan de complétude.
+        cal = calendrier(df["time"].values[:1])
+        dates = dates_reelles(df["time"].values)
         if dates.isna().any():
-            log.warning("%s %s : %d valeurs sur des dates hors calendrier réel écartées",
-                        modele, sim.scenario, int(dates.isna().sum()))
-        df = df[dates.notna()].copy()
-        df["date"] = dates[dates.notna()].dt.date
+            ecartes = set(df.loc[dates.isna().values, "time"].astype(str).str[:10])
+            jours_hors_calendrier |= ecartes
+            log.warning("%s %s : %d jours hors calendrier réel écartés", modele, sim.scenario, len(ecartes))
+        df = df[dates.notna().values].copy()
+        df["date"] = dates[dates.notna()].dt.date.values
         for (lat, lon), serie in df.groupby(["lat", "lon"]):
             pid = id_point(float(lat), float(lon))
             points_vus[pid] = (float(lat), float(lon))
@@ -173,4 +178,9 @@ def importer(stockage: Stockage, client: ClientNex, modele: str, scenario: str,
         log.info("%s %s : années %d-%d importées", modele, sim.scenario, bloc[0][1], bloc[-1][1])
     stockage.enregistrer_points(SOURCE, pd.DataFrame(
         [{"id_point": k, "lat": v[0], "lon": v[1]} for k, v in points_vus.items()]))
+    stockage.ecrire_meta(sim, {
+        "calendrier": cal, "membres": membres, "zone": zone,
+        f"jours_hors_calendrier_{debut}_{fin}": len(jours_hors_calendrier),
+        f"import_{debut}_{fin}": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    })
     return len(points_vus)

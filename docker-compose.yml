@@ -1,8 +1,9 @@
 # FLORA-Data : extraction des séries climatiques et API locale, séparée de l'application web.
-#   docker compose up -d --build         API FLORA-Data sur http://127.0.0.1:8200
-#   docker compose run --rm outils python -m flora_data.telecharger_nex --modeles MRI-ESM2-0 --scenarios ssp245 --debut 2049 --fin 2050 --zone 77
-#   docker compose run --rm outils python -m flora_data.outils.verifier_couverture
-# Variables lues dans .env (jamais commité) : FLORA_DATA_HOTE, OPENMETEO_API_KEY, FLORA_DATA_DEBIT.
+#   docker compose up -d --build                                    API sur http://127.0.0.1:8200
+#   docker compose run --rm outils python -m flora_data.outils.telecharger_nex --modeles MRI-ESM2-0 --scenarios ssp245 --debut 2049 --fin 2050 --zone 77
+#   docker compose run --rm outils python -m flora_data.outils.importer_drias --zone 77
+#   docker compose run --rm outils python -m flora_data.outils.bilan
+# Toutes les commandes : README.md. Variables lues dans .env (jamais commité) : voir .env.example.
 
 name: flora-data
 
@@ -24,4 +25,4 @@ services:
       OPENMETEO_API_KEY: ${OPENMETEO_API_KEY:-}
     volumes:
       - ${FLORA_DATA_HOTE:-./data}:/data
-    command: ["python", "-m", "flora_data.telecharger_nex", "--help"]
+    command: ["python", "-m", "flora_data.outils.telecharger_nex", "--help"]

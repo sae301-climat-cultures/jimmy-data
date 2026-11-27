@@ -5,6 +5,8 @@ GET /simulations                   simulations disponibles (source × modèle ×
 GET /points?source=NEX_GDDP        points de grille d'une source
 GET /series?source=&modele=&scenario=&id_point=&debut=&fin=[&format=csv|json]
                                    série au format E1 (contratInterface.md §3)
+GET /bilans?source=&modele=&scenario=[&id_point=][&periode=][&format=csv|json]
+                                   bilan de complétude E3 (contratInterface.md §5)
 GET /evaluation, GET /cycle        réservés au moteur phénologique (501 tant qu'il n'existe pas)
 
 Sécurité : paramètres validés contre le catalogue du stockage (aucun chemin construit à partir
@@ -20,6 +22,7 @@ from datetime import date
 
 from flask import Flask, Response, jsonify, request
 
+from flora_data.qualite import COLONNES_E3
 from flora_data.stockage import Simulation, Stockage
 
 DEBIT_PAR_MINUTE = int(os.environ.get("FLORA_DATA_DEBIT", "120"))
@@ -100,6 +103,27 @@ def creer_app(stockage: Stockage | None = None, debit_par_minute: int = DEBIT_PA
         # CSV au format E1 : séparateur ;, décimale ., valeur absente = champ vide
         csv = df.to_csv(sep=";", index=False, float_format="%.2f", na_rep="", lineterminator="\n")
         nom = f"serie_{id_point}_{sim.modele}_{sim.scenario}.csv"
+        return Response(csv, mimetype="text/csv; charset=utf-8",
+                        headers={"Content-Disposition": f'attachment; filename="{nom}"'})
+
+    @app.get("/bilans")
+    def bilans():
+        a = request.args
+        sim = Simulation(a.get("source", ""), a.get("modele", ""), a.get("scenario", ""))
+        if sim not in set(sto.simulations()):
+            return erreur(404, "Simulation inconnue.")
+        df = sto.bilans(sim)
+        if df.empty:
+            return erreur(404, "Pas encore de bilan : lancer python -m flora_data.outils.bilan.")
+        if a.get("id_point"):
+            df = df[df["id_point"] == a["id_point"]]
+        if a.get("periode"):
+            df = df[df["periode"] == a["periode"]]
+        df = df[COLONNES_E3]
+        if a.get("format", "csv") == "json":
+            return jsonify(df.where(df.notna(), None).to_dict(orient="records"))
+        csv = df.to_csv(sep=";", index=False, float_format="%.1f", na_rep="", lineterminator="\n")
+        nom = f"bilan_{sim.source}_{sim.modele}_{sim.scenario}.csv"
         return Response(csv, mimetype="text/csv; charset=utf-8",
                         headers={"Content-Disposition": f'attachment; filename="{nom}"'})
 

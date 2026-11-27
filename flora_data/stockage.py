@@ -2,11 +2,14 @@
 
 Arborescence (sous FLORA_DATA_DIR) :
     series/<source>/<scenario>/<modele>/<id_point>.parquet   colonnes date, t_min, t_max, t_moy, precip
-    catalogue/points_<source>.parquet                         id_point, lat, lon
+    catalogue/points_<source>.parquet                         id_point, lat, lon, altitude_m
+    meta/<source>/<scenario>/<modele>.json                    calendrier, import, anomalies écartées
+    bilans/<source>/<scenario>/<modele>.parquet               bilan de complétude E3 (qualite.py)
 Une simulation = source × modèle × scénario (R8 : jamais mélangées).
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 from dataclasses import dataclass
@@ -15,13 +18,22 @@ from pathlib import Path
 import pandas as pd
 
 COLONNES = ["date", "t_min", "t_max", "t_moy", "precip"]
-_SEGMENT = re.compile(r"^[A-Za-z0-9_.\-]{1,40}$")     # aucun séparateur de chemin possible
+COLONNES_POINTS = ["id_point", "lat", "lon", "altitude_m"]
+_SEGMENT = re.compile(r"^[A-Za-z0-9_.\-]{1,64}$")     # aucun séparateur de chemin possible
 
 
 def _segment(valeur: str) -> str:
     if not _SEGMENT.match(valeur) or valeur in {".", ".."}:
         raise ValueError(f"Identifiant invalide : {valeur!r}")
     return valeur
+
+
+def _ecrire_parquet(df: pd.DataFrame, chemin: Path) -> None:
+    """Écriture atomique : un arrêt pendant l'écriture laisse l'ancien fichier intact."""
+    chemin.parent.mkdir(parents=True, exist_ok=True)
+    tmp = chemin.with_suffix(".tmp")
+    df.to_parquet(tmp, index=False)
+    os.replace(tmp, chemin)
 
 
 @dataclass(frozen=True)
@@ -43,6 +55,10 @@ class Stockage:
     def _chemin_points(self, source: str) -> Path:
         return self.racine / "catalogue" / f"points_{_segment(source)}.parquet"
 
+    def _chemin_sim(self, dossier: str, sim: Simulation, extension: str) -> Path:
+        return (self.racine / dossier / _segment(sim.source) / _segment(sim.scenario)
+                / f"{_segment(sim.modele)}{extension}")
+
     # ---------------------------------------------------------------- écriture
     def ecrire_serie(self, sim: Simulation, id_point: str, serie: pd.DataFrame) -> None:
         """Ajoute ou remplace des jours d'une série (fusion par date, la nouvelle valeur l'emporte)."""
@@ -56,17 +72,31 @@ class Stockage:
             ancienne = pd.read_parquet(chemin)
             neuve = pd.concat([ancienne[~ancienne["date"].isin(set(neuve["date"]))], neuve])
         neuve = neuve.sort_values("date").drop_duplicates("date", keep="last").reset_index(drop=True)
-        chemin.parent.mkdir(parents=True, exist_ok=True)
-        tmp = chemin.with_suffix(".tmp")
-        neuve.to_parquet(tmp, index=False)
-        os.replace(tmp, chemin)                                  # écriture atomique
+        _ecrire_parquet(neuve, chemin)
 
     def enregistrer_points(self, source: str, points: pd.DataFrame) -> None:
         chemin = self._chemin_points(source)
+        points = points.copy()
+        if "altitude_m" not in points:
+            points["altitude_m"] = float("nan")
+        points["altitude_m"] = pd.to_numeric(points["altitude_m"], errors="coerce")
         if chemin.exists():
-            points = pd.concat([pd.read_parquet(chemin), points]).drop_duplicates("id_point", keep="last")
+            points = pd.concat([self.points(source), points]).drop_duplicates("id_point", keep="last")
         chemin.parent.mkdir(parents=True, exist_ok=True)
-        points[["id_point", "lat", "lon"]].sort_values("id_point").to_parquet(chemin, index=False)
+        _ecrire_parquet(points[COLONNES_POINTS].sort_values("id_point"), chemin)
+
+    def ecrire_meta(self, sim: Simulation, infos: dict) -> None:
+        """Complète les métadonnées d'une simulation (les clés existantes sont mises à jour)."""
+        chemin = self._chemin_sim("meta", sim, ".json")
+        meta = {**self.meta(sim), **infos}
+        chemin.parent.mkdir(parents=True, exist_ok=True)
+        tmp = chemin.with_suffix(".tmp")
+        tmp.write_text(json.dumps(meta, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+        os.replace(tmp, chemin)
+
+    def ecrire_bilans(self, sim: Simulation, bilans: pd.DataFrame) -> None:
+        """Remplace le bilan E3 d'une simulation (recalculé en entier à chaque fois)."""
+        _ecrire_parquet(bilans.reset_index(drop=True), self._chemin_sim("bilans", sim, ".parquet"))
 
     # ---------------------------------------------------------------- lecture
     def simulations(self) -> list[Simulation]:
@@ -80,7 +110,25 @@ class Stockage:
 
     def points(self, source: str) -> pd.DataFrame:
         chemin = self._chemin_points(source)
-        return pd.read_parquet(chemin) if chemin.exists() else pd.DataFrame(columns=["id_point", "lat", "lon"])
+        if not chemin.exists():
+            return pd.DataFrame(columns=COLONNES_POINTS)
+        df = pd.read_parquet(chemin)
+        if "altitude_m" not in df:                    # catalogues écrits avant l'ajout de l'altitude
+            df["altitude_m"] = float("nan")
+        return df[COLONNES_POINTS]
+
+    def points_de(self, sim: Simulation) -> list[str]:
+        """Points qui ont une série dans cette simulation."""
+        dossier = self.racine / "series" / _segment(sim.source) / _segment(sim.scenario) / _segment(sim.modele)
+        return sorted(p.stem for p in dossier.glob("*.parquet")) if dossier.exists() else []
+
+    def meta(self, sim: Simulation) -> dict:
+        chemin = self._chemin_sim("meta", sim, ".json")
+        return json.loads(chemin.read_text(encoding="utf-8")) if chemin.exists() else {}
+
+    def bilans(self, sim: Simulation) -> pd.DataFrame:
+        chemin = self._chemin_sim("bilans", sim, ".parquet")
+        return pd.read_parquet(chemin) if chemin.exists() else pd.DataFrame()
 
     def lire_serie(self, sim: Simulation, id_point: str, debut=None, fin=None) -> pd.DataFrame:
         chemin = self._chemin_serie(sim, id_point)
