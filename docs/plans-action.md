@@ -1,6 +1,6 @@
 # Plans d'action — FLORA2050 (SAÉ 3.01, FA2)
 
-État au 27/11/2026. Les numéros T.. et les stories renvoient au backlog J2
+État au 27/11/2026 (plan 1 mis à jour après les premiers téléchargements réels). Les numéros T.. et les stories renvoient au backlog J2
 (`sae301-climat-cultures`, branche `feature/j2-backlog`).
 Légende : ✅ fait · 🟡 codé, pas encore validé sur des données réelles · 🔴 à faire · ⛔ bloqué.
 
@@ -8,8 +8,8 @@ Légende : ✅ fait · 🟡 codé, pas encore validé sur des données réelles 
 
 | # | Plan | Où | État | Ce qui bloque |
 |---|---|---|---|---|
-| 1 | Pipeline d'extraction (3 sources) | `sae301-flora-data` | 🟡 | Premiers téléchargements réels, compte DRIAS |
-| 2 | Contrôle qualité des données | `sae301-flora-data` | 🟡 | Données réelles |
+| 1 | Pipeline d'extraction (3 sources) | `sae301-flora-data` | ✅ | Les 3 sources sur le 77 ; NEX sur la France entière (10 simulations, 1.10) |
+| 2 | Contrôle qualité des données | `sae301-flora-data` | ✅ | Note à DATA prête (`docs/transmission-data.md`) ; réponses de DATA attendues |
 | 3 | Base de données et rattachement | `sae301-climat-cultures` / `feature/j2-schema-sql` | 🟡 | Fusion, chargement des E2 |
 | 4 | Moteur phénologique et précalcul | à créer (`calcul/`) | 🔴 | Référentiel blé/maïs (DATA) |
 | 5 | Application web | `sae301-climat-cultures` | 🔴 | Faits en base (plan 4) |
@@ -23,23 +23,58 @@ Chemin critique du MVP : **1 → 2 → 3 → 4 → 5**. Le plan 6 peut avancer e
 ## Plan 1 — Pipeline d'extraction
 
 Objectif : pour chaque source, des séries E1 du 77 (puis de la France) dans le stockage Parquet, servies par l'API.
+Réalisé le 27/11/2026 sur le PC fixe, données dans `F:/flora-data` (`FLORA_DATA_HOTE`, 872 Go libres).
 
-| Étape | Source | Commande (conteneur `outils`) | État | Critère de fin |
+| Étape | Source | Commande (conteneur `outils`) | État | Résultat |
 |---|---|---|---|---|
-| 1.1 | — | `docker compose up -d --build` sur l'A16 ou le PC fixe | 🔴 | `http://127.0.0.1:8200/sante` répond |
-| 1.2 | NEX-GDDP | `python -m flora_data.outils.telecharger_nex --modeles MRI-ESM2-0 --scenarios ssp245 --debut 2049 --fin 2050 --zone 77` | 🔴 | Les 2 morceaux de longitude sont acceptés ; volume et durée notés ici |
-| 1.3 | NEX-GDDP | Même commande, `--debut 1990 --fin 2100`, puis 3 à 5 modèles et les 2 scénarios | 🔴 | `/simulations` liste les modèles ; volume total estimé pour la France |
-| 1.4 | Open-Meteo | `python -m flora_data.outils.verifier_couverture` (T14) | 🔴 | Dernière date servie par modèle ; `FIN_SERIE` ajustée |
-| 1.5 | Open-Meteo | `rattacher_communes --source OPEN_METEO --dept 77` puis `telecharger_openmeteo` (T15, T16) | 🔴 | Séries des 7 modèles pour tous les points du 77 ; quota respecté |
-| 1.6 | DRIAS | Créer le compte sur le portail DRIAS | ⛔ | Compte actif (à faire par Ethan) |
-| 1.7 | DRIAS | Commander 1 couple GCM/RCM, RCP 4.5 et 8.5 + historique, NetCDF, variables `tasminAdjust`, `tasmaxAdjust`, `tasAdjust`, `prtotAdjust` | 🔴 | Fichiers déposés dans `brut/drias/` |
-| 1.8 | DRIAS | `python -m flora_data.outils.importer_drias --zone 77` | 🟡 | Import sans erreur ; sinon, adapter `adaptateurs/drias.py` au vrai format |
-| 1.9 | Toutes | `rattacher_communes --source NEX_GDDP` / `DRIAS --dept 77` | 🔴 | `reference/<SOURCE>/commune_point.csv` : moins de 1 % des communes au-delà du seuil d'alerte |
-| 1.10 | Toutes | Passage à la France (`--zone france`) | 🔴 | Après 1.2 et 1.3 : décision prise d'après le volume mesuré |
+| 1.1 | — | `docker compose up -d --build` | ✅ | `/sante` répond |
+| 1.2 | NEX-GDDP | `telecharger_nex --modeles MRI-ESM2-0 --scenarios ssp245 --debut 2049 --fin 2050 --zone 77`, puis `--debut 2050 --fin 2050 --zone france` | ✅ | 77 : 30 points, 2 ans en 2 min 54 s. France : les 2 morceaux de longitude sont acceptés après correction (voir plus bas) ; 2 059 points, **16 Mo de brut par an**, valeurs identiques à l'import 77 au même point |
+| 1.3 | NEX-GDDP | `telecharger_nex --modeles MRI-ESM2-0 CNRM-CM6-1 IPSL-CM6A-LR EC-Earth3 MPI-ESM1-2-HR --scenarios ssp245 ssp585 --debut 1990 --fin 2100 --zone 77 --paralleles 6` | ✅ | **10 simulations** × 30 points, 1990-2100 (40 542 jours), calendrier standard, 0 jour écarté ; ~10 à 20 min chacune ; `/simulations` les liste. 322 Mo de séries + 209 Mo de brut pour le 77 |
+| 1.4 | Open-Meteo | `verifier_couverture` (T14) | ✅ | 6 modèles jusqu'au 2050-12-31 ; **EC_Earth3P_HR s'arrête au 2050-01-01** → `FIN_MODELE` dans `open_meteo.py` |
+| 1.5 | Open-Meteo | `rattacher_communes --source OPEN_METEO --dept 77` puis `telecharger_openmeteo` (T15, T16) | ✅ | 507 communes → 89 points (aucune à plus de 7 km). **623 séries** (7 modèles × 89 points) en 29 min avec la clé API, 0 erreur |
+| 1.6 | DRIAS | Créer le compte sur le portail DRIAS | ✅ | Compte créé par Ethan le 27/11/2026 |
+| 1.7 | DRIAS | « Simulations DRIAS-2020 : données quotidiennes corrigées [format Netcdf] » → formulaire ; ALADIN63_CNRM-CM5 ; Historique 1990-2005, RCP4.5 et RCP8.5 2006-2100 ; rectangle N 49.25 / S 48.05 / O 2.30 / E 3.65 ; `tasminAdjust`, `tasmaxAdjust`, `tasAdjust`, `prtotAdjust` | ✅ | **Une seule requête de données quotidiennes par commande** : 3 commandes. Livraison en zip (13 Mo pour l'historique, 76 Mo par RCP), extraits dans `brut/drias/` (zip gardés dans `brut/drias/zip/`) |
+| 1.8 | DRIAS | `importer_drias` (sans `--zone` : les fichiers sont déjà découpés) | ✅ | Format réel conforme à l'adaptateur, sans modification : grille (j, i) 12 × 17, lat/lon 2D, `K` et `kg.m-2.s-1`. RCP45 et RCP85 : **204 points** chacun, 1990-2100, calendrier standard, 0 jour écarté ; ~6 min par simulation |
+| 1.9 | Toutes | `rattacher_communes --source <SOURCE> --dept 77` | ✅ | 507 communes du 77, aucune au-delà du seuil d'alerte : Open-Meteo 89 points (7 km), NEX 20 points (20 km), DRIAS 108 points (6 km) |
+| 1.10 | NEX | Passage à la France (`--zone france`) | ✅ | **Décidé le 27/11/2026**, fait du 27/11 ~20:50 au 28/11 07:34 (UTC) : 5 modèles × 2 scénarios, 1990-2100, **2 059 points** chacune, code de sortie 0, aucune erreur. **~1 h par simulation** (~6 min par décennie), ~10 h 45 en tout. **22 Go de séries + 15 Go de brut** (`brut/nex/` effaçable). Rattachement 77 : 507 communes sur 20 points, aucune à plus de 20 km. Bilan : 26 767 lignes E3 par simulation, **0 incohérence, 100 % CALCULABLE** ; E3 toutes sources : 281 073 lignes, en 82 min. API vérifiée sur un point de Nice (`P_43.625_7.125`). Open-Meteo et DRIAS France : non lancés, à décider avec l'équipe |
+
+### Mesures (27/11/2026)
+
+| Source | Mesure | Valeur |
+|---|---|---|
+| NEX | Durée d'une simulation 1990-2100 sur le 77, 6 requêtes en parallèle | ~20 min (contre ~22 s par fichier, soit plus d'1 h, en séquentiel) |
+| NEX | Série Parquet d'un point, 1990-2100 | 0,56 Mo |
+| NEX | France, une simulation 1990-2100 (estimée d'après 2050) | brut ~1,8 Go + séries ~1,2 Go ; ~4 à 5 h de téléchargement |
+| NEX | France, 5 modèles × 2 scénarios | **mesuré : 37 Go** (22 Go de séries + 15 Go de brut effaçable) ; **~10 h 45** de téléchargement, puis ~8 min de bilan par simulation |
+| NEX | France, les 34 modèles × 2 scénarios | ~200 Go avec le brut, ~80 Go de séries seules |
+| Open-Meteo | Sans clé | 1 série de 60 ans par minute, puis limite horaire après ~10 séries : **plusieurs semaines** pour le 77 |
+| Open-Meteo | Avec clé | 623 séries en 29 min ; 148 Mo de séries et 483 Mo de cache pour le 77 |
+
+**Décision pour 1.10 (prise le 27/11/2026)** : passer NEX à la France pour les 5 modèles × 2 scénarios déjà validés sur le 77
+(estimé ~30 Go et ~2 jours ; mesuré 37 Go et ~10 h 45 sur `F:`), puis effacer `brut/nex/` si la place manque. Les 34 modèles ne sont utiles
+que si l'équipe veut une synthèse sur un grand ensemble. Open-Meteo : France possible avec la clé, mais le
+nombre de points (plusieurs milliers) est à mesurer avec `rattacher_communes` par département.
+```
+docker compose run --rm outils python -m flora_data.outils.telecharger_nex --modeles MRI-ESM2-0 CNRM-CM6-1 IPSL-CM6A-LR EC-Earth3 MPI-ESM1-2-HR --scenarios ssp245 ssp585 --debut 1990 --fin 2100 --zone france --paralleles 6
+```
+
+### Défauts trouvés sur les vraies données, et corrigés
+
+| Défaut | Effet | Correction |
+|---|---|---|
+| NetcdfSubset : si la borne ouest est sous 0,125°, le serveur ajoute la maille 359,875 et **fabrique les longitudes** à partir de la borne (360,0 ; 360,25…) | Tout l'est de la France décalé de 0,125° (~9 km), sans aucune erreur | Le morceau est commence à 0,125 ; toute découpe hors de la grille est refusée avant d'entrer dans le cache (`sur_la_grille`) |
+| Fichiers NEX en grille `gr` (CNRM-CM6-1, IPSL-CM6A-LR, EC-Earth3) | Modèles ignorés (« pas de fichier tasmin 1990 ») | L'expression des noms accepte `gn` et `gr` |
+| `Stockage.simulations()` triait des objets non ordonnables | `/sante`, `/simulations` et `bilan` en erreur 500 dès 2 simulations | `Simulation` ordonnable |
+| Le serveur NASA répond souvent 504 ou coupe la connexion | Simulation entière abandonnée | Reprise automatique, attente doublée à chaque essai (6 essais) |
+| Open-Meteo : une série pèse plus que la limite par minute | Lot arrêté au 2e appel | Attente d'une minute sur la limite par minute ; arrêt (et motif dans le log) sur la limite horaire ou journalière ; parcours modèle par modèle |
+| Contrôle de cohérence jour par jour en Python | Bilan d'une simulation France : ~42 min (~7 h pour les 10) | Repérage vectoriel des jours suspects, puis description de ces seuls jours ; résultat identique (vérifié sur 351 bilans, 530 incohérences) |
+| API : altitude inconnue (NEX) envoyée en `NaN` dans `/points?format=json` | JSON invalide pour un client strict (JavaScript `JSON.parse`) | Valeur manquante envoyée en `null` dans toutes les réponses JSON |
+| Docker Desktop lancé depuis un service Windows (session 0) | `error getting credentials` au build | Lancer Docker Desktop depuis la session de l'utilisateur ; l'image de base est publique |
 
 Points de vigilance :
-- **Volume** : environ 120 Go pour NEX et environ 200 Go pour DRIAS sur la France. `FLORA_DATA_HOTE` doit pointer vers un disque qui a la place.
+- **Volume** : mesuré ci-dessus ; l'estimation de départ (~120 Go pour NEX) valait pour les 34 modèles. DRIAS (~200 Go France) reste à mesurer.
 - **Reprise** : NEX garde ses découpes dans `brut/nex/` et Open-Meteo son cache. Une interruption ne coûte que le fichier en cours.
+- **Clé Open-Meteo** : dans `.env` seulement ; elle n'apparaît ni dans les logs, ni dans le cache, ni dans les exports (vérifié).
 - **R8** : une simulation = source × modèle × scénario. On ne les mélange jamais, ni dans les séries ni dans les synthèses.
 
 ## Plan 2 — Contrôle qualité des données
@@ -48,12 +83,39 @@ Objectif : savoir, pour chaque point × simulation × période, si la série est
 
 | Étape | Action | État | Critère de fin |
 |---|---|---|---|
-| 2.1 | Bilan E3 commun (`qualite.py`), outil `bilan`, `GET /bilans` | ✅ | 44 tests passent |
-| 2.2 | `python -m flora_data.outils.bilan` après chaque import | 🔴 | `export/bilan_completude.csv` produit pour toutes les sources |
-| 2.3 | Lire le résumé de chaque simulation : CALCULABLE ≥ 93 %, AVEC_RESERVE ≥ 86 % | 🔴 | Liste des simulations ou points écartés, avec la raison |
-| 2.4 | Examiner chaque incohérence : unités (température hors [-60 ; 60] °C), `t_moy` hors bornes (déjà vu sur FGOALS au J1) | 🔴 | Chaque type d'anomalie a une explication notée dans ce document |
-| 2.5 | Comparer les sources sur la période de référence 1991-2020, au même point (écarts de moyenne par variable) | 🔴 | Tableau des écarts ; une source trop éloignée est signalée à DATA |
-| 2.6 | Charger E3 en base, ou au moins le transmettre à DATA, pour le badge de fiabilité (story 1.5) | 🔴 | DATA décide de l'exploitabilité à partir de E3 (contrat §5) |
+| 2.1 | Bilan E3 commun (`qualite.py`), outil `bilan`, `GET /bilans` | ✅ | 56 tests passent (27/11/2026) |
+| 2.2 | `python -m flora_data.outils.bilan` après chaque import | ✅ | Fait le 27/11/2026 pour les 3 sources (19 simulations) : `export/bilan_completude.csv`, 17 303 lignes. NEX et DRIAS : tout CALCULABLE, 0 incohérence |
+| 2.3 | Lire le résumé de chaque simulation : CALCULABLE ≥ 93 %, AVEC_RESERVE ≥ 86 % | ✅ | Seule exception : **Open-Meteo EC_Earth3P_HR**, dont la série s'arrête au 2050-01-01 (T14). 2041-2050 → AVEC_RESERVE (90,5 %) et 2046-2050 → NON_EVALUABLE (81,9 %) sur ses 89 points. Tout le reste est CALCULABLE à 100 % |
+| 2.4 | Examiner chaque incohérence (unités, `t_moy` hors bornes…) | ✅ | Voir « Anomalies expliquées » ci-dessous. Aucune erreur d'unité (aucune valeur hors [-60 ; 60] °C ni > 500 mm) |
+| 2.5 | Comparer les sources sur 1991-2020, au même point : `python -m flora_data.outils.comparer_sources` | ✅ | `export/comparaison_sources_1991_2020.csv` ; tableau ci-dessous. **NEX EC-Earth3 signalé à DATA** |
+| 2.6 | Charger E3 en base, ou au moins le transmettre à DATA, pour le badge de fiabilité (story 1.5) | ✅ transmission prête | **`docs/transmission-data.md`** (28/11/2026) : livrables E3, couverture, écarts 1991-2020 par modèle, et 3 décisions demandées à DATA (FGOALS_f3_H, EC_Earth3P_HR 2041-2050, NEX EC-Earth3), chacune avec une proposition DEV. Reste à l'équipe : l'envoyer à DATA et noter les réponses ci-dessous. Le chargement E3 en base relève du plan 3 |
+
+### Anomalies expliquées (2.4, 27/11/2026)
+
+| Source / modèle | Jours touchés | Écart | Explication | Décision |
+|---|---|---|---|---|
+| DRIAS ALADIN63 | 11 jours en tout | 0,00 °C | Bruit de stockage float32 après K → °C : `t_moy` dépasse `t_max` de 1e-5 °C | Tolérance de 0,01 °C dans `qualite.py` : plus compté comme incohérence (valeurs inchangées) |
+| Open-Meteo EC_Earth3P_HR, MRI, NICAM, CMCC | 1 à 237 jours (≤ 0,012 %) | 0,1 à 0,4 °C | Valeurs arrondies au dixième par l'API, chaque variable agrégée séparément | Signalé, sans effet sur le calcul |
+| Open-Meteo **FGOALS_f3_H** | 3 688 jours (0,19 %), surtout mai à juillet ; 588 jours `t_min > t_max` | médiane 0,3 °C, p95 1,1 °C, max 1,9 °C | Correction de biais appliquée à chaque variable séparément (déjà vu au J1) | **À trancher par DATA** : garder FGOALS (0,19 % des jours) ou l'écarter des synthèses |
+| NEX-GDDP (10 simulations) | 0 | — | — | — |
+
+### Écarts entre sources, 1991-2020 (2.5)
+
+Moyenne sur les 507 communes du 77, chaque commune au point de sa source ; référence DRIAS
+(corrigé sur les observations SAFRAN). Une simulation par modèle (SSP245, RCP45, HIGHRESMIP).
+
+| Source | t_min | t_max | t_moy | Précip. (mm/an) | Écart t_moy | Écart précip. |
+|---|---|---|---|---|---|---|
+| DRIAS CNRM-CM5 / ALADIN63 | 7,73 | 14,95 | 11,32 | 702 | 0 | 0 |
+| Open-Meteo (7 modèles) | 7,48 | 15,06 | 11,30 | 722 | -0,02 °C | +20 mm (+3 %) |
+| NEX-GDDP (5 modèles) | 7,94 | 16,06 | 12,00 | 644 | **+0,68 °C** | **-58 mm (-8 %)** |
+| dont NEX EC-Earth3 | 8,63 | 16,69 | 12,66 | 652 | **+1,34 °C** | -50 mm |
+
+Lecture : Open-Meteo et DRIAS sont très proches. NEX-GDDP est plus chaud en journée (t_max +1,1 °C)
+et plus sec. Sa correction de biais repose sur une observation mondiale à 0,25°, moins fine que SAFRAN.
+**EC-Earth3 (NEX) dépasse 1 °C d'écart** : à signaler à DATA (2.6). DRIAS n'est ici qu'un seul modèle :
+la référence elle-même a son incertitude. Pour les indicateurs en degrés-jours, l'écart NEX se traduit
+par des stades atteints plus tôt : ne comparer des résultats qu'au sein d'une même source (R8).
 
 ## Plan 3 — Base de données et rattachement
 
@@ -128,7 +190,7 @@ Routine sur chaque PC : `git pull` en arrivant, `git push` avant de partir.
 
 | Sujet | Qui | Bloque |
 |---|---|---|
-| Compte DRIAS | Ethan | Plan 1 (1.6 à 1.8) |
+| ~~Compte DRIAS~~ | Ethan | Fait le 27/11/2026 |
 | Hébergement | Équipe | Plan 6 |
 | Emplacement du moteur | Équipe | Plan 4 |
 | Validation du contrat modifié | DEV + DATA | Plans 3 et 4 |

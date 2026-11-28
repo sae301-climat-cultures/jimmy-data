@@ -48,6 +48,11 @@ class LimiteDebit:
             return True
 
 
+def _enregistrements(df) -> list[dict]:
+    """Lignes JSON : une valeur manquante devient null (NaN n'est pas du JSON valide)."""
+    return df.astype(object).where(df.notna(), None).to_dict(orient="records")
+
+
 def creer_app(stockage: Stockage | None = None, debit_par_minute: int = DEBIT_PAR_MINUTE) -> Flask:
     app = Flask(__name__)
     sto = stockage or Stockage()
@@ -74,7 +79,7 @@ def creer_app(stockage: Stockage | None = None, debit_par_minute: int = DEBIT_PA
         source = request.args.get("source", "")
         if source not in {s.source for s in sto.simulations()}:
             return erreur(404, "Source inconnue.")
-        return jsonify(sto.points(source).to_dict(orient="records"))
+        return jsonify(_enregistrements(sto.points(source)))
 
     @app.get("/series")
     def series():
@@ -99,7 +104,7 @@ def creer_app(stockage: Stockage | None = None, debit_par_minute: int = DEBIT_PA
 
         if a.get("format", "csv") == "json":
             df["date"] = df["date"].astype(str)
-            return jsonify(df.where(df.notna(), None).to_dict(orient="records"))
+            return jsonify(_enregistrements(df))
         # CSV au format E1 : séparateur ;, décimale ., valeur absente = champ vide
         csv = df.to_csv(sep=";", index=False, float_format="%.2f", na_rep="", lineterminator="\n")
         nom = f"serie_{id_point}_{sim.modele}_{sim.scenario}.csv"
@@ -121,7 +126,7 @@ def creer_app(stockage: Stockage | None = None, debit_par_minute: int = DEBIT_PA
             df = df[df["periode"] == a["periode"]]
         df = df[COLONNES_E3]
         if a.get("format", "csv") == "json":
-            return jsonify(df.where(df.notna(), None).to_dict(orient="records"))
+            return jsonify(_enregistrements(df))
         csv = df.to_csv(sep=";", index=False, float_format="%.1f", na_rep="", lineterminator="\n")
         nom = f"bilan_{sim.source}_{sim.modele}_{sim.scenario}.csv"
         return Response(csv, mimetype="text/csv; charset=utf-8",

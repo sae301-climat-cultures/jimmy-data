@@ -36,7 +36,7 @@ def _ecrire_parquet(df: pd.DataFrame, chemin: Path) -> None:
     os.replace(tmp, chemin)
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, order=True)
 class Simulation:
     source: str
     modele: str

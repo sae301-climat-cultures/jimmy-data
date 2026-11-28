@@ -18,7 +18,14 @@ SCENARIO = "HIGHRESMIP"
 MODELES = ["CMCC_CM2_VHR4", "FGOALS_f3_H", "HiRAM_SIT_HR", "MRI_AGCM3_2_S",
            "EC_Earth3P_HR", "MPI_ESM1_2_XR", "NICAM16_8S"]
 DEBUT_SERIE = "1990-07-01"     # 1er juillet précédant la première campagne (1991)
-FIN_SERIE = "2050-12-31"       # à confirmer avec verifier_couverture (T14)
+FIN_SERIE = "2050-12-31"       # dernière date servie, vérifiée le 27/11/2026 (verifier_couverture, T14)
+# Modèles qui s'arrêtent avant FIN_SERIE (T14) : au-delà, l'API renvoie des valeurs vides
+FIN_MODELE = {"EC_Earth3P_HR": "2050-01-01"}
+
+
+def fin_serie(modele: str, fin: str = FIN_SERIE) -> str:
+    """Dernière date à demander pour ce modèle (dates ISO : la comparaison de chaînes suffit)."""
+    return min(fin, FIN_MODELE.get(modele, fin))
 CORRESPONDANCE = dict(zip(VARIABLES, qualite.VARIABLES))
 
 

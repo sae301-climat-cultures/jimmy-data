@@ -7,7 +7,9 @@ Entrée : <FLORA_DATA_DIR>/reference/OPEN_METEO/point_grille.csv (produit par ra
 Sorties :
   - stockage Parquet (servi par l'API FLORA-Data, comme les autres sources) ;
   - <FLORA_DATA_DIR>/export/openmeteo/serie_*.csv (E1) et bilan_completude.csv (E3, sur la réponse brute).
-Coût : environ 1 580 appels pondérés par point × modèle ; le cache permet de reprendre après un arrêt.
+Coût : environ 1 580 appels pondérés par point × modèle. Mesuré le 27/11/2026 avec l'API gratuite : 1 série
+par minute, puis arrêt à la limite horaire au bout d'une dizaine de séries. Le cache permet de reprendre :
+relancer la même commande chaque heure jusqu'à « 0 appels réseau ».
 """
 import argparse
 import csv
@@ -47,13 +49,16 @@ def main() -> None:
 
     client, stockage = ClientOpenMeteo.depuis_environnement(), Stockage()
     sortie, bilans = Path(args.sortie), []
-    for p in points:
-        for m in args.modeles:
+    # Modèle par modèle : avec le quota gratuit (~10 séries par heure), on a d'abord la carte
+    # complète d'un modèle, plutôt que les 7 modèles de quelques points.
+    for m in args.modeles:
+        for p in points:
             try:
-                r = client.serie_journaliere(float(p["lat_api"]), float(p["lon_api"]), om.DEBUT_SERIE, args.fin, m)
-            except QuotaDepasse:
-                log.error("Quota dépassé après %d appels réseau : relancer plus tard (reprise par le cache).",
-                          client.nb_appels_reseau)
+                r = client.serie_journaliere(float(p["lat_api"]), float(p["lon_api"]), om.DEBUT_SERIE,
+                                             om.fin_serie(m, args.fin), m)
+            except QuotaDepasse as e:
+                log.error("%s ; arrêt après %d appels réseau : relancer plus tard (reprise par le cache).",
+                          e, client.nb_appels_reseau)
                 break
             except (ParametreInvalide, ReponseInvalide, ServiceIndisponible) as e:
                 log.error("%s × %s ignoré : %s", p["id_point"], m, e)

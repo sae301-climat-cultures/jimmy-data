@@ -61,6 +61,7 @@ Dans les commandes ci-dessous, `outils` est le conteneur ponctuel : `docker comp
 python -m flora_data.outils.telecharger_nex --modeles MRI-ESM2-0 --scenarios ssp245 --debut 2049 --fin 2050 --zone 77
 ```
 Une fois le volume et la durée mesurés : `--zone france --debut 1990 --fin 2100`, avec plusieurs modèles et les deux scénarios.
+`--paralleles N` (4 par défaut) règle le nombre de découpes téléchargées en même temps.
 
 **DRIAS-2020.** Commander sur le portail les données quotidiennes corrigées (tasmin, tasmax, tas et prtot
 en « Adjust »), en NetCDF, historique et RCP. Déposer les fichiers dans `brut/drias/`, puis :
@@ -80,6 +81,7 @@ python -m flora_data.outils.telecharger_openmeteo
 ```
 python -m flora_data.outils.rattacher_communes --source NEX_GDDP --dept 77    (ou DRIAS)
 python -m flora_data.outils.bilan                                             (toutes les simulations)
+python -m flora_data.outils.comparer_sources                                  (écarts entre sources, 1991-2020)
 ```
 
 ## Contrôle qualité (E3)
@@ -120,13 +122,14 @@ pytest
 ```
 Les tests tournent sans réseau : la NASA, Open-Meteo et les fichiers DRIAS sont simulés.
 
-## À vérifier au premier vrai téléchargement
+## Premiers téléchargements réels (27/11/2026)
 
-- NEX : la découpe en deux morceaux de longitude (grille de 0 à 360°) est-elle bien acceptée par NetcdfSubset ?
-  Combien de volume et de temps faut-il pour un modèle sur la France, avant de lancer les 34 ?
-- DRIAS : les noms de variables, les attributs globaux, la grille (y, x) et les unités d'un vrai export.
-  Quelle mémoire et quel temps faut-il pour la France (`--bloc-annees` règle la mémoire) ?
-- Open-Meteo : la dernière date servie par modèle (`verifier_couverture`, T14).
+Résultats, durées et volumes : `docs/plans-action.md`, plan 1. En bref :
+- NEX : découpe en deux morceaux validée (le morceau est commence à 0,125°, sinon le serveur fabrique des
+  longitudes fausses) ; ~20 min par simulation sur le 77 avec `--paralleles 6` ; France (5 modèles × 2 scénarios) : ~1 h et ~3,7 Go par simulation, 37 Go en tout dont 15 Go de brut effaçable.
+- Open-Meteo : EC_Earth3P_HR s'arrête au 2050-01-01 ; sans clé, ~10 séries par heure, d'où la clé API.
+- DRIAS : format réel validé sur CNRM-CM5 / ALADIN63, sans modification de l'adaptateur. Le portail n'accepte
+  qu'une requête de données quotidiennes par commande : une commande par simulation.
 
 ## Reste à faire
 

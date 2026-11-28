@@ -2,7 +2,11 @@
 
 Accès : il n'y a pas d'API. On commande les données sur le portail DRIAS (compte obligatoire),
 puis on importe ici les fichiers NetCDF téléchargés. Ce que l'adaptateur attend, d'après les
-conventions CORDEX / DRIAS-2020 (À VALIDER sur un premier vrai export) :
+conventions CORDEX / DRIAS-2020, vérifié le 27/11/2026 sur un vrai export (CNRM-CM5 / ALADIN63,
+historique + RCP4.5 + RCP8.5, formulaire « données quotidiennes corrigées [format Netcdf] ») :
+dimensions (time, j, i), lat/lon 2D, X/Y Lambert en variables de données, unités « K » et
+« kg.m-2.s-1 », attributs driving_model_id / model_id / experiment_id renseignés.
+Le portail n'accepte qu'une requête de données quotidiennes par commande : une commande par simulation.
   - variables corrigées ADAMONT : tasminAdjust, tasmaxAdjust, tasAdjust, prtotAdjust (ou prAdjust) ;
     on accepte aussi les noms sans « Adjust » ;
   - grille SAFRAN (8 km, Lambert II étendu) : dimensions (y, x) ou (j, i), avec des variables

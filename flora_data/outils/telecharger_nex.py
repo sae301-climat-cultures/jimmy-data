@@ -2,7 +2,7 @@
 
 Exemples (dans le conteneur, voir docker-compose.yml) :
   python -m flora_data.outils.telecharger_nex --modeles MRI-ESM2-0 --scenarios ssp245 --debut 2049 --fin 2050 --zone 77
-  python -m flora_data.outils.telecharger_nex --modeles MRI-ESM2-0 CNRM-CM6-1 --scenarios ssp245 ssp585 --debut 1990 --fin 2100
+  python -m flora_data.outils.telecharger_nex --modeles MRI-ESM2-0 CNRM-CM6-1 --scenarios ssp245 ssp585 --debut 1990 --fin 2100 --paralleles 6
 Reprenable : les découpes déjà téléchargées sont gardées dans <FLORA_DATA_DIR>/brut/nex.
 Ensuite : python -m flora_data.outils.bilan --source NEX_GDDP
 """
@@ -21,6 +21,8 @@ def main() -> None:
     ap.add_argument("--debut", type=int, default=1990)
     ap.add_argument("--fin", type=int, default=2100)
     ap.add_argument("--zone", choices=sorted(ZONES), default="france")
+    ap.add_argument("--paralleles", type=int, default=4,
+                    help="découpes téléchargées en même temps (le serveur NASA est lent à répondre, pas à envoyer)")
     args = ap.parse_args()
     configurer_logs()
     if not (1950 <= args.debut <= args.fin <= 2100):
@@ -31,7 +33,8 @@ def main() -> None:
     for modele in args.modeles:
         for scenario in args.scenarios:
             try:
-                n = importer(stockage, client, modele, scenario, args.debut, args.fin, ZONES[args.zone])
+                n = importer(stockage, client, modele, scenario, args.debut, args.fin, ZONES[args.zone],
+                             paralleles=args.paralleles)
                 logging.info("%s %s : %d points écrits", modele, scenario, n)
             except ErreurNex as e:
                 logging.error("%s %s ignoré : %s", modele, scenario, e)

@@ -119,3 +119,10 @@ def test_api_bilans(stockage, monkeypatch):
     lignes = c.get(base).get_data(as_text=True).splitlines()
     assert lignes[0].startswith("id_point;source;modele") and len(lignes) == 5
     assert c.get("/bilans?source=NEX_GDDP&modele=..&scenario=SSP245").status_code == 404
+
+
+def test_bruit_float32_pas_une_incoherence():
+    from flora_data.qualite import _motifs
+    assert _motifs(10.0, 20.0, 20.00001, 0.0) == []          # DRIAS : t_moy = t_max au float32 près
+    assert _motifs(10.0, 20.0, 20.1, 0.0) == ["t_moy > t_max"]   # Open-Meteo : écart réel au dixième
+    assert _motifs(20.2, 20.0, 20.0, 0.0) == ["t_min > t_max", "t_moy < t_min"]

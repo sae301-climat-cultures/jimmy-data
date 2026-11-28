@@ -25,6 +25,9 @@ COLONNES_E3 = ["id_point", "source", "modele", "scenario", "periode", "n_attendu
 T_MIN_PLAUSIBLE, T_MAX_PLAUSIBLE = -60.0, 60.0
 PRECIP_MAX_PLAUSIBLE = 500.0
 MAX_DETAILS = 20
+# Écart en dessous duquel deux températures sont égales : bruit de stockage en float32 après la
+# conversion K → °C (vu sur DRIAS : t_moy « > » t_max de 1e-5 °C). Ce n'est pas une incohérence.
+TOLERANCE_C = 0.01
 
 # Jours absents par construction selon le calendrier du modèle (le bilan les compte comme manquants)
 NOTE_CALENDRIER = {
@@ -36,11 +39,11 @@ NOTE_CALENDRIER = {
 
 def _motifs(tmin, tmax, tmoy, pr) -> list[str]:
     m = []
-    if pd.notna(tmin) and pd.notna(tmax) and tmin > tmax:
+    if pd.notna(tmin) and pd.notna(tmax) and tmin > tmax + TOLERANCE_C:
         m.append("t_min > t_max")
-    if pd.notna(tmoy) and pd.notna(tmax) and tmoy > tmax:
+    if pd.notna(tmoy) and pd.notna(tmax) and tmoy > tmax + TOLERANCE_C:
         m.append("t_moy > t_max")
-    if pd.notna(tmoy) and pd.notna(tmin) and tmoy < tmin:
+    if pd.notna(tmoy) and pd.notna(tmin) and tmoy < tmin - TOLERANCE_C:
         m.append("t_moy < t_min")
     if pd.notna(pr) and pr < 0:
         m.append("precip < 0")
@@ -74,11 +77,17 @@ def bilan(serie: pd.DataFrame, *, id_point: str, source: str, modele: str, scena
     def taux(n: int) -> float:
         return round(100 * n / n_attendues, 1)
 
+    # Repérage vectoriel (une comparaison avec NaN est fausse, comme le pd.notna de _motifs),
+    # puis description jour par jour des seuls jours signalés : ~100× plus rapide sur la France.
+    tmin, tmax, tmoy, pr = (valeurs[v] for v in VARIABLES)
+    hors = lambda t: (t < T_MIN_PLAUSIBLE) | (t > T_MAX_PLAUSIBLE)
+    suspect = ((tmin > tmax + TOLERANCE_C) | (tmoy > tmax + TOLERANCE_C) | (tmoy < tmin - TOLERANCE_C)
+               | (pr < 0) | (pr > PRECIP_MAX_PLAUSIBLE) | hors(tmin) | hors(tmax) | hors(tmoy))
     incoherences = []
-    for i, jour in enumerate(df["date"]):
+    for i in suspect.to_numpy().nonzero()[0]:
         motifs = _motifs(*(valeurs[v].iloc[i] for v in VARIABLES))
         if motifs:
-            incoherences.append(f"{jour.isoformat()} ({', '.join(motifs)})")
+            incoherences.append(f"{df['date'].iloc[i].isoformat()} ({', '.join(motifs)})")
 
     notes = []
     if calendrier in NOTE_CALENDRIER:

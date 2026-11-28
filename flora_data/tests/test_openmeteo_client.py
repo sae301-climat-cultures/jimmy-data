@@ -90,6 +90,22 @@ def test_4_http_429_arret_sans_cache(tmp_path):
     assert len(s.appels) == 1 and not fichiers_cache(tmp_path)
 
 
+def test_4bis_limite_par_minute_attendue(tmp_path):
+    minute = FausseReponse(429, {"error": True, "reason": "Minutely API request limit exceeded. Please try again in one minute."})
+    s = FausseSession(minute, minute, FausseReponse(200, reponse_api()))
+    c, attentes = client(tmp_path, s)
+    appel(c)
+    assert len(s.appels) == 3 and attentes == [65, 65] and len(fichiers_cache(tmp_path)) == 1
+
+
+def test_4ter_limite_par_heure_arrete_le_lot(tmp_path):
+    s = FausseSession(FausseReponse(429, {"error": True, "reason": "Hourly API request limit exceeded."}))
+    c, attentes = client(tmp_path, s)
+    with pytest.raises(QuotaDepasse, match="Hourly"):
+        appel(c)
+    assert len(s.appels) == 1 and attentes == []
+
+
 def test_5_erreur_serveur_puis_succes(tmp_path):
     s = FausseSession(FausseReponse(503, {}), FausseReponse(200, reponse_api()))
     c, attentes = client(tmp_path, s)

@@ -3,7 +3,10 @@
 Conception : docs/conception/clientApi.md. Règles principales :
 - une réponse n'est mise en cache que si elle est complète et cohérente dans sa structure ;
 - la clé API n'apparaît jamais dans les logs, le cache ni les messages d'erreur ;
-- HTTP 400 et 429 : pas de nouvel essai ; 5xx et réseau : jusqu'à 3 nouveaux essais (2 s, 4 s, 8 s).
+- HTTP 400 : pas de nouvel essai ; 5xx et réseau : jusqu'à 3 nouveaux essais (2 s, 4 s, 8 s) ;
+- HTTP 429 : limite par minute → on attend une minute et on réessaie (une série 1990-2050 pèse
+  ~1 580 appels pondérés, plus que les 600 par minute : l'API en accepte une puis bloque la minute) ;
+  limite par heure ou par jour → QuotaDepasse, le lot s'arrête et reprendra par le cache.
 """
 from __future__ import annotations
 
@@ -26,6 +29,8 @@ URL_CLE = "https://customer-climate-api.open-meteo.com/v1/climate"
 VARIABLES = ("temperature_2m_min", "temperature_2m_max", "temperature_2m_mean", "precipitation_sum")
 TAILLE_MAX_OCTETS = 50 * 1024 * 1024          # une série 1990-2050 pèse quelques Mo
 ATTENTES_S = (2, 4, 8)                        # attente avant chaque nouvel essai (5xx, réseau)
+ATTENTE_MINUTE_S = 65                         # 429 « Minutely API request limit exceeded »
+PAUSES_MINUTE_MAX = 5                         # au-delà, la limite n'est plus celle de la minute
 
 
 class ErreurOpenMeteo(Exception):
@@ -116,8 +121,15 @@ class ClientOpenMeteo:
             if essai > 0:
                 self._attendre(ATTENTES_S[essai - 1])
             try:
-                self.nb_appels_reseau += 1
-                r = self.session.get(self.url, params=envoyes, timeout=self.delai_s)
+                pauses = 0
+                while True:
+                    self.nb_appels_reseau += 1
+                    r = self.session.get(self.url, params=envoyes, timeout=self.delai_s)
+                    if r.status_code != 429 or pauses >= PAUSES_MINUTE_MAX or "minut" not in _raison(r).lower():
+                        break
+                    pauses += 1
+                    log.info("Limite par minute atteinte : pause de %d s", ATTENTE_MINUTE_S)
+                    self._attendre(ATTENTE_MINUTE_S)
             except requests.RequestException as e:
                 derniere_erreur = type(e).__name__          # jamais str(e) : il peut contenir l'URL avec la clé
                 log.warning("Erreur réseau (%s) sur %s, essai %d", derniere_erreur, url_log, essai + 1)
@@ -135,7 +147,7 @@ class ClientOpenMeteo:
                 log.error("Paramètre invalide : %s (%s)", raison, url_log)
                 raise ParametreInvalide(f"{raison} ({url_log})")
             if r.status_code == 429:
-                raise QuotaDepasse(f"Quota dépassé ({url_log})")
+                raise QuotaDepasse(f"Quota dépassé : {_raison(r)} ({url_log})")
             if 500 <= r.status_code < 600:
                 derniere_erreur = f"HTTP {r.status_code}"
                 log.warning("%s sur %s, essai %d", derniere_erreur, url_log, essai + 1)

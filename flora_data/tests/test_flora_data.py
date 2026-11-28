@@ -1,6 +1,7 @@
 """Tests FLORA-Data sans réseau : le THREDDS de la NASA est simulé avec de petits fichiers NetCDF."""
 import io
 import re
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -97,9 +98,40 @@ def test_france_decoupee_en_deux_morceaux_et_cache(env):
     nex.importer(sto, client, MODELE, "ssp585", 2050, 2050)
     decoupes = [p for u, p in faux.appels if "/ncss/" in u]
     assert len(decoupes) == 4 * 2                                      # 4 variables × 2 morceaux de longitude
-    assert {(p["west"], p["east"]) for p in decoupes} == {(354.5, 359.999), (0.0, 10.0)}
+    assert {(p["west"], p["east"]) for p in decoupes} == {(354.5, 359.999), (0.125, 10.0)}
     nex.importer(sto, client, MODELE, "ssp585", 2050, 2050)            # relance : tout vient du cache
     assert len([u for u, p in faux.appels if "/ncss/" in u]) == 8
+
+
+class ThreddsCouture(FauxThredds):
+    """Imite le défaut réel : étiquettes de longitude fabriquées depuis la borne ouest."""
+    def get(self, url, params=None, timeout=None):
+        r = super().get(url, params, timeout)
+        if "/ncss/grid/" in url and params["west"] < 1:
+            import tempfile, os
+            fd, chemin = tempfile.mkstemp(suffix=".nc"); os.close(fd)
+            Path(chemin).write_bytes(r.content)
+            with xr.open_dataset(chemin) as ds:
+                ds = ds.load().assign_coords(lon=360 + params["west"] + 0.25 * np.arange(ds.sizes["lon"]))
+            os.remove(chemin)
+            r = Rep(ds.to_netcdf())
+        return r
+
+
+def test_longitudes_hors_grille_refusees(tmp_path):
+    sto = Stockage(tmp_path / "data")
+    client = nex.ClientNex(tmp_path / "data" / "brut", session=ThreddsCouture())
+    with pytest.raises(nex.ErreurNex, match="hors de la grille"):
+        nex.importer(sto, client, MODELE, "ssp245", 2050, 2050)
+    assert not list((tmp_path / "data" / "brut").glob("*0.125_10.0.nc"))    # rien de faux en cache
+
+
+def test_sur_la_grille():
+    assert nex.sur_la_grille([0.125, 0.375, 9.875], 0.125, 10.0)
+    assert not nex.sur_la_grille([360.0, 360.25], 0.0, 10.0)
+    assert not nex.sur_la_grille([0.25, 0.5], 0.125, 10.0)
+    assert nex.sur_la_grille([2.375, 3.625], 2.35, 3.6)          # maille qui déborde de la zone (cas réel du 77)
+    assert not nex.sur_la_grille([2.375, 4.125], 2.35, 3.6)
 
 
 def test_calendrier_360_jours(tmp_path):
@@ -112,6 +144,46 @@ def test_calendrier_360_jours(tmp_path):
     meta = sto.meta(sim)
     assert meta["calendrier"] == "360_day" and meta["jours_hors_calendrier_2050_2050"] == 2
     assert meta["membres"] == {"ssp245": "r1i1p1f1"}
+
+
+class ThreddsCapricieux(FauxThredds):
+    """Répond 504 aux deux premières découpes, comme la passerelle de la NASA."""
+    def __init__(self, echecs=2):
+        super().__init__()
+        self.echecs = echecs
+
+    def get(self, url, params=None, timeout=None):
+        if "/ncss/grid/" in url and self.echecs > 0:
+            self.echecs -= 1
+            self.appels.append((url, params))
+            return Rep(b"", 504)
+        return super().get(url, params, timeout)
+
+
+def test_reprise_sur_erreur_passagere(tmp_path):
+    sto = Stockage(tmp_path / "data")
+    faux = ThreddsCapricieux(echecs=2)
+    client = nex.ClientNex(tmp_path / "data" / "brut", session=faux, attente_s=0)
+    nex.importer(sto, client, MODELE, "ssp245", 2050, 2050)
+    assert len([u for u, p in faux.appels if "/ncss/" in u]) == 8 + 2     # 2 essais de plus, puis tout passe
+    assert sto.simulations() == [Simulation("NEX_GDDP", MODELE, "SSP245")]
+
+
+def test_telechargement_parallele(tmp_path):
+    sto = Stockage(tmp_path / "data")
+    faux = FauxThredds()
+    client = nex.ClientNex(tmp_path / "data" / "brut", session=faux)
+    nex.importer(sto, client, MODELE, "ssp245", 2049, 2050, paralleles=4)
+    assert len([u for u, p in faux.appels if "/ncss/" in u]) == 2 * 4 * 2       # années × variables × morceaux
+    serie = sto.lire_serie(Simulation("NEX_GDDP", MODELE, "SSP245"), sto.points("NEX_GDDP")["id_point"].iloc[0])
+    assert len(serie) == 365 * 2
+
+
+def test_abandon_apres_le_dernier_essai(tmp_path):
+    sto = Stockage(tmp_path / "data")
+    client = nex.ClientNex(tmp_path / "data" / "brut", session=ThreddsCapricieux(echecs=99), essais=3, attente_s=0)
+    with pytest.raises(nex.ErreurNex, match="504"):
+        nex.importer(sto, client, MODELE, "ssp245", 2050, 2050)
 
 
 def test_stockage_refuse_les_chemins(tmp_path):
@@ -130,7 +202,9 @@ def api(env):
 def test_api_simulations_et_points(api):
     c, sto = api
     assert c.get("/simulations").get_json() == [{"source": "NEX_GDDP", "modele": MODELE, "scenario": "SSP245"}]
-    assert len(c.get("/points?source=NEX_GDDP").get_json()) == 13
+    r = c.get("/points?source=NEX_GDDP")
+    assert len(r.get_json()) == 13
+    assert "NaN" not in r.get_data(as_text=True)          # altitude inconnue : null, JSON valide
     assert c.get("/points?source=INCONNUE").status_code == 404
 
 
@@ -159,3 +233,26 @@ def test_api_limite_de_debit(env):
     c = creer_app(sto, debit_par_minute=3).test_client()
     codes = [c.get("/sante").status_code for _ in range(4)]
     assert codes == [200, 200, 200, 429]
+
+
+def test_plusieurs_simulations_triees(tmp_path):
+    sto = Stockage(tmp_path / "data")
+    serie = pd.DataFrame({"date": ["2050-01-01"], "t_min": [1.0], "t_max": [2.0], "t_moy": [1.5], "precip": [0.0]})
+    for sim in [Simulation("OPEN_METEO", "MRI_AGCM3_2_S", "HIGHRESMIP"), Simulation("NEX_GDDP", MODELE, "SSP245"),
+                Simulation("NEX_GDDP", MODELE, "SSP585")]:
+        sto.ecrire_serie(sim, "P_48.625_2.625", serie)
+    assert [s.source for s in sto.simulations()] == ["NEX_GDDP", "NEX_GDDP", "OPEN_METEO"]
+
+
+def test_nom_de_fichier_grille_gr():
+    # CNRM-CM6-1, IPSL-CM6A-LR, EC-Earth3 : grille « gr » (vu sur le catalogue réel le 27/11/2026)
+    m = nex._FICHIER.match("tasmin_day_CNRM-CM6-1_historical_r1i1p1f2_gr_1990_v2.0.nc")
+    assert m and m["modele"] == "CNRM-CM6-1" and m["annee"] == "1990" and m["version"] == "2.0"
+    assert nex._FICHIER.match("pr_day_MRI-ESM2-0_ssp245_r1i1p1f1_gn_2050.nc")["var"] == "pr"
+
+
+def test_comparer_sources_une_simulation_par_modele():
+    from flora_data.outils.comparer_sources import une_par_modele
+    sims = [Simulation("NEX_GDDP", MODELE, "SSP585"), Simulation("NEX_GDDP", MODELE, "SSP245"),
+            Simulation("DRIAS", "CNRM-CM5_ALADIN63", "RCP85"), Simulation("DRIAS", "CNRM-CM5_ALADIN63", "RCP45")]
+    assert {(s.source, s.scenario) for s in une_par_modele(sims)} == {("NEX_GDDP", "SSP245"), ("DRIAS", "RCP45")}

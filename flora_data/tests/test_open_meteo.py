@@ -109,3 +109,10 @@ def test_reponse_importee_dans_le_stockage(tmp_path):
     assert list(serie["date"].astype(str)) == ["2049-01-01", "2049-01-02"]       # doublon écarté, tri
     assert sto.points("OPEN_METEO")["altitude_m"].iloc[0] == 60.0
     assert sto.meta(sim)["calendrier"] == "standard"
+
+
+def test_fin_de_serie_par_modele():
+    from flora_data.adaptateurs import open_meteo as om
+    assert om.fin_serie("MRI_AGCM3_2_S") == "2050-12-31"
+    assert om.fin_serie("EC_Earth3P_HR") == "2050-01-01"          # T14 : plus aucune valeur après
+    assert om.fin_serie("EC_Earth3P_HR", "2040-12-31") == "2040-12-31"
