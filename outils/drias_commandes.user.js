@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         FLORA · Commandes DRIAS-2020 France (une à la fois)
 // @namespace    flora2050
-// @version      1.0
+// @version      1.1
 // @description  Commande les simulations DRIAS-2020 quotidiennes corrigées (NetCDF) sur toute la France, une à la fois : formulaire → valider → re-valider → panier → attente dans la boîte de réception → téléchargement → commande suivante.
 // @match        https://www.drias-climat.fr/drias_prod/*
 // @match        https://drias-climat.fr/drias_prod/*
@@ -14,7 +14,7 @@
 /*
  * Parcours (une seule requête de données quotidiennes par commande, exigence du portail) :
  *   FORMULAIRE  achat/parametrage/index.jsp?idProduit=3EUROCRDX2019-TQ2
- *               ligne du tableau (jeu de données) → dates → points « France » → 4 paramètres → Valider
+ *               ligne du tableau (jeu de données) → dates → rectangle France N 51.2 S 41.2 O -5.3 E 9.7 → 4 paramètres → Valider
  *   CONFIRMER   page de contrôle (_checkParams.jsp) → bouton Valider (2e validation)
  *   PANIER      achat/visualisationPanier/visualisationPanierDriasEnCours.jsp → Valider le panier
  *   ATTENTE     suiviCommandesDrias/Drias_menuReceptionCommandes.jsp, actualisée toutes les 60 s,
@@ -36,6 +36,8 @@
   const PARAMETRES = ["tasminAdjust", "tasmaxAdjust", "tasAdjust", "prtotAdjust"];
   const DEBUT_HISTORIQUE = 1990;        // comme NEX : 1990-2005 pour la partie historique
   const POINTS_MIN = 8000;              // grille SAFRAN France : ~8 981 points (max du portail : 9 000)
+  // Rectangle « toute la France » (la grille SAFRAN ne couvre que la France : aucun point étranger)
+  const RECTANGLE = { nord: 51.2, sud: 41.2, ouest: -5.3, est: 9.7 };
   const ACTUALISATION_S = 60;           // boîte de réception
   const ATTENTE_APRES_TELECHARGEMENT_S = 20;
 
@@ -167,10 +169,8 @@
     document.formulaire.dateDeb.value = j.debut;
     document.formulaire.dateFin.value = j.fin;
 
-    // 3. Points de grille : toute la France
-    document.getElementById("select_france").click();
-    const n = await attendreQue(() => parseInt(document.getElementById("nbrePoints").value, 10) >= POINTS_MIN
-      && parseInt(document.getElementById("nbrePoints").value, 10), 120e3, "sélection des points France");
+    // 3. Points de grille : rectangle de toute la France, sinon le bouton « France » du portail
+    const n = await selectionnerFrance();
     const nmax = parseInt(document.formulaire.nbrePointsMax.value, 10);
     if (n > nmax) return arreter(`${n} points pour un maximum de ${nmax}`);
 
@@ -184,6 +184,36 @@
     if (!(await autorise("Valider le formulaire"))) return;
     changer("CONFIRMER", "Formulaire validé (1re validation)");
     W.controleAndCreateXML();           // une erreur de contrôle passe par alert → arrêt
+  }
+
+  const nbPoints = () => parseInt(document.getElementById("nbrePoints").value, 10) || 0;
+
+  async function selectionnerFrance() {
+    const R = RECTANGLE;
+    try {
+      // Outil « zone rectangulaire », puis les 4 bords en nombres. Les fonctions processing*Area du portail
+      // additionnent les champs comme du texte : on règle le rectangle directement.
+      document.getElementById("menuZoneRectangulaire").click();
+      await attendre(500);
+      for (const [id, v] of [["north", R.nord], ["south", R.sud], ["west", R.ouest], ["east", R.est]])
+        document.getElementById(id).value = v;
+      const box = W.selectedBoxCarre, LL = W.OpenLayers.LonLat;
+      const milieuLon = (R.ouest + R.est) / 2, milieuLat = (R.nord + R.sud) / 2;
+      box.setAncre_top(new LL(milieuLon, R.nord));
+      box.setAncre_bottom(new LL(milieuLon, R.sud));
+      box.setAncre_left(new LL(R.ouest, milieuLat));
+      box.setAncre_right(new LL(R.est, milieuLat));
+      box.fireSelectedFeatures();
+      const n = await attendreQue(() => nbPoints() >= POINTS_MIN && nbPoints(), 60e3, "points du rectangle");
+      journal(`Rectangle N ${R.nord} S ${R.sud} O ${R.ouest} E ${R.est} : ${n} points`);
+      return n;
+    } catch (e) {
+      journal(`Rectangle non appliqué (${e.message}, ${nbPoints()} points) : bouton « France » du portail, même grille SAFRAN complète`);
+      document.getElementById("select_france").click();
+      const n = await attendreQue(() => nbPoints() >= POINTS_MIN && nbPoints(), 120e3, "points France");
+      journal(`Bouton France : ${n} points`);
+      return n;
+    }
   }
 
   async function etapeConfirmer() {
