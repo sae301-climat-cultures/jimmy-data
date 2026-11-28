@@ -75,3 +75,19 @@ def test_unite_inconnue_refusee(tmp_path):
     ds.to_netcdf(autre)
     with pytest.raises(ValueError, match="Unité inconnue"):
         drias.importer(Stockage(tmp_path / "data"), [autre], modele="X_Y", scenario="rcp85")
+
+
+def test_coordonnees_nan_et_periode_en_deux_fichiers(tmp_path, monkeypatch):
+    """Vrai export France : lat/lon NaN hors France, RCP commandé en 2 périodes qui se recouvrent (2050)."""
+    lat, lon = LAT2D.copy(), LON2D.copy()
+    lat[0, 0] = lon[0, 0] = np.nan
+    monkeypatch.setitem(globals(), "LAT2D", lat)
+    monkeypatch.setitem(globals(), "LON2D", lon)
+    fs = [fichier(tmp_path, v, "historical", 2004, 2005) for v in VALEURS]
+    fs += [fichier(tmp_path, v, "rcp45", 2006, 2007) for v in VALEURS]
+    fs += [fichier(tmp_path, v, "rcp45", 2007, 2008) for v in VALEURS]     # 2007 dans les deux fichiers
+    sto = Stockage(tmp_path / "data")
+    sim = Simulation("DRIAS", f"{GCM}_{RCM}", "RCP45")
+    assert drias.importer(sto, fs, bloc_annees=2) == {sim: 5}
+    serie = sto.lire_serie(sim, drias.id_point(48.41, 2.71))
+    assert len(serie) == 366 + 365 + 365 + 365 + 366 and not serie["date"].duplicated().any()

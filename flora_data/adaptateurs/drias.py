@@ -185,7 +185,7 @@ def importer(stockage: Stockage, chemins: list[str | Path], zone: dict | None = 
                 valeurs, temps, la, lo = bloc
                 if lat is None:
                     lat, lon = la, lo
-                elif not (np.allclose(lat, la) and np.allclose(lon, lo)):
+                elif not (np.allclose(lat, la, equal_nan=True) and np.allclose(lon, lo, equal_nan=True)):   # mailles hors France : NaN
                     raise ErreurDrias(f"{f.chemin.name} : grille différente des autres fichiers de {sim.modele}")
                 cal = calendrier(temps[:1])
                 dates = dates_reelles(temps)
