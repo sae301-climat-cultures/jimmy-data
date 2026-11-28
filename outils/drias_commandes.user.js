@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         FLORA · Commandes DRIAS-2020 France (une à la fois)
 // @namespace    flora2050
-// @version      1.1
+// @version      1.2
 // @description  Commande les simulations DRIAS-2020 quotidiennes corrigées (NetCDF) sur toute la France, une à la fois : formulaire → valider → re-valider → panier → attente dans la boîte de réception → téléchargement → commande suivante.
 // @match        https://www.drias-climat.fr/drias_prod/*
 // @match        https://drias-climat.fr/drias_prod/*
@@ -188,22 +188,37 @@
 
   const nbPoints = () => parseInt(document.getElementById("nbrePoints").value, 10) || 0;
 
+  // Écrit une valeur dans une case du rectangle comme au clavier, puis quitte la case :
+  // c'est la sortie de la case (focusout) qui fait bouger le bord du rectangle sur la carte.
+  async function saisir(id, v) {
+    const el = document.getElementById(id);
+    el.focus();
+    el.value = String(v);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    if (W.jQuery) W.jQuery(el).trigger("focusout"); else el.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    el.blur();
+    await attendre(700);
+  }
+
   async function selectionnerFrance() {
     const R = RECTANGLE;
+    const lu = (id) => parseFloat(String(document.getElementById(id).value).replace(",", "."));
     try {
-      // Outil « zone rectangulaire », puis les 4 bords en nombres. Les fonctions processing*Area du portail
-      // additionnent les champs comme du texte : on règle le rectangle directement.
+      // Outil « zone rectangulaire » : le rectangle par défaut (centre de la carte) apparaît avec ses 4 cases
       document.getElementById("menuZoneRectangulaire").click();
-      await attendre(500);
-      for (const [id, v] of [["north", R.nord], ["south", R.sud], ["west", R.ouest], ["east", R.est]])
-        document.getElementById(id).value = v;
-      const box = W.selectedBoxCarre, LL = W.OpenLayers.LonLat;
-      const milieuLon = (R.ouest + R.est) / 2, milieuLat = (R.nord + R.sud) / 2;
-      box.setAncre_top(new LL(milieuLon, R.nord));
-      box.setAncre_bottom(new LL(milieuLon, R.sud));
-      box.setAncre_left(new LL(R.ouest, milieuLat));
-      box.setAncre_right(new LL(R.est, milieuLat));
-      box.fireSelectedFeatures();
+      await attendreQue(() => !isNaN(lu("north")) && !isNaN(lu("south")), 15e3, "cases du rectangle");
+      // Ordre : nord puis sud, ouest puis est (le portail refuse nord <= sud ou ouest >= est)
+      await saisir("north", R.nord);
+      await saisir("south", R.sud);
+      await saisir("west", R.ouest);
+      await saisir("east", R.est);
+      const lus = { nord: lu("north"), sud: lu("south"), ouest: lu("west"), est: lu("east") };
+      journal(`Cases du rectangle : N ${lus.nord} S ${lus.sud} O ${lus.ouest} E ${lus.est}`);
+      // Le portail cale les bords sur la grille : on tolère 0,3° d'écart
+      if (Object.keys(R).some((k) => !(Math.abs(lus[k] - R[k]) <= 0.3)))
+        throw new Error("les cases n'ont pas gardé les valeurs saisies");
+      W.selectedBoxCarre.fireSelectedFeatures();          // comme le relâchement de la souris après un tracé
       const n = await attendreQue(() => nbPoints() >= POINTS_MIN && nbPoints(), 60e3, "points du rectangle");
       journal(`Rectangle N ${R.nord} S ${R.sud} O ${R.ouest} E ${R.est} : ${n} points`);
       return n;
