@@ -137,8 +137,9 @@ class ClientNex:
         cache = cache.with_name(f"{cache.stem}__{zone['sud']}_{zone['nord']}_{ouest}_{est}.nc")
         if not cache.exists():
             params = {"var": var, "north": zone["nord"], "south": zone["sud"], "west": ouest, "east": est,
-                      "horizStride": 1, "time_start": f"{annee}-01-01T00:00:00Z",
-                      "time_end": f"{annee}-12-31T23:59:59Z", "accept": "netcdf"}
+                      # Un fichier NEX = une année : on prend toute sa période. Des dates explicites échouent
+                      # en calendrier 360 jours (HadGEM3, UKESM1, KACE : « 1990-12-31 » refusé, HTTP 400).
+                      "horizStride": 1, "temporal": "all", "accept": "netcdf"}
             r = self._get(f"{BASE}/ncss/grid/{url_path}", params)
             if r.status_code != 200:
                 raise ErreurNex(f"Découpe refusée ({r.status_code}) : {url_path}")

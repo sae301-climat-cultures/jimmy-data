@@ -66,7 +66,8 @@ class FauxThredds:
             return Rep(catalogue_fichiers(var, scen, membre, annees))
         if "/ncss/grid/" in url:
             assert url.endswith("_v1.1.nc"), "la version la plus récente doit être choisie"
-            annee = int(params["time_start"][:4])
+            assert params.get("temporal") == "all" and "time_start" not in params    # pas de date : calendrier 360 j
+            annee = int(re.search(r"_(\d{4})(?:_v[\d.]+)?\.nc$", url).group(1))
             return Rep(netcdf(params["var"], annee, params["west"], params["east"], self.calendrier))
         return Rep(b"", 404)
 
