@@ -14,6 +14,8 @@ import pandas as pd
 import requests
 
 URL_COMMUNES = "https://geo.api.gouv.fr/departements/{dept}/communes"
+# France métropolitaine (la zone « france » des imports NEX et DRIAS) : 01 à 95, Corse en 2A et 2B
+DEPARTEMENTS_METROPOLE = [f"{n:02d}" for n in range(1, 96) if n != 20] + ["2A", "2B"]
 RAYON_TERRE_KM = 6371.0
 DISTANCE_ALERTE_KM = {"OPEN_METEO": 7, "NEX_GDDP": 20, "DRIAS": 6}   # ≈ demi-diagonale d'une maille
 
@@ -33,6 +35,16 @@ def communes_du_departement(dept: str) -> list[dict]:
                      params={"fields": "nom,code,centre,codeDepartement", "format": "json"}, timeout=30)
     r.raise_for_status()
     return r.json()
+
+
+def departements(codes: list[str]) -> list[str]:
+    """Liste des départements demandés ; « france » vaut tous les départements de métropole."""
+    vus: list[str] = []
+    for c in codes:
+        for d in (DEPARTEMENTS_METROPOLE if c.lower() == "france" else [c.upper()]):
+            if d not in vus:
+                vus.append(d)
+    return vus
 
 
 def plus_proches(communes: list[dict], points: pd.DataFrame, source: str) -> list[dict]:

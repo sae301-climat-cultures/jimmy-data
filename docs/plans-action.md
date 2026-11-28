@@ -8,9 +8,9 @@ Légende : ✅ fait · 🟡 codé, pas encore validé sur des données réelles 
 
 | # | Plan | Où | État | Ce qui bloque |
 |---|---|---|---|---|
-| 1 | Pipeline d'extraction (3 sources) | `sae301-flora-data` | ✅ | Les 3 sources sur le 77 ; NEX sur la France entière (10 simulations, 1.10) |
+| 1 | Pipeline d'extraction (3 sources) | `sae301-flora-data` | ✅ 1.1-1.10 / 🟡 1.11-1.12 | Les 3 sources sur le 77 ; NEX 5 modèles France (1.10) ; Open-Meteo France et NEX tous modèles en cours ; DRIAS France : commandes à passer (1.12) |
 | 2 | Contrôle qualité des données | `sae301-flora-data` | ✅ | Note à DATA prête (`docs/transmission-data.md`) ; réponses de DATA attendues |
-| 3 | Base de données et rattachement | `sae301-climat-cultures` / `feature/j2-schema-sql` | 🟡 | Fusion, chargement des E2 |
+| 3 | Base de données et rattachement | `sae301-climat-cultures` / `feature/j2-import-e2` | 🟡 3.1, 3.3, 3.4 ✅ | Fusion dans `dev` (3.2), relecture du contrat par DATA (3.5) |
 | 4 | Moteur phénologique et précalcul | à créer (`calcul/`) | 🔴 | Référentiel blé/maïs (DATA) |
 | 5 | Application web | `sae301-climat-cultures` | 🔴 | Faits en base (plan 4) |
 | 6 | Conteneurs et hébergement | les deux dépôts | 🟡 | Décision d'équipe |
@@ -37,6 +37,8 @@ Réalisé le 27/11/2026 sur le PC fixe, données dans `F:/flora-data` (`FLORA_DA
 | 1.8 | DRIAS | `importer_drias` (sans `--zone` : les fichiers sont déjà découpés) | ✅ | Format réel conforme à l'adaptateur, sans modification : grille (j, i) 12 × 17, lat/lon 2D, `K` et `kg.m-2.s-1`. RCP45 et RCP85 : **204 points** chacun, 1990-2100, calendrier standard, 0 jour écarté ; ~6 min par simulation |
 | 1.9 | Toutes | `rattacher_communes --source <SOURCE> --dept 77` | ✅ | 507 communes du 77, aucune au-delà du seuil d'alerte : Open-Meteo 89 points (7 km), NEX 20 points (20 km), DRIAS 108 points (6 km) |
 | 1.10 | NEX | Passage à la France (`--zone france`) | ✅ | **Décidé le 27/11/2026**, fait du 27/11 ~20:50 au 28/11 07:34 (UTC) : 5 modèles × 2 scénarios, 1990-2100, **2 059 points** chacune, code de sortie 0, aucune erreur. **~1 h par simulation** (~6 min par décennie), ~10 h 45 en tout. **22 Go de séries + 15 Go de brut** (`brut/nex/` effaçable). Rattachement 77 : 507 communes sur 20 points, aucune à plus de 20 km. Bilan : 26 767 lignes E3 par simulation, **0 incohérence, 100 % CALCULABLE** ; E3 toutes sources : 281 073 lignes, en 82 min. API vérifiée sur un point de Nice (`P_43.625_7.125`). Open-Meteo et DRIAS France : non lancés, à décider avec l'équipe |
+| 1.11 | Open-Meteo | Passage à la France : `rattacher_communes --dept france --paralleles 8 --sortie /data/reference/OPEN_METEO/france`, puis `telecharger_openmeteo --reference …/france/point_grille.csv --sans-csv --paralleles 6`, puis `bilan --source OPEN_METEO --paralleles 12` | 🟡 en cours | **Décidé le 28/11/2026.** Rattachement fait en 3 min : **34 746 communes → 6 399 points**, 450 communes à plus de 7 km (relief, littoral). Téléchargement lancé à 11:09 UTC (conteneur `flora-om-france`, log `logs/om_france.log`) : 7 modèles × 6 399 points = 44 793 séries, **~1,9 série/s, ~6 h 30** ; ~47 Go attendus (cache ~36 Go effaçable + séries ~11 Go). Le rattachement du 77 (`reference/OPEN_METEO/`) reste celui de la comparaison des sources |
+| 1.12 | NEX + DRIAS | **Tous les modèles, France seulement** (demande du 28/11/2026). NEX : les 29 autres modèles du catalogue NASA × SSP245 / SSP585 (GFDL-CM4_gr2 écarté : même modèle que GFDL-CM4 sur une autre grille), 3 conteneurs `flora-nex-tous-0..2`, `--points reference/NEX_GDDP/france/point_grille.csv`. DRIAS : nouvelles commandes France entière sur le portail, une par simulation | 🟡 en cours | **France seulement** : la découpe NEX est un rectangle ; seuls **1 136 points sur 2 059** servent une commune (rattachement des 34 746 communes, aucune à plus de 20 km). Les 923 autres (pays voisins, mer) ne sont plus écrits, et ont été retirés des 10 premières simulations (`restreindre_points`) : séries NEX 22 → 12 Go, brut conservé. NEX lancé à 11:23 UTC : ~6 min par décennie et par conteneur, **~22 h** ; à la fin, `restreindre_points --appliquer` puis `bilan --source NEX_GDDP --paralleles 12` (enchaînés automatiquement). DRIAS : **en attente des commandes** (les fichiers actuels ne couvrent que le 77) |
 
 ### Mesures (27/11/2026)
 
@@ -123,8 +125,8 @@ par des stades atteints plus tôt : ne comparer des résultats qu'au sein d'une 
 |---|---|---|---|
 | 3.1 | Schéma multi-source : `rattachement_commune`, point par source, vues et requêtes | ✅ | Tests SQL et 10 tests de requêtes passent (`feature/j2-schema-sql`) |
 | 3.2 | Fusionner dans `dev`, dans cet ordre : `j2-conception` → `j2-schema-sql` → `docker` → `chore/retrait-client-openmeteo` | 🔴 | `dev` contient le schéma, les conteneurs et la doc à jour |
-| 3.3 | Script d'import E2 → `dim_point_grille`, `dim_commune`, `rattachement_commune` | 🔴 | Les communes du 77 sont rattachées pour chaque source importée |
-| 3.4 | Ajouter les simulations NEX et DRIAS dans `dim_modele` (`source_donnees`, `code_api`, `scenario`) | 🔴 | Une ligne par simulation réellement importée |
+| 3.3 | Script d'import E2 → `dim_point_grille`, `dim_commune`, `rattachement_commune` | ✅ | `scripts/importer_e2.py` (branche locale `feature/j2-import-e2`, tirée de `feature/j2-schema-sql`, non poussée). Testé le 28/11/2026 sur PostgreSQL 16 avec les vrais E2 : **507 communes du 77 rattachées pour chacune des 3 sources** (89 points Open-Meteo, 20 NEX, 108 DRIAS), import rejoué sans doublon. 8 tests (`tests/test_import_e2.py`) + les 10 de `test_requetes_sql.py` passent |
+| 3.4 | Ajouter les simulations NEX et DRIAS dans `dim_modele` (`source_donnees`, `code_api`, `scenario`) | ✅ | `sql/03_modeles_nex_drias.sql` : 10 NEX + 2 DRIAS, `retenu = false` en attente de DATA. À monter aussi dans `docker-entrypoint-initdb.d` lors de la fusion de `feature/docker` (3.2) |
 | 3.5 | Prévenir DATA des changements du contrat (E2 par source, `id_point` à 3 décimales, `modele` en VARCHAR(60)) | 🔴 | Contrat relu et validé par les deux pôles (T01) |
 
 ## Plan 4 — Moteur phénologique et précalcul

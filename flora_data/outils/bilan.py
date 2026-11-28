@@ -4,6 +4,7 @@ Usage :
   python -m flora_data.outils.bilan                               toutes les simulations
   python -m flora_data.outils.bilan --source NEX_GDDP             une source
   python -m flora_data.outils.bilan --periodes 2051-2080 2071-2100   périodes en plus de dim_horizon
+  python -m flora_data.outils.bilan --paralleles 8                  points répartis sur 8 processus
 Sorties :
   - <FLORA_DATA_DIR>/bilans/<source>/<scenario>/<modele>.parquet  (servi par l'API : GET /bilans)
   - <FLORA_DATA_DIR>/export/bilan_completude.csv                  (E3, toutes simulations)
@@ -11,6 +12,8 @@ Seules les périodes qui recoupent une série sont évaluées. Les valeurs ne so
 """
 import argparse
 import logging
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 
 import pandas as pd
 
@@ -23,15 +26,25 @@ from flora_data.stockage import Simulation, Stockage
 log = logging.getLogger(__name__)
 
 
-def bilan_simulation(stockage: Stockage, sim: Simulation, periodes: list[tuple[int, int]]) -> pd.DataFrame:
+def _bilan_point(stockage: Stockage, sim: Simulation, periodes: list[tuple[int, int]], cal: str,
+                 pid: str) -> list[dict]:
+    serie = stockage.lire_serie(sim, pid)
+    return [qualite.bilan(serie, id_point=pid, source=sim.source, modele=sim.modele, scenario=sim.scenario,
+                          annee_debut=a, annee_fin=b, calendrier=cal)
+            for a, b in qualite.periodes_couvertes(serie, periodes)]
+
+
+def bilan_simulation(stockage: Stockage, sim: Simulation, periodes: list[tuple[int, int]],
+                     paralleles: int = 1) -> pd.DataFrame:
     cal = stockage.meta(sim).get("calendrier", "standard")
-    lignes = []
-    for pid in stockage.points_de(sim):
-        serie = stockage.lire_serie(sim, pid)
-        for a, b in qualite.periodes_couvertes(serie, periodes):
-            lignes.append(qualite.bilan(serie, id_point=pid, source=sim.source, modele=sim.modele,
-                                        scenario=sim.scenario, annee_debut=a, annee_fin=b, calendrier=cal))
-    return pd.DataFrame(lignes, columns=COLONNES_E3)
+    tache = partial(_bilan_point, stockage, sim, periodes, cal)     # Stockage ne garde que sa racine
+    pids = stockage.points_de(sim)
+    if paralleles > 1:
+        with ProcessPoolExecutor(max_workers=paralleles) as ex:
+            par_point = list(ex.map(tache, pids, chunksize=50))
+    else:
+        par_point = [tache(pid) for pid in pids]
+    return pd.DataFrame([l for lignes in par_point for l in lignes], columns=COLONNES_E3)
 
 
 def resumer(df: pd.DataFrame) -> dict:
@@ -44,6 +57,7 @@ def main() -> None:
     ap.add_argument("--source")
     ap.add_argument("--modele")
     ap.add_argument("--scenario")
+    ap.add_argument("--paralleles", type=int, default=1, help="processus de calcul (un point par tâche)")
     ap.add_argument("--periodes", nargs="*", default=[], help="AAAA-AAAA, en plus des horizons de la base")
     args = ap.parse_args()
     configurer_logs()
@@ -59,7 +73,7 @@ def main() -> None:
     if not sims:
         raise SystemExit("Aucune simulation dans le stockage pour ces critères.")
     for sim in sims:
-        df = bilan_simulation(stockage, sim, periodes)
+        df = bilan_simulation(stockage, sim, periodes, args.paralleles)
         stockage.ecrire_bilans(sim, df)
         log.info("%s %s %s : %s", sim.source, sim.modele, sim.scenario, resumer(df))
 

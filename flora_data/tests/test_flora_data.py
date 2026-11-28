@@ -256,3 +256,25 @@ def test_comparer_sources_une_simulation_par_modele():
     sims = [Simulation("NEX_GDDP", MODELE, "SSP585"), Simulation("NEX_GDDP", MODELE, "SSP245"),
             Simulation("DRIAS", "CNRM-CM5_ALADIN63", "RCP85"), Simulation("DRIAS", "CNRM-CM5_ALADIN63", "RCP45")]
     assert {(s.source, s.scenario) for s in une_par_modele(sims)} == {("NEX_GDDP", "SSP245"), ("DRIAS", "RCP45")}
+
+
+def test_import_limite_aux_points_gardes(env):
+    sto, client, _ = env
+    tous = nex.importer(sto, client, MODELE, "ssp245", 2050, 2050)
+    sim = Simulation("NEX_GDDP", MODELE, "SSP245")
+    garder = set(sto.points_de(sim)[:3])
+    sto2 = Stockage(sto.racine.parent / "filtre")
+    assert nex.importer(sto2, client, MODELE, "ssp245", 2050, 2050, garder=garder) == 3 < tous
+    assert set(sto2.points_de(sim)) == garder and set(sto2.points("NEX_GDDP")["id_point"]) == garder
+
+
+def test_restreindre_points_hors_communes(env):
+    from flora_data.outils.restreindre_points import restreindre
+    sto, client, _ = env
+    n = nex.importer(sto, client, MODELE, "ssp245", 2050, 2050)
+    sim = Simulation("NEX_GDDP", MODELE, "SSP245")
+    garder = set(sto.points_de(sim)[:2])
+    assert restreindre(sto, "NEX_GDDP", garder, None, appliquer=False) == (n - 2, 2)
+    assert len(sto.points_de(sim)) == n                                   # sans --appliquer : rien ne bouge
+    assert restreindre(sto, "NEX_GDDP", garder, None, appliquer=True) == (n - 2, 2)
+    assert set(sto.points_de(sim)) == garder and set(sto.points("NEX_GDDP")["id_point"]) == garder

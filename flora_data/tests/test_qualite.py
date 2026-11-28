@@ -126,3 +126,18 @@ def test_bruit_float32_pas_une_incoherence():
     assert _motifs(10.0, 20.0, 20.00001, 0.0) == []          # DRIAS : t_moy = t_max au float32 près
     assert _motifs(10.0, 20.0, 20.1, 0.0) == ["t_moy > t_max"]   # Open-Meteo : écart réel au dixième
     assert _motifs(20.2, 20.0, 20.0, 0.0) == ["t_min > t_max", "t_moy < t_min"]
+
+
+def test_bilan_parallele_identique(tmp_path):
+    from flora_data.outils.bilan import bilan_simulation
+    from flora_data.stockage import Simulation, Stockage
+    sto, sim = Stockage(tmp_path), Simulation("NEX_GDDP", "M", "SSP245")
+    dates = pd.date_range("2011-01-01", "2020-12-31").date
+    for k in range(4):
+        serie = pd.DataFrame({"date": dates, "t_min": 1.0, "t_max": 5.0 + k, "t_moy": 3.0, "precip": 0.5})
+        serie.loc[k, "t_min"] = 9.0                                        # une incohérence par point
+        sto.ecrire_serie(sim, f"P_4{k}.125_2.125", serie)
+    periodes = [(2011, 2020), (2016, 2020)]
+    seq, par = bilan_simulation(sto, sim, periodes), bilan_simulation(sto, sim, periodes, paralleles=2)
+    assert len(seq) == 8 and seq["n_incoherences"].tolist() == [1, 0] * 4
+    pd.testing.assert_frame_equal(seq, par)

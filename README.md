@@ -76,11 +76,14 @@ python -m flora_data.outils.verifier_couverture
 python -m flora_data.outils.rattacher_communes --source OPEN_METEO --dept 77
 python -m flora_data.outils.telecharger_openmeteo
 ```
+France entière (avec la clé API) : `rattacher_communes --dept france --paralleles 8 --sortie /data/reference/OPEN_METEO/france`,
+puis `telecharger_openmeteo --reference /data/reference/OPEN_METEO/france/point_grille.csv --sans-csv --paralleles 6`
+(6 399 points × 7 modèles, ~6 h 30, ~47 Go). `--sans-csv` : séries dans le stockage et l'API seulement.
 
 **Ensuite, pour chaque source :**
 ```
 python -m flora_data.outils.rattacher_communes --source NEX_GDDP --dept 77    (ou DRIAS)
-python -m flora_data.outils.bilan                                             (toutes les simulations)
+python -m flora_data.outils.bilan --paralleles 12                            (toutes les simulations)
 python -m flora_data.outils.comparer_sources                                  (écarts entre sources, 1991-2020)
 ```
 

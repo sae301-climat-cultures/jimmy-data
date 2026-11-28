@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import threading
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -31,9 +32,15 @@ def _segment(valeur: str) -> str:
 def _ecrire_parquet(df: pd.DataFrame, chemin: Path) -> None:
     """Écriture atomique : un arrêt pendant l'écriture laisse l'ancien fichier intact."""
     chemin.parent.mkdir(parents=True, exist_ok=True)
-    tmp = chemin.with_suffix(".tmp")
-    df.to_parquet(tmp, index=False)
-    os.replace(tmp, chemin)
+    # Nom temporaire propre au processus et au fil : plusieurs imports en parallèle (un conteneur par
+    # modèle) peuvent réécrire le même catalogue de points sans se voler le fichier temporaire.
+    tmp = chemin.with_name(f"{chemin.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    try:
+        df.to_parquet(tmp, index=False)
+        os.replace(tmp, chemin)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
 
 
 @dataclass(frozen=True, order=True)
@@ -84,6 +91,10 @@ class Stockage:
             points = pd.concat([self.points(source), points]).drop_duplicates("id_point", keep="last")
         chemin.parent.mkdir(parents=True, exist_ok=True)
         _ecrire_parquet(points[COLONNES_POINTS].sort_values("id_point"), chemin)
+
+    def remplacer_points(self, source: str, points: pd.DataFrame) -> None:
+        """Réécrit tout le catalogue de la source (enregistrer_points, lui, ne fait qu'ajouter)."""
+        _ecrire_parquet(points[COLONNES_POINTS].sort_values("id_point"), self._chemin_points(source))
 
     def ecrire_meta(self, sim: Simulation, infos: dict) -> None:
         """Complète les métadonnées d'une simulation (les clés existantes sont mises à jour)."""

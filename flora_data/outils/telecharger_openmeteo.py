@@ -3,6 +3,7 @@
 Usage :
   python -m flora_data.outils.telecharger_openmeteo --points P_48.54_2.66 --modeles MRI_AGCM3_2_S FGOALS_f3_H   (échantillon)
   python -m flora_data.outils.telecharger_openmeteo                                                             (tout le 77)
+  python -m flora_data.outils.telecharger_openmeteo --reference /data/reference/OPEN_METEO/france/point_grille.csv       --sortie /data/export/openmeteo_france --sans-csv --paralleles 6                                           (France)
 Entrée : <FLORA_DATA_DIR>/reference/OPEN_METEO/point_grille.csv (produit par rattacher_communes).
 Sorties :
   - stockage Parquet (servi par l'API FLORA-Data, comme les autres sources) ;
@@ -10,10 +11,14 @@ Sorties :
 Coût : environ 1 580 appels pondérés par point × modèle. Mesuré le 27/11/2026 avec l'API gratuite : 1 série
 par minute, puis arrêt à la limite horaire au bout d'une dizaine de séries. Le cache permet de reprendre :
 relancer la même commande chaque heure jusqu'à « 0 appels réseau ».
+Avec la clé (27/11/2026) : 623 séries en 29 min, une à la fois. --paralleles N lance N appels à la fois ;
+l'écriture dans le stockage reste dans un seul fil. --sans-csv : pas de CSV E1 (~1,4 Mo par série),
+le stockage Parquet et l'API suffisent (France : ~60 000 séries).
 """
 import argparse
 import csv
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from flora_data.adaptateurs import open_meteo as om
@@ -34,6 +39,8 @@ def main() -> None:
     ap.add_argument("--reference", default=str(DONNEES / "reference" / om.SOURCE / "point_grille.csv"))
     ap.add_argument("--sortie", default=str(DONNEES / "export" / "openmeteo"))
     ap.add_argument("--fin", default=om.FIN_SERIE)
+    ap.add_argument("--paralleles", type=int, default=1, help="appels simultanés (avec la clé API)")
+    ap.add_argument("--sans-csv", action="store_true", help="n'écrit pas les CSV E1, seulement le stockage")
     args = ap.parse_args()
     charger_env(); configurer_logs()
 
@@ -49,27 +56,35 @@ def main() -> None:
 
     client, stockage = ClientOpenMeteo.depuis_environnement(), Stockage()
     sortie, bilans = Path(args.sortie), []
+    erreurs = (ParametreInvalide, ReponseInvalide, ServiceIndisponible)
+
+    def recuperer(m: str, p: dict):
+        try:
+            return p, client.serie_journaliere(float(p["lat_api"]), float(p["lon_api"]), om.DEBUT_SERIE,
+                                               om.fin_serie(m, args.fin), m), None
+        except erreurs as e:
+            return p, None, e
+
     # Modèle par modèle : avec le quota gratuit (~10 séries par heure), on a d'abord la carte
     # complète d'un modèle, plutôt que les 7 modèles de quelques points.
-    for m in args.modeles:
-        for p in points:
-            try:
-                r = client.serie_journaliere(float(p["lat_api"]), float(p["lon_api"]), om.DEBUT_SERIE,
-                                             om.fin_serie(m, args.fin), m)
-            except QuotaDepasse as e:
-                log.error("%s ; arrêt après %d appels réseau : relancer plus tard (reprise par le cache).",
-                          e, client.nb_appels_reseau)
-                break
-            except (ParametreInvalide, ReponseInvalide, ServiceIndisponible) as e:
-                log.error("%s × %s ignoré : %s", p["id_point"], m, e)
-                continue
-            ecrire_csv(sortie / om.nom_fichier_serie(p["id_point"], m), om.lignes_e1(r, m), COLONNES_E1)
-            om.importer_reponse(stockage, r, m)
-            bilans += [om.bilan_completude(r, m, a, b) for a, b in HORIZONS]
-            log.info("%s × %s exporté", p["id_point"], m)
-        else:
-            continue
-        break
+    # Les points partent par paquets : jamais plus de quelques réponses (plusieurs Mo chacune) en mémoire.
+    paquet = max(1, args.paralleles) * 2
+    with ThreadPoolExecutor(max_workers=max(1, args.paralleles)) as ex:
+        try:
+            for m in args.modeles:
+                for i in range(0, len(points), paquet):
+                    for p, r, e in ex.map(lambda p: recuperer(m, p), points[i:i + paquet]):
+                        if e is not None:
+                            log.error("%s × %s ignoré : %s", p["id_point"], m, e)
+                            continue
+                        if not args.sans_csv:
+                            ecrire_csv(sortie / om.nom_fichier_serie(p["id_point"], m), om.lignes_e1(r, m), COLONNES_E1)
+                        om.importer_reponse(stockage, r, m)
+                        bilans += [om.bilan_completude(r, m, a, b) for a, b in HORIZONS]
+                        log.info("%s × %s exporté", p["id_point"], m)
+        except QuotaDepasse as e:
+            log.error("%s ; arrêt après %d appels réseau : relancer plus tard (reprise par le cache).",
+                      e, client.nb_appels_reseau)
     if bilans:
         ecrire_csv(sortie / "bilan_completude.csv", bilans, COLONNES_E3)
     log.info("Terminé : %d appels réseau, le reste venait du cache.", client.nb_appels_reseau)

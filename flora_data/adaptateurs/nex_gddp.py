@@ -210,8 +210,13 @@ def annees_par_scenario(scenario: str, debut: int, fin: int) -> list[tuple[str, 
 
 
 def importer(stockage: Stockage, client: ClientNex, modele: str, scenario: str,
-             debut: int, fin: int, zone: dict = FRANCE, bloc_annees: int = 10, paralleles: int = 1) -> int:
-    """Importe une simulation NEX sur la zone et la période ; renvoie le nombre de points écrits."""
+             debut: int, fin: int, zone: dict = FRANCE, bloc_annees: int = 10, paralleles: int = 1,
+             garder: set[str] | None = None) -> int:
+    """Importe une simulation NEX sur la zone et la période ; renvoie le nombre de points écrits.
+
+    garder : id_point à écrire (ex. points rattachés à une commune française) ; les autres points
+    de la découpe rectangulaire (pays voisins, mer) sont ignorés. None : tous les points.
+    """
     sim = Simulation(SOURCE, modele, libelle_scenario(scenario))
     taches = annees_par_scenario(scenario, debut, fin)
     catalogues, membres, points_vus = {}, {}, {}
@@ -252,6 +257,8 @@ def importer(stockage: Stockage, client: ClientNex, modele: str, scenario: str,
         df["date"] = dates[dates.notna()].dt.date.values
         for (lat, lon), serie in df.groupby(["lat", "lon"]):
             pid = id_point(float(lat), float(lon))
+            if garder is not None and pid not in garder:
+                continue
             points_vus[pid] = (float(lat), float(lon))
             stockage.ecrire_serie(sim, pid, serie)
         log.info("%s %s : années %d-%d importées", modele, sim.scenario, bloc[0][1], bloc[-1][1])

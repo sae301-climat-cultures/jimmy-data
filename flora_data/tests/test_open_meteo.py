@@ -116,3 +116,43 @@ def test_fin_de_serie_par_modele():
     assert om.fin_serie("MRI_AGCM3_2_S") == "2050-12-31"
     assert om.fin_serie("EC_Earth3P_HR") == "2050-01-01"          # T14 : plus aucune valeur après
     assert om.fin_serie("EC_Earth3P_HR", "2040-12-31") == "2040-12-31"
+
+
+def test_departements_de_metropole():
+    from flora_data.rattachement import departements
+    tous = departements(["france"])
+    assert len(tous) == 96 and "2A" in tous and "2B" in tous and "20" not in tous
+    assert departements(["77", "77", "2a"]) == ["77", "2A"]
+
+
+class SessionParPoint:
+    """Répond selon la latitude demandée : l'ordre des appels parallèles n'importe pas."""
+    def __init__(self):
+        self.appels, self.verrou = [], __import__("threading").Lock()
+
+    def get(self, url, params=None, timeout=None):
+        with self.verrou:
+            self.appels.append(dict(params))
+        rep = reponse_api(n=3)
+        rep["latitude"], rep["longitude"] = params["latitude"], params["longitude"]
+        return FausseReponse(200, rep)
+
+
+def test_telechargement_parallele_sans_csv(tmp_path, monkeypatch):
+    import flora_data.outils.telecharger_openmeteo as tc
+    ref = tmp_path / "point_grille.csv"
+    ref.write_text("id_point;lat_api;lon_api\n" + "".join(
+        f"P_4{k}.00_2.00;4{k}.0;2.0\n" for k in range(5)), encoding="utf-8")
+    session = SessionParPoint()
+    monkeypatch.setattr(tc.ClientOpenMeteo, "depuis_environnement",
+                        classmethod(lambda cls, *a: cls(tmp_path / "cache", session=session)))
+    monkeypatch.setattr(tc, "Stockage", lambda: Stockage(tmp_path / "sto"))
+    monkeypatch.setattr("sys.argv", ["x", "--reference", str(ref), "--sortie", str(tmp_path / "out"),
+                                     "--modeles", "MRI_AGCM3_2_S", "NICAM16_8S", "--paralleles", "3", "--sans-csv"])
+    tc.main()
+    sto = Stockage(tmp_path / "sto")
+    assert len(session.appels) == 10
+    for m in ("MRI_AGCM3_2_S", "NICAM16_8S"):
+        assert len(sto.points_de(Simulation("OPEN_METEO", m, "HIGHRESMIP"))) == 5
+    assert len(sto.points("OPEN_METEO")) == 5
+    assert [f.name for f in (tmp_path / "out").iterdir()] == ["bilan_completude.csv"]   # pas de CSV E1

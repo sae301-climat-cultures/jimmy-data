@@ -4,6 +4,7 @@ Usage :
   python -m flora_data.outils.rattacher_communes --source OPEN_METEO --dept 77
   python -m flora_data.outils.rattacher_communes --source NEX_GDDP --dept 77     (après l'import NEX)
   python -m flora_data.outils.rattacher_communes --source DRIAS --dept 77        (après l'import DRIAS)
+  python -m flora_data.outils.rattacher_communes --dept france --paralleles 8 --sortie /data/reference/OPEN_METEO/france
 Méthode :
   - OPEN_METEO : un appel d'un jour au centre de chaque commune ; l'API renvoie le point qu'elle utilise
     réellement (1 appel par commune, mis en cache) ;
@@ -13,6 +14,7 @@ Sorties (contratInterface §4, E2), dans <FLORA_DATA_DIR>/reference/<SOURCE>/ :
 """
 import argparse
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pandas as pd
@@ -32,16 +34,22 @@ log = logging.getLogger(__name__)
 communes_du_departement = rattachement.communes_du_departement
 
 
-def _open_meteo(communes: list[dict]) -> tuple[pd.DataFrame, list[dict]]:
+def _open_meteo(communes: list[dict], paralleles: int = 1) -> tuple[pd.DataFrame, list[dict]]:
     client = ClientOpenMeteo.depuis_environnement()
-    points, lignes = {}, []
-    for c in communes:
+
+    def point_de(c: dict) -> dict:
         lon_c, lat_c = c["centre"]["coordinates"]
-        try:
-            r = client.serie_journaliere(lat_c, lon_c, "2020-01-01", "2020-01-01", MODELE_REFERENCE)
-        except QuotaDepasse:
-            log.error("Quota dépassé : relancer plus tard, le cache reprendra où on s'est arrêté.")
-            raise SystemExit(1)
+        return client.serie_journaliere(lat_c, lon_c, "2020-01-01", "2020-01-01", MODELE_REFERENCE)
+
+    try:
+        with ThreadPoolExecutor(max_workers=max(1, paralleles)) as ex:
+            reponses = list(ex.map(point_de, communes))         # même ordre que les communes
+    except QuotaDepasse:
+        log.error("Quota dépassé : relancer plus tard, le cache reprendra où on s'est arrêté.")
+        raise SystemExit(1)
+    points, lignes = {}, []
+    for c, r in zip(communes, reponses):
+        lon_c, lat_c = c["centre"]["coordinates"]
         pid = id_point(r["latitude"], r["longitude"])
         points[pid] = {"id_point": pid, "lat": r["latitude"], "lon": r["longitude"], "altitude_m": r.get("elevation")}
         lignes.append({
@@ -55,15 +63,20 @@ def _open_meteo(communes: list[dict]) -> tuple[pd.DataFrame, list[dict]]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", choices=SOURCES, default="OPEN_METEO")
-    ap.add_argument("--dept", default="77")
+    ap.add_argument("--dept", nargs="+", default=["77"], help="un ou plusieurs départements, ou « france »")
+    ap.add_argument("--paralleles", type=int, default=1, help="appels Open-Meteo simultanés")
     ap.add_argument("--sortie", help="dossier de sortie (défaut : <FLORA_DATA_DIR>/reference/<SOURCE>)")
     args = ap.parse_args()
     charger_env(); configurer_logs()
 
-    communes = communes_du_departement(args.dept)
-    log.info("%d communes dans le %s", len(communes), args.dept)
+    try:
+        depts = rattachement.departements(args.dept)
+        communes = [c for d in depts for c in communes_du_departement(d) if c.get("centre")]
+    except ValueError as e:
+        raise SystemExit(str(e))
+    log.info("%d communes dans %s", len(communes), depts[0] if len(depts) == 1 else f"{len(depts)} départements")
     if args.source == OPEN_METEO:
-        points, lignes = _open_meteo(communes)
+        points, lignes = _open_meteo(communes, args.paralleles)
     else:
         points = Stockage().points(args.source)
         try:
