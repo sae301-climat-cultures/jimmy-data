@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         FLORA · Commandes DRIAS-2020 France (une à la fois)
 // @namespace    flora2050
-// @version      1.2
+// @version      1.3
 // @description  Commande les simulations DRIAS-2020 quotidiennes corrigées (NetCDF) sur toute la France, une à la fois : formulaire → valider → re-valider → panier → attente dans la boîte de réception → téléchargement → commande suivante.
 // @match        https://www.drias-climat.fr/drias_prod/*
 // @match        https://drias-climat.fr/drias_prod/*
@@ -201,7 +201,52 @@
     await attendre(700);
   }
 
+  // Sans la carte : même appel serveur que le bouton « France » du portail, filtré sur le rectangle,
+  // puis même fonction de remplissage (callBackselectedPoints) que le portail.
+  async function pointsSansCarte() {
+    const R = RECTANGLE;
+    const grille = W.grille || "grille_sim2.txt";
+    const r = await fetch(`${BASE}/_composantsHTML/utils/refGeo_html5/serveurs/getPoints.jsp`, {
+      method: "POST", credentials: "include",
+      headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+      body: `GRILLE=${encodeURIComponent(grille)}&TYPE=france`,
+    });
+    const brut = await r.text();
+    let pts = brut.split("_").map((t) => t.split(";")).filter((c) => c.length >= 3 && !isNaN(parseInt(c[0], 10)))
+      .map((c) => ({ num: parseInt(c[0], 10), x: parseFloat(c[1]), y: parseFloat(c[2]) }));
+    if (!pts.length) throw new Error(`réponse inattendue du serveur (${brut.slice(0, 80)})`);
+    const enDegres = pts.every((p) => Math.abs(p.x) <= 180 && Math.abs(p.y) <= 90);
+    if (enDegres) {
+      // x = longitude, y = latitude ; sinon l'inverse
+      const dans = (lon, lat) => lat <= R.nord && lat >= R.sud && lon >= R.ouest && lon <= R.est;
+      const a = pts.filter((p) => dans(p.x, p.y)), b = pts.filter((p) => dans(p.y, p.x));
+      pts = a.length >= b.length ? a : b;
+    }
+    pts.sort((p, q) => p.num - q.num);
+    const plages = [];
+    for (let i = 0; i < pts.length; ) {
+      let j = i;
+      while (j + 1 < pts.length && pts[j + 1].num === pts[j].num + 1) j++;
+      plages.push(i === j ? `${pts[i].num}` : `${pts[i].num}-${pts[j].num}`);
+      i = j + 1;
+    }
+    W.callBackselectedPoints(pts.length, plages.join(";"));
+    journal(`Points sans carte (${enDegres ? "rectangle N " + R.nord + " S " + R.sud + " O " + R.ouest + " E " + R.est : "grille France entière"}) : ${pts.length} points, ${plages.length} plages`);
+    return nbPoints();
+  }
+
   async function selectionnerFrance() {
+    try {
+      const n = await pointsSansCarte();
+      if (n >= POINTS_MIN) return n;
+      journal(`Seulement ${n} points sans la carte : essai par les cases du rectangle`);
+    } catch (e) {
+      journal(`Points sans carte impossibles (${e.message}) : essai par les cases du rectangle`);
+    }
+    return selectionnerParCases();
+  }
+
+  async function selectionnerParCases() {
     const R = RECTANGLE;
     const lu = (id) => parseFloat(String(document.getElementById(id).value).replace(",", "."));
     try {
