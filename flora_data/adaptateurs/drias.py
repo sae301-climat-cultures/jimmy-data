@@ -169,6 +169,7 @@ def importer(stockage: Stockage, chemins: list[str | Path], zone: dict | None = 
         bornes = [_annees(f) for f in fs]
         a0, a1 = min(b[0] for b in bornes), max(b[1] for b in bornes)
         masque, points, cal, hors_calendrier = None, {}, "standard", set()
+        sans_coord: set[int] = set()
         for debut in range(a0, a1 + 1, bloc_annees):
             fin = min(debut + bloc_annees - 1, a1)
             colonnes: dict[str, pd.DataFrame] = {}
@@ -200,16 +201,23 @@ def importer(stockage: Stockage, chemins: list[str | Path], zone: dict | None = 
                 serie = pd.DataFrame({c: d[k] for c, d in colonnes.items()})
                 if serie.isna().all().all():                           # maille hors France (mer, étranger)
                     continue
+                if not (np.isfinite(lat[k]) and np.isfinite(lon[k])):  # valeurs sans coordonnées (vu en France
+                    sans_coord.add(k)                                  # entière : ~20 mailles côtières) : écartée
+                    continue
                 serie = serie.reindex(columns=qualite.VARIABLES).rename_axis("date").reset_index()
                 pid = id_point(float(lat[k]), float(lon[k]))
                 points[pid] = (float(lat[k]), float(lon[k]))
                 stockage.ecrire_serie(sim, pid, serie)
             log.info("%s %s : années %d-%d importées", sim.modele, sim.scenario, debut, fin)
+        if sans_coord:
+            log.warning("%s %s : %d mailles avec valeurs mais sans latitude/longitude, écartées",
+                        sim.modele, sim.scenario, len(sans_coord))
         stockage.enregistrer_points(SOURCE, pd.DataFrame(
             [{"id_point": k, "lat": v[0], "lon": v[1]} for k, v in points.items()]))
         stockage.ecrire_meta(sim, {
             "calendrier": cal, "fichiers": sorted(f.chemin.name for f in fs), "zone": zone,
             f"jours_hors_calendrier_{a0}_{a1}": len(hors_calendrier),
+            "mailles_sans_coordonnees": len(sans_coord),
             f"import_{a0}_{a1}": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         })
         resultat[sim] = len(points)

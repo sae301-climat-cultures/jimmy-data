@@ -81,6 +81,7 @@ def test_coordonnees_nan_et_periode_en_deux_fichiers(tmp_path, monkeypatch):
     """Vrai export France : lat/lon NaN hors France, RCP commandé en 2 périodes qui se recouvrent (2050)."""
     lat, lon = LAT2D.copy(), LON2D.copy()
     lat[0, 0] = lon[0, 0] = np.nan
+    lat[1, 2] = lon[1, 2] = np.nan                       # valeurs présentes mais sans coordonnées
     monkeypatch.setitem(globals(), "LAT2D", lat)
     monkeypatch.setitem(globals(), "LON2D", lon)
     fs = [fichier(tmp_path, v, "historical", 2004, 2005) for v in VALEURS]
@@ -88,6 +89,16 @@ def test_coordonnees_nan_et_periode_en_deux_fichiers(tmp_path, monkeypatch):
     fs += [fichier(tmp_path, v, "rcp45", 2007, 2008) for v in VALEURS]     # 2007 dans les deux fichiers
     sto = Stockage(tmp_path / "data")
     sim = Simulation("DRIAS", f"{GCM}_{RCM}", "RCP45")
-    assert drias.importer(sto, fs, bloc_annees=2) == {sim: 5}
+    assert drias.importer(sto, fs, bloc_annees=2) == {sim: 4}
+    assert sto.meta(sim)["mailles_sans_coordonnees"] == 1 and not sto.points("DRIAS")["lat"].isna().any()
     serie = sto.lire_serie(sim, drias.id_point(48.41, 2.71))
     assert len(serie) == 366 + 365 + 365 + 365 + 366 and not serie["date"].duplicated().any()
+
+
+def test_rattachement_ignore_les_points_sans_coordonnees():
+    import pandas as pd
+    from flora_data import rattachement
+    points = pd.DataFrame({"id_point": ["P_nan_nan", "P_48.500_2.700"], "lat": [np.nan, 48.5], "lon": [np.nan, 2.7]})
+    communes = [{"code": "77288", "nom": "Melun", "codeDepartement": "77", "centre": {"coordinates": [2.66, 48.54]}}]
+    (l,) = rattachement.plus_proches(communes, points, "DRIAS")
+    assert l["id_point"] == "P_48.500_2.700" and l["distance_km"] < 6

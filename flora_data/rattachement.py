@@ -49,6 +49,7 @@ def departements(codes: list[str]) -> list[str]:
 
 def plus_proches(communes: list[dict], points: pd.DataFrame, source: str) -> list[dict]:
     """Rattache chaque commune au point du catalogue le plus proche de son centre (lignes E2)."""
+    points = points[np.isfinite(points["lat"].astype(float)) & np.isfinite(points["lon"].astype(float))]
     if points.empty:
         raise ValueError(f"Aucun point pour {source} : importer la source avant de rattacher les communes")
     plat, plon = np.radians(points["lat"].to_numpy(float)), np.radians(points["lon"].to_numpy(float))
