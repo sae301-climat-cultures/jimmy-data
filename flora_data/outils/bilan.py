@@ -11,6 +11,7 @@ Sorties :
 Seules les périodes qui recoupent une série sont évaluées. Les valeurs ne sont jamais modifiées.
 """
 import argparse
+import csv
 import logging
 from concurrent.futures import ProcessPoolExecutor
 from functools import partial
@@ -52,6 +53,11 @@ def resumer(df: pd.DataFrame) -> dict:
     return {"lignes": len(df), "incoherences": int(df["n_incoherences"].sum()) if not df.empty else 0, **niveaux}
 
 
+def points_sans_serie(stockage: Stockage, sim: Simulation, attendus: set[str]) -> list[str]:
+    """Points de la référence (E2) sans série : le bilan E3, calculé sur les séries, ne peut pas les voir."""
+    return sorted(attendus - set(stockage.points_de(sim)))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source")
@@ -59,8 +65,16 @@ def main() -> None:
     ap.add_argument("--scenario")
     ap.add_argument("--paralleles", type=int, default=1, help="processus de calcul (un point par tâche)")
     ap.add_argument("--periodes", nargs="*", default=[], help="AAAA-AAAA, en plus des horizons de la base")
+    ap.add_argument("--reference", help="point_grille.csv (E2) de la source : signale les points sans série "
+                                        "(avec --source ; code de sortie 1 s'il en manque)")
     args = ap.parse_args()
     configurer_logs()
+    attendus = set()
+    if args.reference:
+        if not args.source:
+            raise SystemExit("--reference demande --source : chaque source a sa grille.")
+        with open(args.reference, encoding="utf-8") as f:
+            attendus = {p["id_point"] for p in csv.DictReader(f, delimiter=";")}
     try:
         periodes = list(dict.fromkeys(HORIZONS + [lire_libelle(p) for p in args.periodes]))
     except ValueError as e:
@@ -72,7 +86,13 @@ def main() -> None:
             and (args.scenario in (None, s.scenario))]
     if not sims:
         raise SystemExit("Aucune simulation dans le stockage pour ces critères.")
+    incomplet = False
     for sim in sims:
+        manquants = points_sans_serie(stockage, sim, attendus)
+        if manquants:
+            incomplet = True
+            log.error("%s %s %s : %d points de la référence sans série, dont %s",
+                      sim.source, sim.modele, sim.scenario, len(manquants), ", ".join(manquants[:5]))
         df = bilan_simulation(stockage, sim, periodes, args.paralleles)
         stockage.ecrire_bilans(sim, df)
         log.info("%s %s %s : %s", sim.source, sim.modele, sim.scenario, resumer(df))
@@ -83,6 +103,8 @@ def main() -> None:
         ecrire_csv(DONNEES / "export" / "bilan_completude.csv",
                    pd.concat(tous).to_dict(orient="records"), COLONNES_E3)
         log.info("E3 écrit : %s", DONNEES / "export" / "bilan_completude.csv")
+    if incomplet:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

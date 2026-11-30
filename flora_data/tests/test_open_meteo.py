@@ -138,6 +138,55 @@ class SessionParPoint:
         return FausseReponse(200, rep)
 
 
+class SessionDecalee(SessionParPoint):
+    """Comme l'API : redemander les coordonnées d'un point renvoie parfois le point voisin."""
+    def get(self, url, params=None, timeout=None):
+        with self.verrou:
+            self.appels.append(dict(params))
+        lat, lon = params["latitude"], params["longitude"]
+        if (lat, lon) == (42.2, 8.7):            # le point redemandé → son voisin
+            lon = 8.8
+        elif (lat, lon) == (42.21, 8.69):        # centre de la commune rattachée → le point
+            lat, lon = 42.2, 8.7
+        rep = reponse_api(n=3)
+        rep["latitude"], rep["longitude"] = lat, lon
+        return FausseReponse(200, rep)
+
+
+def _telecharger_decale(tmp_path, monkeypatch, communes: str | None):
+    import flora_data.outils.telecharger_openmeteo as tc
+    ref = tmp_path / "point_grille.csv"
+    ref.write_text("id_point;lat_api;lon_api\nP_42.20_8.70;42.2;8.7\n", encoding="utf-8")
+    if communes:
+        (tmp_path / "commune_point.csv").write_text(
+            "code_insee;lat_centre;lon_centre;id_point;distance_km\n" + communes, encoding="utf-8")
+    session = SessionDecalee()
+    monkeypatch.setattr(tc.ClientOpenMeteo, "depuis_environnement",
+                        classmethod(lambda cls, *a: cls(tmp_path / "cache", session=session)))
+    monkeypatch.setattr(tc, "Stockage", lambda: Stockage(tmp_path / "sto"))
+    monkeypatch.setattr("sys.argv", ["x", "--reference", str(ref), "--sortie", str(tmp_path / "out"),
+                                     "--modeles", "MRI_AGCM3_2_S", "--sans-csv"])
+    tc.main()
+    return Stockage(tmp_path / "sto").points_de(Simulation("OPEN_METEO", "MRI_AGCM3_2_S", "HIGHRESMIP"))
+
+
+def test_point_recupere_par_le_centre_d_une_commune(tmp_path, monkeypatch):
+    points = _telecharger_decale(tmp_path, monkeypatch, "2A001;42.21;8.69;P_42.20_8.70;1.40\n")
+    assert points == ["P_42.20_8.70"]                       # rien sous l'identifiant du voisin
+
+
+def test_reponse_d_un_autre_point_jamais_gardee(tmp_path, monkeypatch):
+    assert _telecharger_decale(tmp_path, monkeypatch, None) == []
+
+
+def test_bilan_signale_les_points_sans_serie(tmp_path):
+    from flora_data.outils.bilan import points_sans_serie
+    sto = Stockage(tmp_path)
+    pid = importer_reponse(sto, reponse_api(), "MRI_AGCM3_2_S")
+    sim = Simulation("OPEN_METEO", "MRI_AGCM3_2_S", "HIGHRESMIP")
+    assert points_sans_serie(sto, sim, {pid, "P_42.20_8.70"}) == ["P_42.20_8.70"]
+
+
 def test_telechargement_parallele_sans_csv(tmp_path, monkeypatch):
     import flora_data.outils.telecharger_openmeteo as tc
     ref = tmp_path / "point_grille.csv"

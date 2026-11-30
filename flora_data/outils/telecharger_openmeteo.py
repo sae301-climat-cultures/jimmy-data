@@ -18,6 +18,7 @@ le stockage Parquet et l'API suffisent (France : ~60 000 séries).
 import argparse
 import csv
 import logging
+from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -30,6 +31,20 @@ from flora_data.periodes import HORIZONS
 from flora_data.stockage import Stockage
 
 log = logging.getLogger(__name__)
+
+
+def centres_par_point(reference: Path) -> dict[str, list[tuple[float, float]]]:
+    """Centres des communes rattachées à chaque point (commune_point.csv voisin), la plus proche d'abord."""
+    chemin = reference.with_name("commune_point.csv")
+    if not chemin.exists():
+        return {}
+    with open(chemin, encoding="utf-8") as f:
+        lignes = sorted(csv.DictReader(f, delimiter=";"),
+                        key=lambda c: (float(c["distance_km"]), c["code_insee"]))
+    centres = defaultdict(list)
+    for c in lignes:
+        centres[c["id_point"]].append((float(c["lat_centre"]), float(c["lon_centre"])))
+    return centres
 
 
 def main() -> None:
@@ -58,12 +73,22 @@ def main() -> None:
     sortie, bilans = Path(args.sortie), []
     erreurs = (ParametreInvalide, ReponseInvalide, ServiceIndisponible)
 
+    centres = centres_par_point(Path(args.reference))
+    manquantes = []
+
     def recuperer(m: str, p: dict):
+        # Redemander les coordonnées d'un point ne renvoie pas toujours ce point (constaté sur 57 des
+        # 6 399 points de France) : on essaie alors le centre d'une commune qui lui est rattachée, celui
+        # qui l'avait fait apparaître au rattachement. Une réponse d'un autre point n'est jamais gardée.
+        candidats = [(float(p["lat_api"]), float(p["lon_api"])), *centres.get(p["id_point"], [])]
         try:
-            return p, client.serie_journaliere(float(p["lat_api"]), float(p["lon_api"]), om.DEBUT_SERIE,
-                                               om.fin_serie(m, args.fin), m), None
+            for lat, lon in candidats:
+                r = client.serie_journaliere(lat, lon, om.DEBUT_SERIE, om.fin_serie(m, args.fin), m)
+                if om.id_point(r["latitude"], r["longitude"]) == p["id_point"]:
+                    return p, r, None
         except erreurs as e:
             return p, None, e
+        return p, None, ReponseInvalide(f"aucune des {len(candidats)} coordonnées essayées ne renvoie ce point")
 
     # Modèle par modèle : avec le quota gratuit (~10 séries par heure), on a d'abord la carte
     # complète d'un modèle, plutôt que les 7 modèles de quelques points.
@@ -76,6 +101,7 @@ def main() -> None:
                     for p, r, e in ex.map(lambda p: recuperer(m, p), points[i:i + paquet]):
                         if e is not None:
                             log.error("%s × %s ignoré : %s", p["id_point"], m, e)
+                            manquantes.append((p["id_point"], m))
                             continue
                         if not args.sans_csv:
                             ecrire_csv(sortie / om.nom_fichier_serie(p["id_point"], m), om.lignes_e1(r, m), COLONNES_E1)
@@ -87,6 +113,8 @@ def main() -> None:
                       e, client.nb_appels_reseau)
     if bilans:
         ecrire_csv(sortie / "bilan_completude.csv", bilans, COLONNES_E3)
+    if manquantes:
+        log.error("%d séries non obtenues.", len(manquantes))
     log.info("Terminé : %d appels réseau, le reste venait du cache.", client.nb_appels_reseau)
 
 
