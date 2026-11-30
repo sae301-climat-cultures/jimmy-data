@@ -19,6 +19,7 @@ from __future__ import annotations
 import logging
 import re
 import tempfile
+import threading
 from concurrent.futures import ThreadPoolExecutor
 import time
 import xml.etree.ElementTree as ET
@@ -43,6 +44,9 @@ FRANCE = {"sud": 41.0, "nord": 51.5, "ouest": -5.5, "est": 10.0}
 FIN_HISTORIQUE = 2014
 PAS_GRILLE = 0.25
 PREMIER_CENTRE = 0.125                      # centres de maille : 0,125 ; 0,375 ; ... ; 359,875
+# netCDF4/HDF5 ne supportent pas deux lectures en même temps : avec plusieurs téléchargements en parallèle,
+# le processus peut s'arrêter sur une erreur de segmentation (vu dans l'image Docker, Python 3.12).
+VERROU_NETCDF = threading.Lock()
 REPRISE_HTTP = {429, 500, 502, 503, 504}     # erreurs passagères du serveur : on réessaie
 _FICHIER = re.compile(r"^(?P<var>\w+?)_day_(?P<modele>.+)_(?P<scen>historical|ssp\d{3})_(?P<membre>r\d+i\d+p\d+f\d+)_(?P<grille>g[a-z0-9]+)_"
                       r"(?P<annee>\d{4})(?:_v(?P<version>\d+(?:\.\d+)?))?\.nc$")
@@ -146,7 +150,7 @@ class ClientNex:
             cache.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.NamedTemporaryFile(dir=cache.parent, delete=False, suffix=".tmp") as f:
                 f.write(r.content)
-            with xr.open_dataset(f.name) as ds:
+            with VERROU_NETCDF, xr.open_dataset(f.name) as ds:
                 lons = ds["lon"].values
             if not sur_la_grille(lons, ouest, est):
                 Path(f.name).unlink()                       # découpe fausse : jamais mise en cache

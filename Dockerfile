@@ -5,6 +5,9 @@ FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 FLORA_DATA_DIR=/data
 WORKDIR /srv
 
+# rasterio (réserve utile des sols) a besoin d'expat, absent de l'image « slim »
+RUN apt-get update && apt-get install -y --no-install-recommends libexpat1 && rm -rf /var/lib/apt/lists/*
+
 COPY flora_data/requirements.txt flora_data/requirements.txt
 RUN pip install --no-cache-dir -r flora_data/requirements.txt
 

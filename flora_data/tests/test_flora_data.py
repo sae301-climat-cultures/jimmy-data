@@ -1,7 +1,6 @@
 """Tests FLORA-Data sans réseau : le THREDDS de la NASA est simulé avec de petits fichiers NetCDF."""
 import io
 import re
-import threading
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +15,6 @@ from flora_data.stockage import Simulation, Stockage
 MODELE = "MRI-ESM2-0"
 LATS = np.array([48.375, 48.625])
 LONS_0_360 = np.array([358.875, 359.125, 359.375, 359.625, 359.875, 0.125, 0.375])   # à cheval sur 0°
-VERROU_NETCDF = threading.Lock()    # l'écriture NetCDF en mémoire n'est pas sûre entre fils
 
 
 def catalogue_membres(*membres):
@@ -44,7 +42,7 @@ def netcdf(var, annee, ouest, est, calendrier="standard"):
     if 358.875 in lons:
         data[:, 0, 0] = np.nan                           # une seule maille en mer (48,375 N ; -1,125 E)
     da = xr.DataArray(data, dims=("time", "lat", "lon"), coords={"time": temps, "lat": LATS, "lon": lons}, name=var)
-    with VERROU_NETCDF:
+    with nex.VERROU_NETCDF:             # même verrou que les lectures : netCDF4 n'est pas sûr entre fils
         return xr.Dataset({var: da}).to_netcdf()        # octets (format NetCDF classique)
 
 
