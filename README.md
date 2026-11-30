@@ -98,6 +98,8 @@ python -m flora_data.outils.exporter_rendements   reference/rendements/ : rendem
 python -m flora_data.outils.extraire_stics        reference/referentiel/ : seuils par phase des fichiers STICS dans
                                                   brut/modeles/ (blé : doi:10.57745/FDPIXY ; maïs, colza, tournesol :
                                                   dépôts SticsRPacks, voir docs/verification-referentiel-cultures.md)
+python -m flora_data.outils.explorer_jours_toleres  jours de stress par stade sur le passé et lien avec les rendements
+                                                  (exploration pour la calibration, après SAFRAN et rendements)
 ```
 
 **Climat observé (calibration)**, dans un stockage séparé `observations/` :

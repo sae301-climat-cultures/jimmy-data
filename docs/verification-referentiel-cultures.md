@@ -173,6 +173,59 @@ colza et du tournesol à la floraison (hors indicateur du modèle SUNFLO) ; degr
 aucun). Non consultés : Terres Inovia (accès automatisé refusé), article OCL sur SUNFLO (refusé), document OPERA
 (erreur 503).
 
+## 3 quater. Combien de jours de stress par stade ? Exploration sur le passé (30/11/2026)
+
+Outil `explorer_jours_toleres`, sorties `reference/referentiel/exploration_jours_*.csv`. Climat SAFRAN, stades en
+degrés-jours (dates de semis et bornes : `CALENDRIERS` dans l'outil), départements cultivant réellement la culture
+(72 pour le blé, 68 pour le maïs, 45 pour le tournesol). **Ce sont des constats pour guider DATA, pas des valeurs de
+référentiel.**
+
+### Ce qui est « normal » (cycles de 1991-2020)
+
+| Règle | Médiane | 3 cycles sur 4 sous | 9 sur 10 sous |
+|---|---|---|---|
+| Blé, jours `Tx > 25` de l'épiaison à la maturité | 14 | 19 | 23 |
+| Blé, jours `Tx ≥ 30` à la fécondation | 0 | 0 | 1 |
+| Blé, jours `Tn ≤ -4` d'épi 1 cm à l'épiaison | 0 | 0 | 0 |
+| Maïs, jours `Tx ≥ 36` à la floraison | 0 | 0 | 0 |
+| Maïs, jours `Tx ≥ 36` de la levée à la maturité | 0 | 0 | 1 |
+| Tournesol, jours `Tmoy > 28` de la floraison à la maturité | 0 | 0 | 2 |
+
+L'exemple du contrat, « 4 jours d'échaudage tolérés » à plus de 25 °C, serait dépassé par plus de la moitié des cycles
+de la période de référence.
+
+### Les rendements en gardent-ils la trace ? (Agreste 2010-2025, tendance retirée par département)
+
+Seuil choisi sur 2010-2017, rejoué sur 2018-2025. « Effet » : écart de rendement, en %, du côté défavorable du seuil
+par rapport à l'autre.
+
+| Règle (côté défavorable) | Seuil | Effet 2010-2017 | Effet 2018-2025 | Toutes années, à année égale |
+|---|---|---|---|---|
+| Maïs, chaleur à la floraison (au-dessus) | 0,1 j | -10,1 | -13,6 | -3,2 |
+| Maïs, chaleur sur le cycle (au-dessus) | 0,3 j | -5,9 | -12,8 | -1,9 |
+| Maïs, pluie à la floraison (en dessous) | 23,7 mm | -16,2 | -15,6 | -4,5 |
+| Maïs, pluie sur le cycle (en dessous) | 263,5 mm | -7,1 | -12,1 | -2,7 |
+| Tournesol, chaleur au remplissage (au-dessus) | 0,9 j | -7,6 | -11,0 | -1,6 |
+| Tournesol, pluie à la floraison (en dessous) | 7,8 mm | -14,5 | -4,8 (24 cas) | -2,3 |
+| Tournesol, pluie sur le cycle (en dessous) | 214,3 mm | -3,2 | -6,5 | -1,6 |
+| **Blé, les cinq règles** | | | non concluant | |
+
+Lecture :
+
+- Pour le maïs et le tournesol, le **sens** de l'effet tient quand on retire une année. Mais comparés **la même
+  année** entre départements, les écarts tombent à 1,6 à 4,5 points : une grande partie vient des mauvaises années
+  communes (2019 et 2022 pour la chaleur).
+- Les seuils sont des **moyennes départementales** : « 0,1 jour » ne se recopie pas dans `seuil_stade`, qui compte
+  des jours en un point.
+- Pour le blé, plus de chaleur accompagne de **meilleurs** rendements et plus de pluie de moins bons : ces règles
+  simples ne captent pas ce qui fait varier le rendement (l'excès d'eau et les maladies ne sont pas modélisés).
+  Aucune valeur n'est défendable par cette méthode.
+- Chaleur et sécheresse arrivent ensemble : leurs effets ne sont pas séparés. 8 années de calage et 8 de contrôle
+  restent peu.
+
+**Proposition DEV** : fixer `seuil_stade` à partir de ce qui est normal sur la référence (par exemple la valeur
+dépassée par un cycle sur dix), l'afficher comme tel, et ne pas le présenter comme un seuil agronomique sourcé.
+
 ## 4. Ce qui manque pour calculer un verdict
 
 1. **Le nombre de jours tolérés par stade** (`seuil_stade`) : aucun des fichiers examinés ne le donne. Un seuil
