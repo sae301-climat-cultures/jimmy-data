@@ -95,6 +95,8 @@ python -m flora_data.outils.exporter_contours     reference/contours/communes_<d
 python -m flora_data.outils.exporter_catalogue    reference/modeles.csv (simulations : institut, résolution, dates)
 python -m flora_data.outils.exporter_sols         reference/sol/ : réserve utile par commune et par point
 python -m flora_data.outils.exporter_rendements   reference/rendements/ : rendements départementaux Agreste
+python -m flora_data.outils.extraire_stics        reference/referentiel/ : seuils par phase du blé (fichiers STICS
+                                                  de doi:10.57745/FDPIXY dans brut/modeles/stics_ble_10.57745_FDPIXY/)
 ```
 
 **Climat observé (calibration)**, dans un stockage séparé `observations/` :

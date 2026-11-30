@@ -1,0 +1,172 @@
+# Vérification du référentiel de cultures
+
+FLORA2050 (SAÉ 3.01, groupe FA2). Du pôle DEV au pôle DATA, le 30/11/2026.
+Fichier examiné : `referentielCultures_sae301_FA2.xlsx` (rendu J1), **40 cultures**. Il n'a pas été modifié.
+
+## En bref
+
+- Le référentiel donne **une valeur par culture**. Le moteur a besoin de valeurs **par stade** (degrés-jours de
+  chaque stade, seuils de gel et de chaleur par stade, nombre de jours tolérés).
+- Pour les quatre cultures vérifiées, **cinq valeurs sont à corriger ou à préciser en priorité** (§1).
+- Plusieurs sources citées n'ont pas pu être ouvertes. « Non vérifié » ne veut pas dire « faux ».
+
+## 1. À corriger ou préciser en priorité
+
+| Culture | Valeur actuelle | Constat | Proposition |
+|---|---|---|---|
+| Maïs grain (et fourrage) | stress thermique 30 °C | Inférieur à l'optimum maximal indiqué (33 °C). Sur le climat observé de Seine-et-Marne, `Tx > 30` survient à **tous les cycles** (8,4 jours) | 36 °C à la floraison, 38 °C pour un stress grave (relevé J1, ARVALIS) |
+| Blé tendre | gel -4 °C | Vrai **à partir du stade épi 1 cm**. Appliqué à tout le cycle, il se déclenche dans **91 % des cycles** | -4 °C d'épi 1 cm à la fin de la montaison ; autres valeurs avant et après (§3) |
+| Colza | gel -10 °C | La source citée donne -10 °C comme niveau de dégâts possibles aux stades avancés ; résistance vers **-15 °C**, seuil létal vers **-18 °C** | distinguer ces stades |
+| Tournesol | gel -10 °C | Relevé J1 : -10 °C vaut pour la plante au repos (ECOCROP) ; jeune plante entre 0 et -5 °C selon la source. Non revérifié ce jour | à trancher par stade |
+| Orge | hiver -4 °C, printemps -10 °C | Ordre probablement **inversé** : l'orge de printemps est plus exposée au gel que l'orge d'hiver (ARVALIS, repris par la presse agricole ; résumé de recherche, pages non ouvertes) | vérifier les deux lignes |
+
+## 2. Les quatre cultures, valeur par valeur
+
+✅ source lue ce jour · 🟢 concorde avec le relevé sourcé du J1 (non rouvert) · 🟠 à préciser · 🔴 à corriger ·
+⚪ aucune source lisible trouvée
+
+### Blé tendre d'hiver
+
+| Donnée | Valeur | Avis | Détail |
+|---|---|---|---|
+| Température de base | 0 °C | ✅ | ARVALIS, « base 0°C » (semis → épi 1 cm) |
+| Degrés-jours à maturité | 2800 | 🟢 | Chambres d'agriculture Pays de la Loire et Bretagne : « grain pâteux », base 0 **écrêtée à 25 °C** (plafond absent du fichier). Source unique |
+| Gel | -4 °C | 🟠 ✅ | ARVALIS : « en dessous de -4°C à -5°C » à partir d'épi 1 cm |
+| Eau | 550 mm | 🟢 | FAO : 450 à 650 mm |
+| Optimum | 15-20 °C | ⚪ | |
+| Stress thermique | 25 °C | 🟢 | `Tx > 25` au remplissage (plusieurs sources au J1). La page ARVALIS rouverte ce jour cite 25 °C sans le fixer comme seuil |
+
+### Maïs grain
+
+| Donnée | Valeur | Avis | Détail |
+|---|---|---|---|
+| Température de base | 6 °C | ✅ | ARVALIS : sommes « en base 6-30° » : **plafond 30 °C** à ajouter |
+| Degrés-jours à maturité | 1800 | 🟠 🟢 | De 1600 à 2100 selon la précocité (grain à 32 % d'humidité) : **choisir un groupe** |
+| Gel | 0 °C | 🟢 | De la levée à 8-10 feuilles, et en fin de cycle. Source unique |
+| Eau | 650 mm | 🟢 | FAO : 500 à 800 mm |
+| Optimum | 18-33 °C | ⚪ | |
+| Stress thermique | 30 °C | 🔴 | voir §1 |
+
+### Colza d'hiver
+
+| Donnée | Valeur | Avis | Détail |
+|---|---|---|---|
+| Température de base | 0 °C | ✅ | SEMAE |
+| Degrés-jours | 2330 | 🟠 ✅ | La source dit « cycle végétatif », pas semis → récolte. Sur le climat observé, 2330 est atteint vers le **18 mai** (semis 25 août) ; au 5 juillet le cumul est d'environ **3140** |
+| Gel | -10 °C | 🔴 ✅ | voir §1 (Terre-net / Terres Inovia) |
+| Eau, optimum, stress thermique | 550 mm, 15-25 °C, 38 °C | ⚪ | Le seul optimum trouvé (3-7 °C) concerne la vernalisation |
+
+### Tournesol
+
+| Donnée | Valeur | Avis | Détail |
+|---|---|---|---|
+| Base et degrés-jours | 4,8 °C et 1810 | ✅ | Académie d'Agriculture : base 4,8, 1780 (précoces) et 1840 (mi-précoces) ; 1810 en est la moyenne. L'autre couple publié (base 6, 1570, Terres Inovia, relevé J1) est cohérent aussi : **ne jamais mélanger les deux** |
+| Gel | -10 °C | 🔴 | voir §1 |
+| Eau | 800 mm | 🟠 | Relevé J1 : FAO 600 à 1000 mm (tous climats) ; Académie d'Agriculture 400 mm (France) |
+| Optimum | 18-25 °C | ⚪ | |
+| Stress thermique | 28 °C | 🟠 | Relevé J1 : 33 °C à la floraison (Terres Inovia, source unique) |
+
+## 3. Valeurs par stade déjà trouvées (base pour le moteur)
+
+Tirées de `source_seuil-v1.csv` (J1, 215 lignes avec lien et extrait). **Aucune n'a de relecteur** (`verifie_par`
+vide) : la base les refusera comme valeurs réelles tant qu'une personne ne les a pas relues.
+
+**Blé tendre**, degrés-jours depuis le semis, base 0 écrêtée à 25 °C, une seule source (série cohérente) :
+épi 1 cm 1100 · 2 nœuds 1300 · épiaison 2000 · grain pâteux 2800.
+Autre repère (INRAE et ARVALIS) : maturité = épiaison + 780. ARVALIS : épi 1 cm entre 650 et 1250 selon variété et
+date de semis.
+
+| Stade (blé) | Seuil journalier | Statut au J1 |
+|---|---|---|
+| Avant endurcissement | gel `Tn` -6 °C | source unique, relue ce jour (ARVALIS) |
+| Tallage, plante endurcie | -12 à -15 °C | contradictoire selon les sources |
+| Épi 1 cm à montaison | -4 °C | vérifiée |
+| Dernière feuille pointante | -2 °C | source unique |
+| Floraison | 0 °C | source unique |
+| Méiose, fécondation | chaleur `Tx` 30 à 32 °C | source unique |
+| Remplissage | chaleur `Tx` 25 °C | vérifiée |
+
+**Maïs grain**, base 6, plafond 30 : levée 80 à 90 · floraison femelle 790 à 1070 · maturité 1600 à 2100.
+Gel 0 °C (levée à 8-10 feuilles) ; chaleur 36 °C à la floraison, 38 °C grave. La page INRAE SICLIMA calcule les
+stades avec la température **moyenne** : la formule des degrés-jours doit être celle de la source des cumuls.
+
+## 3 bis. Seuils de gel par phase extraits par le pipeline (blé)
+
+`extraire_stics` lit les 11 fichiers de variétés françaises de blé d'hiver du modèle STICS (Gawinowski et al., INRAE
+et Arvalis, <https://doi.org/10.57745/FDPIXY>, Licence Ouverte 2.0). Sortie : `reference/referentiel/`, avec la
+traçabilité attendue par la base (`methode_obtention = FICHIER_MODELE`, **`verifie_par` vide**). Les quatre gels par
+phase sont activés et identiques d'une variété à l'autre.
+
+| Phase (libellé du fichier) | `tgel…10` | `tgel…90` | Repère ARVALIS (§3) | Cycles franchissant le seuil 10 %, Seine-et-Marne |
+|---|---|---|---|---|
+| Levée (`plantlet or emergence frost`) | -4 °C | -20 °C | | 6,2 % |
+| Juvénile, jusqu'à AMF | -10 °C | -20 °C | -12 à -15 endurci ; -6 non endurci | 24,4 % |
+| Adulte | -4,5 °C | -10 °C | -4 à la montaison | 0,0 % |
+| Floraison et après | -4,5 °C | -6,5 °C | **0 °C : désaccord** | 0,0 % |
+
+Pour comparaison, -4 °C appliqué à tout le cycle est franchi dans **90,6 %** des cycles.
+
+- D'après leur nom, `10` et `90` seraient les températures causant 10 % et 90 % de dégâts. Définition exacte, et
+  température visée (air ou plante), **à confirmer** dans la documentation STICS (doi:10.35690/978-2-7592-3679-4).
+- Test : SAFRAN 1991-2020, semis 25/10. Bornes des phases en degrés-jours simples, d'une autre source (§3), avec
+  une levée à 150 supposée. Une maille de 8 km sous-estime le gel dans les bas-fonds.
+- Chaleur : le fichier active un seuil de remplissage `tmaxremp` = **38 °C**, sans rapport direct avec les 25 °C du
+  référentiel (sens à confirmer).
+- **Les cumuls de développement de STICS ne se recopient pas dans `dj_passage`** : ils sont freinés par la
+  vernalisation et la photopériode. Recopiés tels quels, ils placent la maturité vers le 24 mai.
+- Proposition DEV, compatible avec le schéma : deux règles par phase sur `t_min`, agrégat `nb_jours`,
+  `seuil_stade = 0` à marges absolues ; l'une au seuil `10` (non éliminatoire), l'autre au seuil `90`
+  (éliminatoire). À valider par DATA.
+- Maïs, colza et tournesol : leurs fichiers STICS ne sont pas dans ce jeu et restent à trouver.
+
+## 4. Ce qui manque pour calculer un verdict
+
+1. **Le nombre de jours tolérés par stade** (`seuil_stade`) : aucun des fichiers examinés ne le donne. Un seuil
+   journalier seul ne suffit pas : `Tx > 25` au remplissage du blé survient **14,6 jours par cycle** en
+   Seine-et-Marne sur le climat observé, là où le blé est cultivé.
+2. Les plages de semis, la durée maximale de cycle et le type de variété.
+3. Un relecteur et une date pour chaque ligne.
+
+## 5. Test sur le climat observé
+
+SAFRAN, campagnes 1991-2020, moyenne sur les points rattachés aux communes. Dates de semis choisies pour le test.
+Date médiane d'atteinte du cumul :
+
+| Culture et valeurs | Seine-et-Marne | Haute-Garonne | Nord |
+|---|---|---|---|
+| Blé, 2800 (semis 15/10) | 27/07 | 09/07 | 02/08 |
+| Blé, 1620 + 780 | 06/07 | 20/06 | 11/07 |
+| Maïs, 1800 (semis 20/04) | 02/10 (atteint 96 %) | 09/09 (90 %) | 18/10 (76 %) |
+| Tournesol, 4,8 et 1810 (semis 10/04) | 11/09 | 27/08 | 25/09 |
+| Tournesol, 6 et 1570 | 06/09 | 22/08 | 19/09 |
+| Colza, 2330 (semis 25/08) | 18/05 | 23/04 | 24/05 |
+
+Blé, maïs et tournesol donnent des dates vraisemblables ; le colza non. Ce test contrôle l'ordre de grandeur, il ne
+prouve pas la justesse d'une valeur.
+
+## 6. Les 36 autres cultures : contrôles de cohérence seulement
+
+- **23 cultures sur 40** ont toutes leurs valeurs ; il manque le stress thermique pour 13, les degrés-jours pour 8,
+  la température de base et le besoin en eau pour 5, le gel pour 4.
+- Optimum minimal égal au maximal : luzerne, pois protéagineux, petit pois.
+- Stress thermique égal à l'optimum maximal : tomate, ray-grass.
+- Une source réduite à une page d'accueil : petit épeautre, millet, amidonnier, lupin, miscanthus.
+- Les sources sont données **par culture**, pas par valeur : on ne sait pas quel lien justifie quel chiffre.
+- 33 cultures citent Recocrop / ECOCROP, des plages génériques mondiales.
+
+## 7. Sources non lisibles ce jour
+
+Document OPERA des chambres d'agriculture (erreur 503, cité par 9 cultures), pages FAO archivées sur
+web.archive.org (17 cultures), site Terres Inovia (refus), Pleinchamp (maintenance), deux PDF de chambres
+d'agriculture (introuvables).
+
+## Pages lues pour cette vérification
+
+- <https://www.arvalis.fr/infos-techniques/ble-tendre-le-stade-epi-1-cm-approche>
+- <https://www.arvalis.fr/infos-techniques/lendurcissement-determine-la-tolerance-au-gel-des-cereales>
+- <https://www.arvalis.fr/infos-techniques/quelles-consequences-des-temperatures-elevees-sur-le-remplissage-des-grains>
+- <https://www.arvalis.fr/infos-techniques/mais-grain-quelles-varietes-choisir-pour-les-prochains-semis>
+- <https://agroclim.inrae.fr/siclima/help/references/modeles_phenologiques.html>
+- <https://www.semae-pedagogie.org/sujet/implantation-et-developpement/>
+- <https://www.terre-net.fr/terres-inovia/article/135713/fortes-gelees-faire-un-bilan-a-la-parcelle-pour-le-colza>
+- <https://www.agri-mutuel.com/wp-content/uploads/2023/06/FINAL-01.02.Q06-Tournesol.pdf>
