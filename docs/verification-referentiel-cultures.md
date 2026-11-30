@@ -117,7 +117,61 @@ Pour comparaison, -4 °C appliqué à tout le cycle est franchi dans **90,6 %** 
 - Proposition DEV, compatible avec le schéma : deux règles par phase sur `t_min`, agrégat `nb_jours`,
   `seuil_stade = 0` à marges absolues ; l'une au seuil `10` (non éliminatoire), l'autre au seuil `90`
   (éliminatoire). À valider par DATA.
-- Maïs, colza et tournesol : leurs fichiers STICS ne sont pas dans ce jeu et restent à trouver.
+- Maïs, colza et tournesol : voir ci-dessous.
+
+## 3 ter. Maïs, colza, tournesol : fichiers STICS et recherches par stade
+
+### Fichiers STICS (V10.0)
+
+Copiés des dépôts publics de l'équipe SticsRPacks (`SticsRTests`, `data`), et non de la distribution officielle, qui
+demande une inscription sur la forge INRAE. Licence propre aux fichiers non indiquée ; le tournesol est un
+**prototype**. Ils sont donc marqués `source_type = SECONDAIRE` : **la base les refusera comme valeurs réelles** tant
+qu'ils n'ont pas été confirmés sur les fichiers officiels. Gel (`10` / `90`), °C ; « désactivé » = le modèle ne
+l'utilise pas.
+
+| Phase | Colza | Tournesol | Maïs (`corn`) | Maïs (`maisopti`) |
+|---|---|---|---|---|
+| Levée | -4 / -10 | -1 / -4 | désactivé | désactivé (-1 / -4) |
+| Juvénile | -13 / -16 | -1 / -4 | désactivé | désactivé (-1 / -4) |
+| Adulte | -13 / -19 | -1 / -4 | désactivé | désactivé (-1 / -4) |
+| Floraison et après | -4,5 / -6,5 | désactivé | désactivé | désactivé (0 / -1) |
+| Base de température | 0 | 4,8 | 6 | 6 |
+| Chaleur au remplissage | désactivée | désactivée | 40 | 33,6 |
+
+Test sur SAFRAN 1991-2020, avec les cumuls médians des variétés et une levée supposée à 85 degrés-jours :
+
+| | Seine-et-Marne | Haute-Garonne | Nord |
+|---|---|---|---|
+| Maïs `corn`, maturité | 10/10 (atteinte 91 %) | 13/09 (88 %) | 27/10 (65 %) |
+| Maïs `maisopti`, maturité | 20/10 (84 %) | 18/09 (87 %) | 01/11 (49 %) |
+| Tournesol, maturité | 27/08 (100 %) | 16/08 (95 %) | 07/09 (100 %) |
+
+Ces dates sont vraisemblables. Pour le colza, les cumuls dépendent de la vernalisation et de la photopériode : ils ne
+sont pas utilisables tels quels.
+
+### Valeurs par stade relevées dans la littérature
+
+`docs/referentiel/valeurs_par_stade_sourcees.csv` : une ligne par valeur, avec **citation, organisme, titre, adresse,
+date et type de source**. Aucune n'est relue (`verifie_par` vide).
+
+### Désaccords à trancher
+
+| Sujet | Les sources disent |
+|---|---|
+| Gel du colza, fleurs | STICS -4,5 / -6,5 ; APASEC : avortement « théoriquement » dès 0 °C |
+| Gel du colza, plante en hiver | **concordant** : STICS -13 à -19 ; Terres Inovia résistance vers -15, mort vers -18 ; semis -4 (STICS et Yara) |
+| Gel du tournesol en végétation | STICS (prototype) -1 / -4 ; AgroParisTech : résiste jusqu'à -7 à -8 |
+| Chaleur du maïs | ARVALIS 36 à la floraison, 38 grave ; STICS au remplissage 40 ou 33,6 ; référentiel 30 |
+| Optimum du maïs | ARVALIS 28-30 dans un article, 25-30 dans un autre |
+| Base du tournesol | 4,8 (INRAE, Académie : 1780 à 1840 depuis le semis) ou 6 (cours : 1600 à 1700) : **ne pas mélanger** |
+
+### Toujours introuvable dans les pages lues
+
+Seuil chiffré de gel du maïs par stade ; degrés-jours du maïs grain par précocité (publiés en images) ; chaleur du
+colza et du tournesol à la floraison (hors indicateur du modèle SUNFLO) ; degrés-jours du colza par stade ;
+**nombre de jours tolérés par stade**, pour toutes les cultures ; seuils de sécheresse chiffrés par stade (presque
+aucun). Non consultés : Terres Inovia (accès automatisé refusé), article OCL sur SUNFLO (refusé), document OPERA
+(erreur 503).
 
 ## 4. Ce qui manque pour calculer un verdict
 

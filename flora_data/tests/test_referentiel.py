@@ -51,4 +51,17 @@ def test_parametres_par_variete():
 
 
 def test_la_traçabilite_ne_pretend_pas_a_une_relecture():
-    assert stics.SOURCE["methode_obtention"] == "FICHIER_MODELE" and stics.SOURCE["verifie_par"] == ""
+    assert stics.SOURCE_BLE["methode_obtention"] == "FICHIER_MODELE" and stics.SOURCE_BLE["verifie_par"] == ""
+
+
+def test_non_renseigne_et_option_desactivee(tmp_path):
+    params, options = stics.lire_plante(_plante(tmp_path, tgelveg10="-999"))
+    lignes = {l["phase"]: l for l in stics.seuils_phase(params, {**options, "codgelflo": "no"}, "MAIS")}
+    assert lignes["ADULTE"]["t_gel_10_c"] == "" and lignes["FLORAISON_ET_APRES"]["active"] == "no"
+    assert lignes["ADULTE"]["culture"] == "MAIS"
+
+
+def test_varietes_d_un_fichier(tmp_path):
+    lignes = stics.varietes_du_fichier(_plante(tmp_path), "COLZA")
+    assert [(l["variete"], l["parametre"], l["valeur"]) for l in lignes] == [
+        ("A", "stlevdrp", 700.0), ("B", "stlevdrp", 800.0)]
