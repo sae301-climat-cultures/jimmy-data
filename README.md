@@ -85,6 +85,14 @@ puis `telecharger_openmeteo --reference /data/reference/OPEN_METEO/france/point_
 python -m flora_data.outils.rattacher_communes --source NEX_GDDP --dept 77    (ou DRIAS)
 python -m flora_data.outils.bilan --paralleles 12                            (toutes les simulations)
 python -m flora_data.outils.comparer_sources                                  (écarts entre sources, 1991-2020)
+python -m flora_data.outils.bilan --source OPEN_METEO --reference /data/reference/OPEN_METEO/france/point_grille.csv
+                                                                              (signale les points sans série)
+```
+
+**Données de référence pour l'application** (après les imports et le rattachement France) :
+```
+python -m flora_data.outils.exporter_contours     reference/contours/communes_<dept>.geojson (ODbL, IGN Admin Express)
+python -m flora_data.outils.exporter_catalogue    reference/modeles.csv (simulations : institut, résolution, dates)
 ```
 
 ## Contrôle qualité (E3)
