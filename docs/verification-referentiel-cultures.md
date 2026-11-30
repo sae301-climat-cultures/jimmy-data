@@ -106,18 +106,46 @@ phase sont activés et identiques d'une variété à l'autre.
 
 Pour comparaison, -4 °C appliqué à tout le cycle est franchi dans **90,6 %** des cycles.
 
-- D'après leur nom, `10` et `90` seraient les températures causant 10 % et 90 % de dégâts. Définition exacte, et
-  température visée (air ou plante), **à confirmer** dans la documentation STICS (doi:10.35690/978-2-7592-3679-4).
+- Sens des paramètres : **confirmé**, voir la section suivante.
 - Test : SAFRAN 1991-2020, semis 25/10. Bornes des phases en degrés-jours simples, d'une autre source (§3), avec
   une levée à 150 supposée. Une maille de 8 km sous-estime le gel dans les bas-fonds.
-- Chaleur : le fichier active un seuil de remplissage `tmaxremp` = **38 °C**, sans rapport direct avec les 25 °C du
-  référentiel (sens à confirmer).
+- Chaleur : le fichier active `tmaxremp` = **38 °C**, la température au-delà de laquelle le remplissage du grain
+  **s'arrête** : ce n'est pas le début du stress, que le référentiel place à 25 °C.
 - **Les cumuls de développement de STICS ne se recopient pas dans `dj_passage`** : ils sont freinés par la
   vernalisation et la photopériode. Recopiés tels quels, ils placent la maturité vers le 24 mai.
-- Proposition DEV, compatible avec le schéma : deux règles par phase sur `t_min`, agrégat `nb_jours`,
-  `seuil_stade = 0` à marges absolues ; l'une au seuil `10` (non éliminatoire), l'autre au seuil `90`
-  (éliminatoire). À valider par DATA.
 - Maïs, colza et tournesol : voir ci-dessous.
+
+### Sens des paramètres, vérifié dans la documentation officielle (30/11/2026)
+
+Sources : Beaudoin et al., *STICS soil-crop model*, Quae 2023 (doi:10.35690/978-2-7592-3679-4, accès libre,
+CC BY-NC-ND 4.0 ; copie dans `brut/modeles/stics_doc/`), §4.4.4, et le dictionnaire des paramètres `inputs.csv`
+livré avec le modèle (dépôt SticsRPacks).
+
+| Paramètre | Définition | Ce que le dégât touche |
+|---|---|---|
+| `tgellev10` / `90` | température causant 10 % / 90 % de dégâts de gel | la **densité de plantes** (plantule) |
+| `tgeljuv10` / `90` | idem | le **feuillage** (sénescence), jusqu'au stade AMF |
+| `tgelveg10` / `90` | idem | le **feuillage**, après AMF |
+| `tgelflo10` / `90` | idem | le **nombre de fruits** (grains) |
+| `tdebgel`, `tletale` | début d'action du gel ; **température létale** | la plante |
+| `tmaxremp` | température au-delà de laquelle le remplissage s'arrête | température **maximale de la plante** |
+| `codetemp` | cumul des températures : 1 = air, 2 = plante | |
+
+Conséquences :
+
+- Le gel se juge sur la **température minimale de la plante**. La méthode empirique du modèle la prend égale à la
+  température minimale de l'air (la méthode par bilan d'énergie, non) : nos tests correspondent à la première. La
+  température maximale de la plante, elle, n'est jamais inférieure à celle de l'air : compter `Tx` de l'air
+  sous-estime les arrêts de remplissage.
+- **Correction d'une proposition précédente** : le seuil `90` ne veut pas dire que la culture meurt. Sur le feuillage,
+  90 % de dégâts ne sont pas la mort ; seule `tletale` (-25 °C pour le blé) l'est.
+- Les stades des fichiers plante correspondent à l'échelle BBCH : levée 09, AMF **35**, LAX 55, floraison 65, début de
+  remplissage 71, maturité 89. AMF n'est donc pas exactement « épi 1 cm » (BBCH 30), approximation utilisée dans nos
+  tests.
+- Le livre publie les paramètres du **blé et du maïs** (tableaux du chapitre 15) : seuils de gel, `tdmin`, `tdmax`,
+  `tmaxremp` et premiers cumuls concordent avec nos fichiers. Écart relevé : `tcxstop` du blé, 100 dans le livre,
+  35 dans le jeu de variétés. Pour le maïs, le livre désactive le gel et donne `tmaxremp` = 40 : la ligne `corn` est
+  ainsi confirmée par une source primaire, pas la ligne `maisopti`. Colza et tournesol n'y figurent pas.
 
 ## 3 ter. Maïs, colza, tournesol : fichiers STICS et recherches par stade
 
@@ -225,6 +253,44 @@ Lecture :
 
 **Proposition DEV** : fixer `seuil_stade` à partir de ce qui est normal sur la référence (par exemple la valeur
 dépassée par un cycle sur dix), l'afficher comme tel, et ne pas le présenter comme un seuil agronomique sourcé.
+
+## 3 quinquies. Référentiel candidat, au format des tables (30/11/2026)
+
+Outil `preparer_referentiel`, sorties dans `reference/referentiel/candidat/` :
+`referentiel_candidat.sql` (3 cultures, 11 stades, 11 règles) et `regles_candidates.csv` (source, désaccords,
+suppositions). **Tout est `est_test = true`** : rien n'est relu, rien ne doit être affiché comme sourcé. Les noms de
+culture portent « (candidat) ».
+
+Contrôlé : syntaxe PostgreSQL, colonnes, champs obligatoires et longueurs contre `01_schema.sql`. **Non chargé dans
+une base** : les contraintes `CHECK` restent à vérifier par un chargement.
+
+| Culture | Stade | Règle | Un jour compte si | Jours « normaux » (9 cycles sur 10) | Sources |
+|---|---|---|---|---|---|
+| Blé | Semis à épi 1 cm | GEL | `Tn ≤ -10` | 3 | désaccord |
+| Blé | Semis à épi 1 cm | GEL_LETAL (éliminatoire) | `Tn ≤ -25` | 0 | une seule |
+| Blé | Épi 1 cm à 2 nœuds, puis à épiaison | GEL_MONTAISON | `Tn ≤ -4` | 0 | concordantes |
+| Blé | Épiaison à grain pâteux | GEL_FLORAISON | `Tn ≤ -4,5` | 0 | désaccord |
+| Blé | Épiaison à grain pâteux | ECHAUDAGE | `Tx > 25` | 23 | concordantes |
+| Maïs | Levée à début floraison | GEL | `Tn ≤ 0` | 0 | une seule |
+| Maïs | Floraison | CHALEUR_FLORAISON | `Tx ≥ 36` | 0 | concordantes |
+| Maïs | Remplissage | ARRET_REMPLISSAGE | `Tx > 40` | 0 | désaccord |
+| Tournesol | Levée à floraison | GEL | `Tn ≤ -1` | 0 | désaccord |
+| Tournesol | Floraison à maturité | CHALEUR | `Tmoy > 28` | 2 | une seule |
+
+À savoir avant de s'en servir :
+
+- **`seuil_stade` est calculé, pas sourcé** : c'est la valeur dépassée par un cycle sur dix en 1991-2020.
+- Supposé : durées maximales de cycle, milieux de fourchettes pour le maïs et le tournesol, levée du tournesol,
+  fenêtre de floraison du maïs. Les plages de semis viennent du relevé J1.
+- Le stade de remplissage du maïs n'est mené à son terme que dans 78 % des cycles (210 jours, 68 départements).
+- Absents : colza (aucun cumul simple), règles de pluie (aucun seuil sourcé), profils de score.
+
+### Deux défauts du contrat révélés par cet exercice
+
+1. **`seuil_stade = 0`** : avec la formule de la note §5.1 (`OK` si `e < -m_risque`), un stade **sans aucun jour** de
+   stress est classé `RISQUE`, car `e = 0`. Contournement utilisé : `seuil_stade = 0,5` avec marges absolues.
+2. **Degrés-jours du maïs** : la source utilise `(Tmin + min(Tmax, 30)) / 2 - 6`. `methode_dj` ne propose que
+   `SIMPLE` ou `PLAFOND`, calculés sur la température moyenne, et vaut pour toutes les cultures à la fois.
 
 ## 4. Ce qui manque pour calculer un verdict
 

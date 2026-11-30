@@ -100,6 +100,8 @@ python -m flora_data.outils.extraire_stics        reference/referentiel/ : seuil
                                                   dépôts SticsRPacks, voir docs/verification-referentiel-cultures.md)
 python -m flora_data.outils.explorer_jours_toleres  jours de stress par stade sur le passé et lien avec les rendements
                                                   (exploration pour la calibration, après SAFRAN et rendements)
+python -m flora_data.outils.preparer_referentiel    reference/referentiel/candidat/ : référentiel candidat au format des
+                                                  tables (SQL), lignes de test non relues
 ```
 
 **Climat observé (calibration)**, dans un stockage séparé `observations/` :
