@@ -93,7 +93,22 @@ python -m flora_data.outils.bilan --source OPEN_METEO --reference /data/referenc
 ```
 python -m flora_data.outils.exporter_contours     reference/contours/communes_<dept>.geojson (ODbL, IGN Admin Express)
 python -m flora_data.outils.exporter_catalogue    reference/modeles.csv (simulations : institut, résolution, dates)
+python -m flora_data.outils.exporter_sols         reference/sol/ : réserve utile par commune et par point
+python -m flora_data.outils.exporter_rendements   reference/rendements/ : rendements départementaux Agreste
 ```
+
+**Climat observé (calibration)**, dans un stockage séparé `observations/` :
+```
+python -m flora_data.outils.importer_safran --debut 1990 --fin 2025
+FLORA_DATA_DIR=/data/observations python -m flora_data.outils.bilan --paralleles 12
+FLORA_DATA_DIR=/data/observations python -m flora_data.outils.rattacher_communes --source SAFRAN --dept france
+    --communes /data/reference/NEX_GDDP/france/commune_point.csv --sortie /data/reference/SAFRAN/france
+```
+Fichiers à placer au préalable dans `brut/` (aucun compte) :
+- `safran/QUOT_SIM2_<année>.csv.gz` et `safran/doc/coordonnees_grille_safran_lambert-2-etendu.csv` :
+  data.gouv.fr, jeu « Données changement climatique - SIM quotidienne » ;
+- `sol/AWCr_mm_0_200.tif` et `AWCr_mm_0_200.sd.tif` : doi:10.15454/9IRARJ (Recherche Data Gouv) ;
+- `agreste/` : le classeur départemental extrait de l'archive « SAA séries longues » d'agreste.agriculture.gouv.fr.
 
 ## Contrôle qualité (E3)
 

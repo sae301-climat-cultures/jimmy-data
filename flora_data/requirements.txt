@@ -7,3 +7,5 @@ pandas>=2.2,<4
 pyarrow>=17
 xarray>=2025.1
 netCDF4>=1.7
+openpyxl>=3.1
+rasterio>=1.4

@@ -18,15 +18,32 @@ Périmètre : l'extraction des données. Le chargement en base et l'application 
 Hors pipeline : `dim_horizon` et `param_calcul` (données par le SQL), `dim_culture`, `dim_stade`, `regle_stade`,
 `profil_score` (référentiel, DATA), `fact_*` et `completude` (moteur de calcul).
 
-## 2. Données demandées par les fonctionnalités et pas encore extraites
+## 2. Données de calibration et de bilan hydrique (ajoutées le 30/11/2026)
 
-| Donnée | Pour quoi | Origine prévue dans la conception | Ordre proposé |
+| Donnée | Pour quoi | Fourni par | Contenu et limites |
 |---|---|---|---|
-| Réserve utile en eau des sols | Bilan hydrique, tâche T31 (priorité haute, note §9.2) | Carte BDGSF, INRAE (licence et format à vérifier) | 2 |
-| Climat observé | Calibration, T19 et T32 (note §5.4) | SAFRAN, ou ERA5-Land en repli (accès à vérifier) | 2 |
-| Rendements départementaux | Calibration, T19 et T32 | Agreste, Statistique agricole annuelle | 2 |
-| Vent et rayonnement infrarouge | Gel radiatif (note §9.1, une piste) | NEX-GDDP (`sfcWind`, `rlds`) | optionnel |
-| Autres modèles DRIAS, RCP2.6 | Comparaison des scénarios, 6.6 (après MVP) | Portail DRIAS (commande manuelle) | optionnel : référence ALADIN63 seule, décidé le 28/11 |
+| Réserve utile en eau des sols | Bilan hydrique, T31 (note §9.2) | `reference/sol/reserve_utile_commune.csv` et `reserve_utile_point_<SOURCE>.csv` (`exporter_sols`) | 34 746 communes, **360 sans valeur : toute la Corse**. Carte à 90 m en mm (Román Dobarco et al., doi:10.15454/9IRARJ, Licence Ouverte 2.0), préférée à la carte par classes de la conception (BDGSF, doi:10.15454/JPB9RB, téléchargée dans `brut/sol/`, non exploitée). **Moyenne sur tous les sols**, pas sur les seuls sols agricoles : il manque une carte d'occupation des sols |
+| Climat observé | Calibration, T19 et T32 (note §5.4) | `observations/` (`importer_safran`) et `reference/SAFRAN/france/commune_point.csv` | SAFRAN (Météo-France, « SIM quotidienne », Licence Ouverte 2.0) : 9 892 points, 1990-2025. Stockage séparé des projections. Bilan : `observations/export/bilan_completude.csv` ; périodes jusqu'à 2025 complètes, 0,36 à 0,40 % de jours incohérents. La documentation donne des fenêtres horaires différentes pour min, max et moyenne (cause probable, non vérifiée jour par jour). Même grille que DRIAS à 70 m près, mais **identifiants différents pour la plupart** : apparier par la commune ou la distance |
+| Rendements départementaux | Calibration, T19 et T32 | `reference/rendements/rendements_departement.csv` (`exporter_rendements`) | Agreste SAA : blé tendre d'hiver, maïs grain, colza, tournesol, 95 départements (pas Paris), **2010-2025 seulement**, 2025 provisoire. La ligne `MAIS_GRAIN` (irrigué + non irrigué) est calculée ; elle concorde avec le classeur (total moins semences) |
+
+Sources à citer : « Source : Météo-France » ; « Agreste - Statistique agricole annuelle - SSP / Ministère en charge de
+l'agriculture ».
+
+### Ce qui n'est pas extrait
+
+| Donnée | Pour quoi | Remarque |
+|---|---|---|
+| Référentiel des cultures | Verdict, fiche culture | Hors pipeline (DATA). **Bloque le moteur** |
+| Rendements avant 2010 | Calibration sur la référence 1991-2020 | Aucun fichier départemental trouvé (recherche non exhaustive) |
+| Occupation des sols (terres agricoles) | Réserve utile des seuls sols agricoles | CORINE Land Cover, à évaluer |
+| Vent et rayonnement infrarouge | Gel radiatif (note §9.1, une piste) | NEX-GDDP (`sfcWind`, `rlds`), optionnel. SAFRAN brut les contient pour le passé |
+| Autres modèles DRIAS, RCP2.6 | Comparaison des scénarios, 6.6 (après MVP) | Optionnel : référence ALADIN63 seule, décidé le 28/11 |
+
+### Licences NEX à clarifier avant publication
+
+Les 23 296 fichiers NetCDF lus (un des deux morceaux de découpe) annoncent le plus souvent CC-BY-SA 4.0 (trois sur
+quatre) ou CC-BY 4.0 (CC0 pour une partie de GISS-E2-1-G). La fiche AWS du jeu NEX-GDDP-CMIP6 annonce CC0 pour tout
+depuis septembre 2022.
 
 ## 3. À trancher
 

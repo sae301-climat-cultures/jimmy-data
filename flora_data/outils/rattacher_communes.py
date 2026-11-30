@@ -13,6 +13,7 @@ Sorties (contratInterface §4, E2), dans <FLORA_DATA_DIR>/reference/<SOURCE>/ :
   point_grille.csv et commune_point.csv.
 """
 import argparse
+import csv
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -27,7 +28,7 @@ from flora_data.outils._commun import DONNEES, charger_env, configurer_logs
 from flora_data.stockage import Stockage
 
 MODELE_REFERENCE = "MRI_AGCM3_2_S"   # grille supposée commune aux modèles Open-Meteo : à vérifier (T14)
-SOURCES = ["OPEN_METEO", "NEX_GDDP", "DRIAS"]
+SOURCES = ["OPEN_METEO", "NEX_GDDP", "DRIAS", "SAFRAN"]   # SAFRAN : observations, FLORA_DATA_DIR=…/observations
 log = logging.getLogger(__name__)
 
 # Conservé pour les tests et la compatibilité : la fonction vit dans flora_data.rattachement
@@ -60,20 +61,34 @@ def _open_meteo(communes: list[dict], paralleles: int = 1) -> tuple[pd.DataFrame
     return pd.DataFrame(list(points.values())), sorted(lignes, key=lambda l: l["code_insee"])
 
 
+def communes_d_un_rattachement(chemin: Path) -> list[dict]:
+    """Communes et centres d'un commune_point.csv déjà produit, au format de geo.api.gouv.fr."""
+    with open(chemin, encoding="utf-8") as f:
+        return [{"code": l["code_insee"], "nom": l["nom"], "codeDepartement": l["code_dept"],
+                 "centre": {"coordinates": [float(l["lon_centre"]), float(l["lat_centre"])]}}
+                for l in csv.DictReader(f, delimiter=";")]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", choices=SOURCES, default="OPEN_METEO")
     ap.add_argument("--dept", nargs="+", default=["77"], help="un ou plusieurs départements, ou « france »")
     ap.add_argument("--paralleles", type=int, default=1, help="appels Open-Meteo simultanés")
     ap.add_argument("--sortie", help="dossier de sortie (défaut : <FLORA_DATA_DIR>/reference/<SOURCE>)")
+    ap.add_argument("--communes", help="commune_point.csv existant : reprend ses communes au lieu d'appeler l'API")
     args = ap.parse_args()
     charger_env(); configurer_logs()
 
     try:
         depts = rattachement.departements(args.dept)
-        communes = [c for d in depts for c in communes_du_departement(d) if c.get("centre")]
+        if args.communes:                      # liste déjà connue : aucun appel à geo.api.gouv.fr
+            communes = [c for c in communes_d_un_rattachement(Path(args.communes)) if c["codeDepartement"] in depts]
+        else:
+            communes = [c for d in depts for c in communes_du_departement(d) if c.get("centre")]
     except ValueError as e:
         raise SystemExit(str(e))
+    if not communes:
+        raise SystemExit("Aucune commune pour ces départements.")
     log.info("%d communes dans %s", len(communes), depts[0] if len(depts) == 1 else f"{len(depts)} départements")
     if args.source == OPEN_METEO:
         points, lignes = _open_meteo(communes, args.paralleles)

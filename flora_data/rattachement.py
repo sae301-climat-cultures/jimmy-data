@@ -17,7 +17,7 @@ URL_COMMUNES = "https://geo.api.gouv.fr/departements/{dept}/communes"
 # France métropolitaine (la zone « france » des imports NEX et DRIAS) : 01 à 95, Corse en 2A et 2B
 DEPARTEMENTS_METROPOLE = [f"{n:02d}" for n in range(1, 96) if n != 20] + ["2A", "2B"]
 RAYON_TERRE_KM = 6371.0
-DISTANCE_ALERTE_KM = {"OPEN_METEO": 7, "NEX_GDDP": 20, "DRIAS": 6}   # ≈ demi-diagonale d'une maille
+DISTANCE_ALERTE_KM = {"OPEN_METEO": 7, "NEX_GDDP": 20, "DRIAS": 6, "SAFRAN": 6}   # ≈ demi-diagonale d'une maille
 
 
 def distance_km(lat1, lon1, lat2, lon2) -> float:
