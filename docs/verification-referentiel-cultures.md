@@ -151,10 +151,24 @@ Conséquences :
 
 ### Fichiers STICS (V10.0)
 
-Copiés des dépôts publics de l'équipe SticsRPacks (`SticsRTests`, `data`), et non de la distribution officielle, qui
-demande une inscription sur la forge INRAE. Licence propre aux fichiers non indiquée ; le tournesol est un
-**prototype**. Ils sont donc marqués `source_type = SECONDAIRE` : **la base les refusera comme valeurs réelles** tant
-qu'ils n'ont pas été confirmés sur les fichiers officiels. Gel (`10` / `90`), °C ; « désactivé » = le modèle ne
+**Mise à jour du 01/12/2026** : la distribution officielle `JavaSTICS-10.5.0-STICS-10.5.0.zip` a été obtenue
+(extraite dans `brut/modeles/stics_officiel/`). Ses fichiers `corn`, `rapeseed` et `proto_sunflower` sont
+**identiques, au MD5 près,** aux copies SticsRPacks utilisées jusque-là : les valeurs ci-dessous sont inchangées,
+leur source est désormais primaire (`source_type = PRIMAIRE`). Le tournesol reste un **prototype**, même dans la
+distribution. `maisopti` n'y figure pas : il reste `SECONDAIRE` (données d'exemple). Licence : le modèle STICS est
+sous **CeCILL-C v2.1** (équivalent français d'une LGPL ; doc 10.5.0, IDDN.FR.001.360007.000.S.C.2021.000.10000) ;
+aucune mention propre aux fichiers plante n'a été trouvée. Le livre, lui, est sous CC BY-NC-ND 4.0 : on peut citer
+ses tableaux, pas les rediffuser modifiés. **Confirmé par le livre (tableaux 15.x, 01/12/2026)** : maïs `corn`
+(`tdebgel` 0, `tletale` -5, `tmaxremp` 40, gel de levée désactivé) et blé (seuils de gel par phase, `tdebgel` -4,
+`tletale` -25). **Non couverts par le livre : colza et tournesol** (seulement vernalisation, racines, résidus) ;
+à relire contre la littérature, notamment `tletale` du colza (-19 dans le fichier, Terres Inovia : mort vers -18).
+`maisopti` n'est pas confirmé. `verifie_par` reste vide : la base
+refusera ces lignes comme valeurs réelles tant qu'une personne ne les a pas relues. Les prototypes `orge d'hiver` et
+`pois` de la distribution portent des valeurs de gel qui ressemblent à un gabarit (levée -20, floraison -4,5, comme
+le blé) : non extraits.
+
+Historique : les fichiers avaient d'abord été copiés des dépôts publics SticsRPacks (`SticsRTests`, `data`), faute
+d'accès à la distribution (inscription sur la forge INRAE). Gel (`10` / `90`), °C ; « désactivé » = le modèle ne
 l'utilise pas.
 
 | Phase | Colza | Tournesol | Maïs (`corn`) | Maïs (`maisopti`) |
