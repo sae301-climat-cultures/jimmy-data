@@ -3,8 +3,11 @@
 Usage :
   python -m flora_data.outils.preparer_calage            (après importer_safran et exporter_rendements)
 Entrées, dans <FLORA_DATA_DIR> :
-  - brut/rendements_schauberger/data/…/*_FILTERED.txt : Schauberger et al. 2022, rendements départementaux
-    1900-2018 (t/ha), doi 10.5880/PIK.2021.001, CC BY 4.0. Les départements y sont nommés, pas codés ;
+  - brut/rendements_schauberger/data/…/*_RAW.txt : Schauberger et al. 2022, rendements départementaux
+    1900-2018 (t/ha), doi 10.5880/PIK.2021.001, CC BY 4.0. Les départements y sont nommés, pas codés.
+    On prend RAW et non FILTERED : le fichier FILTERED retire des valeurs extrêmes qui sont réelles (127 couples
+    blé 1991-2018, dont 41 en 2016 et 18 en 2003, les pires années), alors que RAW coïncide avec Agreste
+    (rapport médian 1,00 sur 835 couples). Filtrer ici créerait un biais de survie dans le calage ;
   - reference/rendements/rendements_departement.csv : Agreste 2010-2025 (q/ha) ;
   - observations/ (SAFRAN) et reference/SAFRAN/france/commune_point.csv : climat quotidien.
 Sorties, dans reference/calage/ :
@@ -78,9 +81,9 @@ def lire_schauberger(chemin: Path) -> pd.DataFrame:
                          "source": "SCHAUBERGER"}).dropna(subset=["rendement_q_ha"])
 
 
-def rendements(racine: Path, culture: str) -> pd.DataFrame:
-    dossier = next((racine / "brut" / "rendements_schauberger" / "data").glob("*/*FILTERED"))
-    s = lire_schauberger(dossier / f"{FICHIERS_SCHAUBERGER[culture]}_data_1900-2018_FILTERED.txt")
+def rendements(racine: Path, culture: str, variante: str = "RAW") -> pd.DataFrame:
+    dossier = next((racine / "brut" / "rendements_schauberger" / "data").glob(f"*/*{variante}"))
+    s = lire_schauberger(dossier / f"{FICHIERS_SCHAUBERGER[culture]}_data_1900-2018_{variante}.txt")
     a = pd.read_csv(racine / "reference" / "rendements" / "rendements_departement.csv", sep=";",
                     dtype={"code_dept": str})
     a = a[a["culture"] == CULTURES_AGRESTE[culture]].dropna(subset=["rendement_q_ha"])

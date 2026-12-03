@@ -807,47 +807,50 @@ plus **un seuil de sécheresse intense sourcé** (SSWI < −1,64, Vidal 2010), p
 Le bilan propre au maïs n'apporte rien de plus à l'échelle départementale tant que la réserve utile n'est pas
 vérifiée ; il reste utile pour décrire l'année (déficit relatif).
 
-## 15. Blé tendre d'hiver : calage (03/12/2026, refait après audit)
+## 15. Blé tendre d'hiver : calage (03/12/2026, refait deux fois après audit)
 
-Outil : `explorer_calage_ble.py`. Données sourcées : rendements Schauberger et al. (1990-2018), Agreste (2019-2025),
-climat SAFRAN par département, calendrier du blé de `CALENDRIERS`. **71 départements, 2 436 couples département ×
-année, campagnes 1991-2025**. Cible : rendement au moins 10 % sous
-la tendance du département. Semis supposé fixe au 20 octobre.
+Outil : `explorer_calage_ble.py`. Données sourcées : rendements Schauberger et al. (1990-2018, fichier **RAW**),
+Agreste (2019-2025), climat SAFRAN par département, calendrier du blé de `CALENDRIERS`. **71 départements, 2 485 couples
+département × année, campagnes 1991-2025, 15,2 % de pertes** (rendement au moins 10 % sous la tendance du
+département). Semis supposé fixe au 20 octobre.
 
-**Deux corrections après l'audit indépendant du 03/12.**
-1. Première version erronée : le fichier de rendements n'avait que 53 départements en 2016, car Schauberger a des
-   trous cette année-là. Or 2016 est la pire récolte récente (Loiret 36 q/ha, Eure-et-Loir 54 q/ha). Les trous
-   `<= 2018` sont maintenant comblés par Agreste (lignes `AGRESTE_COMBLE`, rendement ramené à la définition de
-   Schauberger si l'écart médian du département dépasse 3 %). 2016 compte 71 départements, 65 % de pertes, anomalie
-   médiane -25 %.
-2. La tendance quadratique est maintenant ajustée **sans l'année évaluée** (plus de fuite).
+**Corrections faites après les deux audits indépendants du 03/12.**
+1. **Biais de survie des rendements.** Le fichier `FILTERED` de Schauberger retire des valeurs extrêmes qui sont
+   réelles : 127 couples blé en 1991-2018, dont 41 en 2016 et 18 en 2003, les pires années. Le fichier `RAW`
+   coïncide avec Agreste (834 couples en commun, rapport médian 1,000, corrélation 0,999). On utilise donc `RAW`
+   (`preparer_calage.py`), pour le blé **et** le maïs. 2016 compte 71 départements, 65 % de pertes, anomalie
+   médiane -25 %. Les 5 trous restants avant 2019 sont comblés par Agreste.
+2. **Fuite d'information.** La tendance quadratique de chaque département est ajustée **sans l'année évaluée**
+   (blé et maïs, même méthode).
+3. **Incertitude.** L'AUC par année est calculée avec un intervalle à 95 % par rééchantillonnage des années.
 
 | Jeu de variables | AUC, année laissée de côté | AUC par année (moyenne) | AUC, bloc de départements |
 |---|---|---|---|
-| Tout le cycle | 0,58 à 0,59 | 0,52 à 0,57 | 0,61 à 0,63 |
-| Par stade, standard (8 var.) | 0,57 à 0,59 | 0,50 à 0,57 | 0,62 à 0,67 |
-| Par stade, 40 variables, forêt | 0,64 | 0,56 | 0,72 |
-| Gel seul | 0,55 à 0,59 | 0,46 à 0,52 | 0,60 à 0,63 |
-| Chaleur seule | 0,49 à 0,52 | 0,46 à 0,52 | 0,55 à 0,57 |
-| Pluie seule | 0,54 à 0,59 | 0,54 à 0,56 | 0,60 à 0,67 |
+| Tout le cycle | 0,55 à 0,57 | 0,54 à 0,59 | 0,60 à 0,63 |
+| Par stade, standard (8 var.) | 0,54 à 0,56 | 0,52 à 0,56 | 0,60 à 0,68 |
+| Par stade, 40 variables | 0,54 à 0,62 | 0,50 à 0,57 | 0,64 à 0,73 |
+| Gel seul | 0,53 à 0,57 | 0,46 à 0,52 | 0,60 à 0,62 |
+| Chaleur seule | 0,45 à 0,49 | 0,45 à 0,51 | 0,53 à 0,57 |
+| Pluie seule | 0,52 à 0,57 | 0,54 à 0,57 | 0,59 à 0,66 |
 
-Intervalles à 95 % de l'AUC, par rééchantillonnage des années : environ ±0,1 (par exemple 0,42 à 0,70 pour le cycle
-entier). **Presque tous contiennent 0,5.** Le maïs : 0,74 à 0,78.
+Les 18 intervalles à 95 % de l'AUC (année laissée de côté, environ ±0,1) **contiennent tous 0,5**. Le maïs, avec la
+même méthode : 0,73 à 0,79 (année laissée de côté) et 0,74 à 0,81 (bloc de départements) ; avant correction, 0,73 à
+0,78 : la comparaison avec le maïs tient.
 
 **Lecture prudente.**
-- Le résultat est **non concluant** : le signal est faible et ne se distingue pas du hasard dans la plupart des jeux.
-  Il n'y a qu'environ 35 campagnes indépendantes, et quelques années très mauvaises (2016, 2001, 2020...) portent la
-  majorité des pertes, ce qui rend l'AUC fragile.
-- La **chaleur** n'améliore rien (AUC autour de 0,5). Il ne faut pas en conclure qu'elle est sans effet : le calage
-  département × année ne la voit pas.
-- Le **gel de montaison** donne des rapports de chances de 1,6 à 2 (au moins 1 jour à -2 °C : 164 cas, perte
-  20,7 % contre 14,2 %). **Descriptif seulement** : il ne tient compte ni de l'année ni de la région. Au moins 1 jour à
-  -4 °C : 9 cas sur 4 années seulement (la première version disait à tort « aucun »).
+- Le résultat est **non concluant** : le signal ne se distingue pas du hasard. Il n'y a qu'environ 35 campagnes
+  indépendantes, et quelques années très mauvaises portent la majorité des pertes, ce qui rend l'AUC fragile.
+- La **chaleur** n'améliore rien (AUC sous ou autour de 0,5). Il ne faut pas en conclure qu'elle est sans effet : le
+  calage département × année ne la voit pas.
+- Le **gel de montaison** : au moins 1 jour à -2 °C, 170 cas, 22,4 % de pertes contre 14,7 % (rapport de chances
+  1,7). **Mais** 2,7 sur 1991-2005 et 1,2 seulement sur 2006-2025, et l'AUC par année du modèle « gel seul » est de
+  0,46 à 0,52 : le signal vient d'une année à l'autre, il est confondu avec l'effet année. Au moins 1 jour à -4 °C :
+  9 cas sur 4 années (1993, 2016, 2021, 2022). Résultats **descriptifs seulement**.
 - Limites : semis fixe au 20 octobre partout, climat moyenné sur le département, stades en degrés-jours sans
-  vernalisation, maladies et verse non vus. La littérature (Schauberger et al.) trouve des AUC de 0,64 à 0,71 avec
-  d'autres variables : l'écart peut venir de nos choix.
+  vernalisation, maladies et verse non vus. **Fuite résiduelle faible** : les étiquettes des années d'entraînement
+  utilisent une tendance qui contient l'année test, et le filtre de surface utilise toutes les années. La littérature
+  (Schauberger et al.) trouve des AUC plus élevées avec d'autres variables : l'écart peut venir de nos choix.
 
 **Conséquence.** Pour le blé, garder les seuils de la littérature (ARVALIS, Gate et al.), **ne pas dire qu'ils sont
-calés**, et présenter le score comme **indicatif**. La décision d'équipe est inchangée, mais son fondement est
-« non concluant », pas « la météo explique peu ». Pistes : semis par région, effet année en modèle mixte, indicateur
+calés**, et présenter le score comme **indicatif**. Pistes : semis par région, effet année en modèle mixte, indicateur
 de stress hydrique (SWI), cible continue.

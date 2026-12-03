@@ -5,8 +5,8 @@ Ce n'est PAS le référentiel : ce sont des essais pour choisir la forme du scor
 Usage (après preparer_calage) :
   python -m flora_data.outils.explorer_calage_ble [--semis 10 20] [--lib CHEMIN_SKLEARN]
 Entrées : reference/calage/climat_departement_quotidien.parquet et rendements_BLE_TENDRE_HIVER.csv
-(Schauberger et al. 2022 jusqu'en 2018, Agreste ensuite). Toutes les données sont sourcées ; aucun rendement
-n'est inventé ni complété.
+(Schauberger et al. 2022, fichier RAW, jusqu'en 2018 ; Agreste ensuite). Toutes les données sont sourcées ;
+aucun rendement n'est inventé. Les rares trous de Schauberger avant 2019 sont comblés par Agreste (AGRESTE_COMBLE).
 Sorties, dans reference/calage/ : calage_ble_variables.parquet, calage_ble_modeles.csv, calage_ble_comparaisons.csv,
 calage_ble_seuils.csv.
 

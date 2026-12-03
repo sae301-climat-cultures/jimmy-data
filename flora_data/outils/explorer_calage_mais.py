@@ -71,15 +71,17 @@ def variables_annee(cube: dict[str, np.ndarray], i0: int, i1: int) -> dict[str, 
 
 
 def anomalies(rend: pd.DataFrame) -> pd.DataFrame:
-    """Écart (%) à la tendance quadratique de chaque département, 1990-2025."""
+    """Écart (%) à la tendance quadratique du département, ajustée SANS l'année évaluée (pas de fuite) ;
+    même méthode que explorer_calage_ble (audit du 03/12)."""
     sorties = []
     for dept, g in rend.groupby("code_dept"):
-        g = g.dropna(subset=["rendement_q_ha"])
+        g = g.dropna(subset=["rendement_q_ha"]).reset_index(drop=True)
         if g["annee"].nunique() < ANNEES_MIN or g["surface_ha"].median() < SURFACE_MIN:
             continue
-        x = g["annee"] - 2007.5
-        tendance = np.polyval(np.polyfit(x, g["rendement_q_ha"], 2), x)
-        sorties.append(pd.DataFrame({"code_dept": dept, "annee": g["annee"], "anomalie": 100 * (g["rendement_q_ha"] - tendance) / tendance}))
+        x = (g["annee"] - 2007.5).to_numpy()
+        y = g["rendement_q_ha"].to_numpy()
+        tend = np.array([np.polyval(np.polyfit(np.delete(x, k), np.delete(y, k), 2), x[k]) for k in range(len(g))])
+        sorties.append(pd.DataFrame({"code_dept": dept, "annee": g["annee"], "anomalie": 100 * (y - tend) / tend}))
     return pd.concat(sorties, ignore_index=True)
 
 
