@@ -7,9 +7,9 @@ Sorties, dans <FLORA_DATA_DIR>/reference/referentiel/candidat/ :
   - regles_candidates.csv : une ligne par règle, avec la source, les désaccords et ce qui est supposé.
 
 methode_obtention est vide pour les relevés repris du J1 (méthode non consignée).
-TOUTES les lignes sont est_test = true. Seules les règles de RELUES ont source_type, verifie_par et date_verif ;
-leurs cultures et stades ne sont pas relus. L'application ne doit donc rien présenter comme sourcé. C'est un point
-de départ à relire par DATA, utilisable pour développer le moteur.
+TOUTES les lignes sont est_test = true. Seules les règles de RELUES et les cultures de CULTURES_RELUES (avec leurs
+stades) ont source_type, verifie_par et date_verif. L'application ne doit donc rien présenter comme sourcé. C'est un
+point de départ à relire par DATA, utilisable pour développer le moteur.
 
 seuil_stade (jours tolérés) n'a AUCUNE source : il est calculé, comme la valeur dépassée par un cycle sur dix en
 1991-2020 (SAFRAN) dans les départements qui cultivent. Quand cette valeur vaut 0, seuil_stade = 0,5 avec des
@@ -135,6 +135,13 @@ RELUES = {
     ("BLE_TENDRE_HIVER", 3, "GEL_MONTAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("MAIS_GRAIN", 3, "CHALEUR_FLORAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
 }
+# Idem pour une culture et tous ses stades : même source, même relecture.
+CULTURES_RELUES = {"MAIS_GRAIN": ("Lord", "2026-12-03", "PRIMAIRE")}
+
+
+def tracabilite(relue) -> dict:
+    """Colonnes de relecture, absentes tant que personne n'a relu."""
+    return dict(zip(("verifie_par", "date_verif", "source_type"), relue)) if relue else {}
 
 
 def bornes(stades: list[tuple]) -> dict[str, float]:
@@ -172,20 +179,21 @@ def sql(regles: list[dict]) -> str:
     lignes = ["-- Référentiel CANDIDAT : toutes les lignes sont est_test = true ; seules celles qui portent un relecteur sont relues.",
               "-- Produit par flora_data.outils.preparer_referentiel. À charger après 01_schema.sql.",
               "BEGIN;", "SET search_path TO flora;"]
-    for c in CULTURES.values():
+    for code, c in CULTURES.items():
+        relue = tracabilite(CULTURES_RELUES.get(code))
         ref, url, methode = c["source"]
         champs = {"nom": c["nom"] + " (candidat)", "type_cycle": "ANNUELLE", "saison": c["saison"],
                   "type_varietal": c["type_varietal"], "t_base": c["t_base"], "t_plafond": c["t_plafond"],
                   "methode_dj": METHODE_DJ[c["formule"]] if c["t_plafond"] is not None else "SIMPLE",
                   "semis_min": c["semis_min"], "semis_max": c["semis_max"], "duree_max_cycle": c["duree_max_cycle"],
                   "source_ref": f"{ref}. Supposé : {c['suppose']}", "source_url": url, "source_type": None,
-                  "methode_obtention": methode, "est_test": True}
+                  "methode_obtention": methode, **relue, "est_test": True}
         lignes.append(f"INSERT INTO dim_culture ({', '.join(champs)}) VALUES "
                       f"({', '.join(map(texte, champs.values()))});")
         id_culture = f"(SELECT id_culture FROM dim_culture WHERE nom = {texte(champs['nom'])})"
         for ordre, (nom, debut, fin, dj) in enumerate(c["stades"], 1):
             s = {"ordre": ordre, "nom_stade": nom, "bbch_debut": debut, "bbch_fin": fin, "dj_passage": dj,
-                 "source_ref": ref, "source_url": url, "methode_obtention": methode, "est_test": True}
+                 "source_ref": ref, "source_url": url, "methode_obtention": methode, **relue, "est_test": True}
             lignes.append(f"INSERT INTO dim_stade (id_culture, {', '.join(s)}) VALUES "
                           f"({id_culture}, {', '.join(map(texte, s.values()))});")
     for r in regles:
@@ -199,9 +207,7 @@ def sql(regles: list[dict]) -> str:
                       m_critique=r["m_critique"], m_letal=r["m_letal"], statut_source=r["statut_source"],
                       source_ref=f"Seuil du jour : {ref}. {r['note']}. seuil_stade calculé, non sourcé.",
                       source_url=url, methode_obtention=methode)
-        relue = RELUES.get((r["culture"], r["ordre"], r["code"]))
-        if relue:
-            champs.update(verifie_par=relue[0], date_verif=relue[1], source_type=relue[2])
+        champs.update(tracabilite(RELUES.get((r["culture"], r["ordre"], r["code"]))))
         champs["est_test"] = True
         lignes.append(f"INSERT INTO regle_stade (id_stade, {', '.join(champs)}) VALUES "
                       f"({id_stade}, {', '.join(map(texte, champs.values()))});")

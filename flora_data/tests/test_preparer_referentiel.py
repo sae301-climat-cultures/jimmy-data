@@ -45,7 +45,7 @@ def test_sql_marque_tout_en_test():
     s = pr.sql([regle])
     inserts = [l for l in s.splitlines() if l.startswith("INSERT")]
     assert inserts and all(l.rstrip(");").endswith("true") for l in inserts)
-    assert "verifie_par" not in s and "d''agriculture" in s        # apostrophe échappée
+    assert "verifie_par" not in inserts[-1] and "d''agriculture" in s        # règle non relue ; apostrophe échappée
 
 
 def test_relecteur_seulement_sur_les_regles_relues():
@@ -53,5 +53,6 @@ def test_relecteur_seulement_sur_les_regles_relues():
     assert set(pr.RELUES) <= cles
     s = pr.sql([{**r, **pr.tolerance(0, r["eliminatoire"])} for r in pr.REGLES])
     inserts = [l for l in s.splitlines() if l.startswith("INSERT")]
-    assert sum("verifie_par" in l for l in inserts) == len(pr.RELUES)
+    attendu = len(pr.RELUES) + sum(1 + len(pr.CULTURES[c]["stades"]) for c in pr.CULTURES_RELUES)
+    assert sum("verifie_par" in l for l in inserts) == attendu
     assert all(l.rstrip(");").endswith("true") for l in inserts)

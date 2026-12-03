@@ -101,7 +101,7 @@ python -m flora_data.outils.extraire_stics        reference/referentiel/ : seuil
 python -m flora_data.outils.explorer_jours_toleres  jours de stress par stade sur le passé et lien avec les rendements
                                                   (exploration pour la calibration, après SAFRAN et rendements)
 python -m flora_data.outils.preparer_referentiel    reference/referentiel/candidat/ : référentiel candidat au format des
-                                                  tables (SQL), lignes de test, 3 règles relues
+                                                  tables (SQL), lignes de test, maïs et 3 règles relus
 ```
 
 **Climat observé (calibration)**, dans un stockage séparé `observations/` :
