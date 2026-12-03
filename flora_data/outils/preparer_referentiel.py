@@ -84,17 +84,22 @@ def R(culture, ordre, code, variable, comparateur, seuil_jour, statut, source, n
 REGLES = [
     R("BLE_TENDRE_HIVER", 1, "GEL", "t_min", "<=", -10.0, "CONTRADICTOIRE", BLE_STICS,
       "STICS : 10 % de dégâts sur le feuillage juvénile ; ARVALIS : -6 non endurci, -12 à -15 endurci ; "
-      "à la levée STICS donne -4"),
+      "à la levée STICS donne -4. Valeur retenue : -10, entre les valeurs ARVALIS non endurci et endurci"),
     R("BLE_TENDRE_HIVER", 1, "GEL_LETAL", "t_min", "<=", -25.0, "UNIQUE", BLE_STICS,
       "température létale de la plante (tletale)", True),
     R("BLE_TENDRE_HIVER", 2, "GEL_MONTAISON", "t_min", "<=", -4.0, "VERIFIEE",
       ("ARVALIS, Blé tendre : le stade épi 1 cm approche (2022)", ARVALIS + "ble-tendre-le-stade-epi-1-cm-approche",
-       "EXTRACTION_IA"), "STICS (feuillage adulte, 10 %) : -4,5"),
+       "EXTRACTION_IA"),
+      "la page donne « en dessous de -4°C à -5°C » à partir d'épi 1 cm, sans stade précis ; valeur retenue : -4, "
+      "borne haute ; STICS (feuillage adulte, 10 %) : -4,5"),
     R("BLE_TENDRE_HIVER", 3, "GEL_MONTAISON", "t_min", "<=", -4.0, "VERIFIEE",
       ("ARVALIS, Blé tendre : le stade épi 1 cm approche (2022)", ARVALIS + "ble-tendre-le-stade-epi-1-cm-approche",
-       "EXTRACTION_IA"), "ARVALIS (relevé J1) : -2 à la dernière feuille pointante, non séparée ici"),
+       "EXTRACTION_IA"),
+      "la page donne « en dessous de -4°C à -5°C » à partir d'épi 1 cm, sans stade précis ; valeur retenue : -4, "
+      "borne haute ; relevé J1 : -2 à la dernière feuille pointante, absent de cette page, source non retrouvée"),
     R("BLE_TENDRE_HIVER", 4, "GEL_FLORAISON", "t_min", "<=", -4.5, "CONTRADICTOIRE", BLE_STICS,
-      "STICS : 10 % de dégâts sur les fleurs ; ARVALIS (relevé J1) : 0"),
+      "STICS : 10 % de dégâts sur les grains (tgelflo10) ; ARVALIS (relevé J1) : 0. Valeur retenue : -4,5 ; "
+      "le risque est peut-être sous-estimé"),
     R("BLE_TENDRE_HIVER", 4, "ECHAUDAGE", "t_max", ">", 25.0, "VERIFIEE",
       ("Gate et al. (ARVALIS), OCL 2008 (relevé J1)",
        "https://www.ocl-journal.org/fr/articles/ocl/pdf/2008/05/ocl2008155p332.pdf", None),
@@ -104,12 +109,17 @@ REGLES = [
       "sensible jusqu'à 6-8 feuilles seulement, stade non séparé ; STICS ne simule pas le gel du maïs"),
     R("MAIS_GRAIN", 3, "CHALEUR_FLORAISON", "t_max", ">=", 36.0, "VERIFIEE",
       ("ARVALIS, Canicule et maïs (2026)", ARVALIS + "canicule-et-mais-la-meteo-de-mi-juillet-va-etre-determinante",
-       "EXTRACTION_IA"), "grave au-delà de 38 (même page)"),
+       "EXTRACTION_IA"),
+      "même page : « La gravité de ce type d'accident devient importante au-delà de 38°C »"),
     R("MAIS_GRAIN", 4, "ARRET_REMPLISSAGE", "t_max", ">", 40.0, "CONTRADICTOIRE", LIVRE,
-      "température maximale de la plante ; le fichier maisopti donne 33,6"),
+      "température maximale de la plante ; le fichier maisopti donne 33,6. Valeur retenue : 40, publiée dans le "
+      "livre ; maisopti est un fichier d'exemple non confirmé"),
     R("TOURNESOL", 2, "GEL", "t_min", "<=", -1.0, "CONTRADICTOIRE",
       ("STICS V10, prototype tournesol (dépôt SticsRPacks)", "https://github.com/SticsRPacks/SticsRTests",
-       "FICHIER_MODELE"), "AgroParisTech : résiste jusqu'à -7 à -8 en végétation"),
+       "FICHIER_MODELE"),
+      "STICS : 10 % de dégâts (90 % à -4) ; AgroParisTech : résiste jusqu'à -7 à -8 en végétation ; NDSU/SDSU "
+      "(P-00205-13, 2021, p. 13-2) : cotylédons jusqu'à -3,3 (26 °F), fleurs touchées dès -1,1 (30 °F). "
+      "Valeur retenue : -1, proche du seuil à la pollinisation, prudente avant ce stade"),
     R("TOURNESOL", 3, "CHALEUR", "t_moy", ">", 28.0, "UNIQUE",
       ("Mangin, Casadebaig et al., indicateur de stress thermique du modèle SUNFLO",
        "https://arxiv.org/pdf/1705.06447", "EXTRACTION_IA"), "porte sur la température moyenne"),
