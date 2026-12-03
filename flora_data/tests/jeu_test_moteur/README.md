@@ -6,7 +6,7 @@ SAÉ 3.01 · FLORA2050 · groupe FA2 · J2 (pôle DATA). Réf. : `docs/conceptio
 de couvrir les cas limites : **année sans gel** (T01), **canicule** (T03, T04), **valeur manquante** (T05, T06).
 
 ```
-pytest flora_data/tests/jeu_test_moteur -v          # 64 tests
+pytest flora_data/tests/jeu_test_moteur -v          # 77 tests
 python flora_data/tests/jeu_test_moteur/generer_series.py     # régénère series/*.csv
 ```
 
