@@ -36,30 +36,39 @@ def lire_serie(chemin: Path) -> dict[date, dict]:
 
 # --------------------------------------------------------------------------- degrés-jours
 def degres_jours(t_min, t_max, t_moy, t_base, t_plafond, methode) -> float:
-    """SIMPLE : max(0, t_moy - t_base).  PLAFOND : max(0, (t_min + min(t_max, t_plafond)) / 2 - t_base)."""
-    if methode == "PLAFOND":
+    """Trois méthodes, selon la source des dj_passage (point R4 : à terme une colonne par culture) :
+    SIMPLE   : max(0, t_moy - t_base)
+    PLAFOND  : max(0, min(t_moy, t_plafond) - t_base)            (blé, tournesol : température MOYENNE plafonnée)
+    MIN_MAX  : max(0, (t_min + min(t_max, t_plafond)) / 2 - t_base)   (maïs, ARVALIS / Lorgeou)
+    Sans t_plafond, PLAFOND et MIN_MAX retombent sur t_moy et (t_min + t_max) / 2."""
+    if methode == "MIN_MAX":
         plafond = t_max if t_plafond is None else min(t_max, t_plafond)
         return max(0.0, (t_min + plafond) / 2 - t_base)
+    if methode == "PLAFOND":
+        return max(0.0, (t_moy if t_plafond is None else min(t_moy, t_plafond)) - t_base)
     return max(0.0, t_moy - t_base)
 
 
 # --------------------------------------------------------------------------- niveau d'une règle
 def niveau(agregat, seuil, sens, eliminatoire, params, type_marge="RELATIVE", marges=None) -> str:
-    """Note §5.1. e > 0 : du mauvais côté. Bornes : -10 % inclus dans RISQUE, +25 % inclus dans RISQUE,
-    +50 % inclus dans CRITIQUE ; LETAL strictement au-delà de +50 %, règle éliminatoire seulement.
+    """Note §5.1. Bornes : RISQUE inclut -marge_risque et +25 %, CRITIQUE inclut +50 % ; LETAL strictement au-delà,
+    règle éliminatoire seulement (sinon CRITIQUE).
 
-    ABSOLUE (PROPOSITION, README A4) : la note ne donne pas de formule. d = écart en jours du mauvais côté
-    (A - S en « maximum toléré », S - A en « minimum requis ») ; OK si d <= m_risque, RISQUE si d <= m_critique,
-    CRITIQUE si d <= m_letal, LETAL au-delà (règle éliminatoire seulement, sinon CRITIQUE)."""
+    RELATIVE : e = (A - S) / S en « maximum toléré », (S - A) / S en « minimum requis ».
+    ABSOLUE  : MÊME règle sans la division par S, e en unités de l'agrégat (jours, °C, mm). OK si e < -m_risque,
+    RISQUE si e <= m_critique, CRITIQUE si e <= m_letal (ou si la règle n'est pas éliminatoire), LETAL au-delà.
+    C'est la formule déjà écrite par l'auteur du référentiel (test_preparer_referentiel.py). Elle donne les mêmes
+    niveaux que RELATIVE quand m = marge relative x S. Défaut connu : S = 0 et A = 0 donnent e = 0, donc RISQUE ;
+    on utilise donc seuil_stade = 0,5 pour « zéro jour toléré » et S = 0 est à éviter."""
     a, s = Fraction(str(agregat)), Fraction(str(seuil))
     if type_marge == "ABSOLUE":
         m_r, m_c, m_l = (Fraction(str(m)) for m in marges)
-        d = a - s if sens == "max_tolere" else s - a
-        if d <= m_r:
+        e = a - s if sens == "max_tolere" else s - a
+        if e < -m_r:
             return "OK"
-        if d <= m_c:
+        if e <= m_c:
             return "RISQUE"
-        if d <= m_l or not eliminatoire:
+        if e <= m_l or not eliminatoire:
             return "CRITIQUE"
         return "LETAL"
     e = (a - s) / s if sens == "max_tolere" else (s - a) / s

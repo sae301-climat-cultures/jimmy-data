@@ -6,7 +6,7 @@ SAÉ 3.01 · FLORA2050 · groupe FA2 · J2 (pôle DATA). Réf. : `docs/conceptio
 de couvrir les cas limites : **année sans gel** (T01), **canicule** (T03, T04), **valeur manquante** (T05, T06).
 
 ```
-pytest flora_data/tests/jeu_test_moteur -v          # 54 tests
+pytest flora_data/tests/jeu_test_moteur -v          # 64 tests
 python flora_data/tests/jeu_test_moteur/generer_series.py     # régénère series/*.csv
 ```
 
@@ -50,7 +50,7 @@ Levée 10 jours (02-03 au 11-03), Floraison 20 jours (12-03 au 31-03), Remplissa
 
 Tables pures (`attendus.json`) :
 - **Niveaux** (16 lignes) : les 5 premières sont le tableau de la note §5.1 (3, 4, 6, 7 jours pour une limite de 4) ; les autres testent **les bornes** (-10 %, +25 %, +50 % pile) et le sens « minimum requis ».
-- **Degrés-jours** (7 lignes) : `SIMPLE` et `PLAFOND`, plancher à 0, plafond absent.
+- **Degrés-jours** (10 lignes) : `SIMPLE`, `PLAFOND` (température moyenne plafonnée : blé, tournesol) et `MIN_MAX` (maïs), plancher à 0, plafond absent.
 - **Fenêtre de semis** : 10 dates tous les 7 jours, deux blocs ≥ 80 séparés par un 60. On prend le plus long (142 à 163), on ne les fusionne pas.
 - **Verdict** (10 lignes) : 80 inclus, 50 inclus, 70 % inclus, et la règle par horizon de la décision D2 (complétude de la simulation sous 93 % : elle ne vote pas).
 
@@ -64,14 +64,14 @@ Les statuts `convention` dans `attendus.json` renvoient ici. **À valider par DA
 | A1 | Le jour du semis accumule-t-il des degrés-jours ? | **Non** : le premier jour compté est le lendemain | Toutes les dates |
 | A2 | Un stade se termine avec un surplus de degrés-jours : report ou perte ? | **Perdu**, pas de report | Évité : les séries sont construites sans surplus |
 | A3 | Bornes des niveaux | **-10 %, +25 % : RISQUE ; +50 % : CRITIQUE** (c'est ce que dit le tableau de §5.1). `marge_rel_risque = 0,10` est une marge *sous* la limite, pas « l'écart à partir duquel on passe à RISQUE » comme l'annonce sa description dans `02_donnees_reference.sql` | `niveaux` |
-| **A4** | **Marges absolues** (`type_marge = ABSOLUE`) : la note ne donne aucune formule | **Proposition implémentée et testée** : écart `d` en jours du mauvais côté de la limite ; OK si `d <= m_risque`, RISQUE si `d <= m_critique`, CRITIQUE si `d <= m_letal`, LETAL au-delà (éliminatoire seulement). Cohérente avec les marges `0 / 1 / 2` et `0 / 0 / 0` du référentiel candidat, qui utilise ce cas pour **8 règles sur 11**. **À valider par DATA** | `niveaux` (9 lignes) |
+| **A4** | **Marges absolues** | **Formule de l'auteur du référentiel**, déjà écrite dans `flora_data/tests/test_preparer_referentiel.py` : `e = A - S` (ou `S - A`), dans l'unité de l'agrégat ; OK si `e < -m_risque`, RISQUE si `e <= m_critique`, CRITIQUE si `e <= m_letal` ou si non éliminatoire, LETAL au-delà. C'est la règle relative sans la division par S : avec `m = marge relative x S` elle donne **exactement** les mêmes niveaux (testé). Ma première proposition lisait `m_risque` à l'envers ; une relecture indépendante l'a repérée. **Défaut connu** : `S = 0` et `A = 0` donnent RISQUE, d'où `seuil_stade = 0,5` pour « zéro jour toléré » | `niveaux` |
 | A5 | Un cycle **non bouclé** n'a pas de valeur d'`issue` dans le contrat (§8 : `OK, RISQUE, CRITIQUE, LETAL, NON_EVALUABLE`) | **LETAL**, stade en cours bloquant, score 0, pas de récolte (il n'y a pas de récolte, donc la `proba_reussite` baisse) | T08 |
 | A6 | Valeurs manquantes : on compte sur les jours présents, ou on extrapole ? Et `AVEC_RESERVE` change-t-il le verdict ? | **Pas d'extrapolation** ; `AVEC_RESERVE` n'est qu'un avertissement, le niveau est calculé normalement | T05 |
 | A7 | `t_moy` hors bornes quand `t_min` ou `t_max` manque | Pas de contrôle possible : `t_moy` est gardée telle quelle | non testé |
 | A8 | Fenêtre : deux blocs de même longueur | Celui qui contient le meilleur score, sinon le premier | non testé |
 | A9 | Anomalies de `t_moy` : comptées sur quels jours ? | Seulement les jours **du cycle** (du lendemain du semis à la fin) | T07 |
 
-**Le point A4 bloquait le moteur** : c'est le cas courant du référentiel, et la note n'en donnait ni formule ni exemple. La proposition ci-dessus le débloque, sous réserve de validation par DATA.
+**Le point A4** : la note ne donnait pas la formule, mais l'auteur du référentiel en avait écrit une dans ses tests. Elle est maintenant reprise ici, documentée et testée, y compris la continuité avec les marges relatives.
 
 ## Ce que ce jeu ne couvre pas (volontairement)
 - La **synthèse entre modèles** (médiane, égalité → moins favorable) : déjà testée en SQL, `tests/sql/test_vues.sql`.
