@@ -807,34 +807,47 @@ plus **un seuil de sécheresse intense sourcé** (SSWI < −1,64, Vidal 2010), p
 Le bilan propre au maïs n'apporte rien de plus à l'échelle départementale tant que la réserve utile n'est pas
 vérifiée ; il reste utile pour décrire l'année (déficit relatif).
 
-## 15. Blé tendre d'hiver : premiers résultats (03/12/2026)
+## 15. Blé tendre d'hiver : calage (03/12/2026, refait après audit)
 
-Outil : `explorer_calage_ble.py` (même méthode que le maïs). Données, toutes sourcées : rendements Schauberger et al.
-(1990-2018) et Agreste (2019-2025), climat SAFRAN par département, calendrier du blé de `CALENDRIERS` (Chambres
-d'agriculture Pays de la Loire-Bretagne, INRAE). **71 départements, 2 379 couples département × année, campagnes
-1991-2025, 12,4 % de pertes** (rendement au moins 10 % sous la tendance). Semis supposé fixe au 20 octobre.
+Outil : `explorer_calage_ble.py`. Données sourcées : rendements Schauberger et al. (1990-2018), Agreste (2019-2025),
+climat SAFRAN par département, calendrier du blé de `CALENDRIERS`. **71 départements, 2 436 couples département ×
+année, campagnes 1991-2025**. Cible : rendement au moins 10 % sous
+la tendance du département. Semis supposé fixe au 20 octobre.
 
-| Jeu de variables | AUC, année laissée de côté | AUC, bloc de départements laissé de côté |
-|---|---|---|
-| Tout le cycle (gel, chaleur, pluie) | 0,53 à 0,54 | 0,58 à 0,60 |
-| Par stade, jeu standard (8 variables) | 0,54 | 0,59 à 0,65 |
-| Par stade, multi-seuils (40 variables), forêt | 0,59 | 0,70 |
-| Gel seul | 0,54 à 0,59 | 0,61 à 0,63 |
-| **Chaleur seule** | **0,43 à 0,51** | 0,52 à 0,57 |
-| Pluie seule | 0,49 à 0,58 | 0,57 à 0,64 |
+**Deux corrections après l'audit indépendant du 03/12.**
+1. Première version erronée : le fichier de rendements n'avait que 53 départements en 2016, car Schauberger a des
+   trous cette année-là. Or 2016 est la pire récolte récente (Loiret 36 q/ha, Eure-et-Loir 54 q/ha). Les trous
+   `<= 2018` sont maintenant comblés par Agreste (lignes `AGRESTE_COMBLE`, rendement ramené à la définition de
+   Schauberger si l'écart médian du département dépasse 3 %). 2016 compte 71 départements, 65 % de pertes, anomalie
+   médiane -25 %.
+2. La tendance quadratique est maintenant ajustée **sans l'année évaluée** (plus de fuite).
 
-À comparer au maïs : 0,74 à 0,78.
+| Jeu de variables | AUC, année laissée de côté | AUC par année (moyenne) | AUC, bloc de départements |
+|---|---|---|---|
+| Tout le cycle | 0,58 à 0,59 | 0,52 à 0,57 | 0,61 à 0,63 |
+| Par stade, standard (8 var.) | 0,57 à 0,59 | 0,50 à 0,57 | 0,62 à 0,67 |
+| Par stade, 40 variables, forêt | 0,64 | 0,56 | 0,72 |
+| Gel seul | 0,55 à 0,59 | 0,46 à 0,52 | 0,60 à 0,63 |
+| Chaleur seule | 0,49 à 0,52 | 0,46 à 0,52 | 0,55 à 0,57 |
+| Pluie seule | 0,54 à 0,59 | 0,54 à 0,56 | 0,60 à 0,67 |
 
-**Ce que ces essais indiquent (à confirmer).**
-- **La météo explique peu les pertes de blé** à l'échelle département × année. Les maladies, la verse et l'excès d'eau
-  ne sont pas vus, et une moyenne sur un département lisse les extrêmes.
-- **La chaleur ne ressort pas** : sous 0,5 d'AUC, et les années à plus de jours chauds en remplissage ont *moins* de
-  pertes (rapports de chances de 0,5 à 0,8, sauf 12 jours à 30 °C ou plus en remplissage : 2,4 sur 36 cas seulement). On ne peut donc pas caler `seuil_stade` pour l'échaudage sur ces données.
-- **Le gel de montaison ressort** : au moins 1 jour à -2 °C entre épi 1 cm et épiaison, 19,6 % de pertes contre 11,9 %
-  (rapport de chances 1,8) ; 2 jours, 23,7 % contre 12,3 % (2,2). **Seulement 163 et 38 cas**, et aucun à -4 °C.
-- Le gel d'hiver (semis à épi 1 cm) va dans le sens inverse (plus de jours de gel, moins de pertes) : probablement des
-  années froides qui sont bonnes pour le blé, pas un effet protecteur.
+Intervalles à 95 % de l'AUC, par rééchantillonnage des années : environ ±0,1 (par exemple 0,42 à 0,70 pour le cycle
+entier). **Presque tous contiennent 0,5.** Le maïs : 0,74 à 0,78.
 
-**Conséquence proposée.** Pour le blé, garder les seuils de la littérature (ARVALIS, Gate et al.), **ne pas dire qu'ils
-sont calés sur les rendements**, et présenter le score comme **indicatif**. À tester ensuite : une cible continue,
-l'indicateur de stress hydrique (SWI) comme pour le maïs, et un semis adapté à la région.
+**Lecture prudente.**
+- Le résultat est **non concluant** : le signal est faible et ne se distingue pas du hasard dans la plupart des jeux.
+  Il n'y a qu'environ 35 campagnes indépendantes, et quelques années très mauvaises (2016, 2001, 2020...) portent la
+  majorité des pertes, ce qui rend l'AUC fragile.
+- La **chaleur** n'améliore rien (AUC autour de 0,5). Il ne faut pas en conclure qu'elle est sans effet : le calage
+  département × année ne la voit pas.
+- Le **gel de montaison** donne des rapports de chances de 1,6 à 2 (au moins 1 jour à -2 °C : 164 cas, perte
+  20,7 % contre 14,2 %). **Descriptif seulement** : il ne tient compte ni de l'année ni de la région. Au moins 1 jour à
+  -4 °C : 9 cas sur 4 années seulement (la première version disait à tort « aucun »).
+- Limites : semis fixe au 20 octobre partout, climat moyenné sur le département, stades en degrés-jours sans
+  vernalisation, maladies et verse non vus. La littérature (Schauberger et al.) trouve des AUC de 0,64 à 0,71 avec
+  d'autres variables : l'écart peut venir de nos choix.
+
+**Conséquence.** Pour le blé, garder les seuils de la littérature (ARVALIS, Gate et al.), **ne pas dire qu'ils sont
+calés**, et présenter le score comme **indicatif**. La décision d'équipe est inchangée, mais son fondement est
+« non concluant », pas « la météo explique peu ». Pistes : semis par région, effet année en modèle mixte, indicateur
+de stress hydrique (SWI), cible continue.

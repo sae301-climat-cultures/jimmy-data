@@ -31,6 +31,7 @@ import numpy as np
 import pandas as pd
 
 from flora_data.outils._commun import DONNEES, configurer_logs
+from flora_data.outils.preparer_calage import rendements as rendements_schauberger_agreste
 from flora_data.outils.explorer_calage_mais import auc, blocs_geographiques, grille, prevoir
 from flora_data.outils.explorer_jours_toleres import CALENDRIERS, degres_jours
 
@@ -74,25 +75,46 @@ def variables_annee(cube: dict[str, np.ndarray], i0: int, i1: int) -> dict[str, 
     return sortie
 
 
+def completer_rendements(racine: Path) -> pd.DataFrame:
+    """Schauberger (<= 2018) + Agreste (> 2018), puis les trous de Schauberger <= 2018 comblés par Agreste.
+    Correction de l'audit du 03/12 : sans cela, 2016 (pire récolte récente) perdait 40 départements sur 95, dont
+    l'Eure-et-Loir et le Loiret. Les lignes comblées sont marquées AGRESTE_COMBLE ; Agreste est ramené à la
+    définition de Schauberger quand le rapport médian du département s'en écarte de plus de 3 % (comme preparer_calage)."""
+    base = rendements_schauberger_agreste(racine, "BLE_TENDRE_HIVER")
+    a = pd.read_csv(racine / "reference" / "rendements" / "rendements_departement.csv", sep=";",
+                    dtype={"code_dept": str})
+    a = a[(a["culture"] == "BLE_TENDRE_HIVER") & (a["annee"] <= 2018)].dropna(subset=["rendement_q_ha"])
+    commun = base.merge(a, on=["code_dept", "annee"], suffixes=("_s", "_a"))
+    rap = (commun["rendement_q_ha_a"] / commun["rendement_q_ha_s"]).groupby(commun["code_dept"]).agg(["median", "count"])
+    a = a.merge(base[["code_dept", "annee"]], on=["code_dept", "annee"], how="left", indicator=True)
+    a = a[a["_merge"] == "left_only"].copy()
+    for dept, g in a.groupby("code_dept"):
+        if dept in rap.index and rap.loc[dept, "count"] >= 5 and abs(rap.loc[dept, "median"] - 1) > 0.03:
+            a.loc[g.index, "rendement_q_ha"] = g["rendement_q_ha"] / rap.loc[dept, "median"]
+    a = a.assign(source="AGRESTE_COMBLE")[["code_dept", "annee", "rendement_q_ha", "surface_ha", "source"]]
+    log.info("%d couples département × année comblés par Agreste (<= 2018)", len(a))
+    return pd.concat([base, a]).sort_values(["code_dept", "annee"])
+
+
 def anomalies(rend: pd.DataFrame) -> pd.DataFrame:
-    """Écart (%) à la tendance quadratique de chaque département, 1990-2025."""
+    """Écart (%) à la tendance quadratique du département, ajustée SANS l'année évaluée (pas de fuite)."""
     sorties = []
     for dept, g in rend.groupby("code_dept"):
-        g = g.dropna(subset=["rendement_q_ha"])
+        g = g.dropna(subset=["rendement_q_ha"]).reset_index(drop=True)
         if g["annee"].nunique() < ANNEES_MIN or g["surface_ha"].median() < SURFACE_MIN:
             continue
-        x = g["annee"] - 2007.5
-        tendance = np.polyval(np.polyfit(x, g["rendement_q_ha"], 2), x)
+        x = (g["annee"] - 2007.5).to_numpy()
+        y = g["rendement_q_ha"].to_numpy()
+        tend = np.array([np.polyval(np.polyfit(np.delete(x, k), np.delete(y, k), 2), x[k]) for k in range(len(g))])
         sorties.append(pd.DataFrame({"code_dept": dept, "annee": g["annee"],
-                                     "anomalie": 100 * (g["rendement_q_ha"] - tendance) / tendance}))
+                                     "anomalie": 100 * (y - tend) / tend}))
     return pd.concat(sorties, ignore_index=True)
 
 
 def construire(racine: Path, semis: tuple[int, int]) -> pd.DataFrame:
     climat = pd.read_parquet(racine / "reference" / "calage" / "climat_departement_quotidien.parquet")
     dates, depts, cube = grille(climat)
-    rend = pd.read_csv(racine / "reference" / "calage" / "rendements_BLE_TENDRE_HIVER.csv", sep=";",
-                       dtype={"code_dept": str})
+    rend = completer_rendements(racine)
     rend = rend[rend["annee"].between(1990, 2025)]
     ano = anomalies(rend)
     lignes = []
@@ -147,6 +169,19 @@ def main() -> None:
                 ligne[f"auc_{cle}"] = round(auc(y, p), 3)
             resultats.append(ligne)
             log.info("%s", ligne)
+    rng0 = np.random.default_rng(1)
+    ans = table["annee"].to_numpy()
+    for ligne in resultats:
+        p = predictions[(ligne["jeu"], ligne["modele"], "annee")]
+        par = [auc(y[ans == a], p[ans == a]) for a in np.unique(ans) if len(set(y[ans == a])) == 2]
+        ligne["auc_par_annee_moy"] = round(float(np.mean(par)), 3)
+        bs = []
+        for _ in range(300):
+            tir = rng0.choice(np.unique(ans), len(np.unique(ans)))
+            idx = np.concatenate([np.where(ans == t)[0] for t in tir])
+            if len(set(y[idx])) == 2:
+                bs.append(auc(y[idx], p[idx]))
+        ligne["auc_annee_ic95_bas"], ligne["auc_annee_ic95_haut"] = (round(float(np.quantile(bs, q)), 3) for q in (0.025, 0.975))
     pd.DataFrame(resultats).to_csv(sortie / "calage_ble_modeles.csv", sep=";", index=False)
 
     # Différences entre jeux de variables, intervalle par rééchantillonnage des années
