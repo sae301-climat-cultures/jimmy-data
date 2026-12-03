@@ -21,16 +21,13 @@ CULTURE = oracle.charger_culture()
 SEMIS = date(2045, 3, 1)
 
 
-@pytest.fixture(scope="module", autouse=True)
-def series_a_jour():
-    """Les CSV committés doivent être exactement ceux que génère generer_series.py."""
-    for cle in generer_series.CAS:
-        chemin = Path(__file__).parent / "series" / f"{cle}.csv"
-        # fins de ligne ignorées : Git sous Windows peut convertir LF en CRLF à l'extraction
-        avant = chemin.read_bytes().replace(b"\r\n", b"\n") if chemin.exists() else None
-        generer_series.ecrire(cle)
-        assert avant is None or avant == chemin.read_bytes().replace(b"\r\n", b"\n"), \
-            f"{cle}.csv n'était pas à jour : relancer generer_series.py"
+@pytest.mark.parametrize("cle", list(generer_series.CAS))
+def test_series_a_jour(cle):
+    """Les CSV suivis par Git sont exactement ceux que génère generer_series.py (comparaison en mémoire, rien n'est écrit)."""
+    chemin = Path(__file__).parent / "series" / f"{cle}.csv"
+    # fins de ligne ignorées : Git sous Windows peut convertir LF en CRLF à l'extraction
+    contenu = chemin.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
+    assert contenu == generer_series.contenu(cle), f"{cle}.csv n'est pas à jour : relancer generer_series.py"
 
 
 @pytest.mark.parametrize("cas", ATTENDUS["cycles"], ids=lambda c: c["cas"])

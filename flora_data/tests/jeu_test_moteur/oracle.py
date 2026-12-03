@@ -127,6 +127,10 @@ def simuler_cycle(serie: dict, culture: dict, date_semis: date, params: dict | N
     for _ in range(culture["duree_max_cycle"]):
         jour += timedelta(days=1)
         j = dict(serie.get(jour, {"t_min": None, "t_max": None, "t_moy": None, "precip": None}))
+        # §6 : t_min > t_max est incohérent -> t_min, t_max et t_moy du jour sont MANQUANTES (anomalie comptée)
+        if j["t_min"] is not None and j["t_max"] is not None and j["t_min"] > j["t_max"]:
+            j["t_min"] = j["t_max"] = j["t_moy"] = None
+            res["n_anomalies"] += 1
         # §6 : t_moy absente ou hors [t_min ; t_max] -> (t_min + t_max) / 2, et on compte l'anomalie
         if j["t_min"] is not None and j["t_max"] is not None:
             if j["t_moy"] is None or not (j["t_min"] <= j["t_moy"] <= j["t_max"]):
@@ -135,8 +139,11 @@ def simuler_cycle(serie: dict, culture: dict, date_semis: date, params: dict | N
         if debut is None:
             debut = jour
         fenetre.append(j)
-        cumul += degres_jours(j["t_min"], j["t_max"], j["t_moy"], culture["t_base"], culture["t_plafond"],
-                              params["methode_dj"])
+        # A11 : un jour sans la température nécessaire n'apporte AUCUN degré-jour (pas d'extrapolation)
+        requis = (j["t_min"], j["t_max"]) if params["methode_dj"] == "MIN_MAX" else (j["t_moy"],)
+        if None not in requis:
+            cumul += degres_jours(j["t_min"], j["t_max"], j["t_moy"], culture["t_base"], culture["t_plafond"],
+                                  params["methode_dj"])
         st = stades[i_stade]
         if cumul < st["dj_passage"]:
             continue

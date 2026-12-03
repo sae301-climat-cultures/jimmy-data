@@ -283,6 +283,70 @@
         "score": 0.0,
         "recolte": "2045-04-30"
       }
+    },
+    {
+      "cas": "T10",
+      "serie": "T10",
+      "statut": "spec",
+      "decrit": "t_min > t_max le 15 mars (floraison) : le jour est MANQUANT, il n'apporte aucun degré-jour (la floraison finit un jour plus tard) ; 1 anomalie ; complétude de la floraison 20/21",
+      "attendu": {
+        "issue": "OK",
+        "score": 100.0,
+        "stade_bloquant": null,
+        "recolte": "2045-05-01",
+        "n_anomalies": 1,
+        "niveaux": {
+          "GEL": "OK",
+          "ECHAUDAGE": "OK",
+          "PLUIE": "OK"
+        },
+        "stades": {
+          "Levée": [
+            "2045-03-02",
+            "2045-03-11"
+          ],
+          "Floraison": [
+            "2045-03-12",
+            "2045-04-01"
+          ],
+          "Remplissage": [
+            "2045-04-02",
+            "2045-05-01"
+          ]
+        }
+      }
+    },
+    {
+      "cas": "T11",
+      "serie": "T11",
+      "statut": "spec",
+      "decrit": "jour entièrement absent le 15 mars : aucun degré-jour, pas d'anomalie ; mêmes dates que T10",
+      "attendu": {
+        "issue": "OK",
+        "score": 100.0,
+        "stade_bloquant": null,
+        "recolte": "2045-05-01",
+        "n_anomalies": 0,
+        "niveaux": {
+          "GEL": "OK",
+          "ECHAUDAGE": "OK",
+          "PLUIE": "OK"
+        },
+        "stades": {
+          "Levée": [
+            "2045-03-02",
+            "2045-03-11"
+          ],
+          "Floraison": [
+            "2045-03-12",
+            "2045-04-01"
+          ],
+          "Remplissage": [
+            "2045-04-02",
+            "2045-05-01"
+          ]
+        }
+      }
     }
   ],
   "niveaux": {

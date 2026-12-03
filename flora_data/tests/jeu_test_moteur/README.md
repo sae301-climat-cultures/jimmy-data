@@ -70,6 +70,8 @@ Les statuts `convention` dans `attendus.json` renvoient ici. **À valider par DA
 | A7 | `t_moy` hors bornes quand `t_min` ou `t_max` manque | Pas de contrôle possible : `t_moy` est gardée telle quelle | non testé |
 | A8 | Fenêtre : deux blocs de même longueur | Celui qui contient le meilleur score, sinon le premier | non testé |
 | A9 | Anomalies de `t_moy` : comptées sur quels jours ? | Seulement les jours **du cycle** (du lendemain du semis à la fin) | T07 |
+| A10 | Cycles d'automne (semis N-1, campagne N) | Non couverts : semis de printemps seulement | non testé |
+| A11 | Un jour sans la température nécessaire (absent, ou `t_min > t_max` devenu manquant) : degrés-jours ? | **Aucun degré-jour**, pas d'extrapolation. `t_min > t_max` rend `t_min`, `t_max` et `t_moy` du jour manquants et compte une anomalie (corrige l'incohérence entre le commentaire SQL D1 et la note §6) | T10, T11 |
 
 **Le point A4** : la note ne donnait pas la formule, mais l'auteur du référentiel en avait écrit une dans ses tests. Elle est maintenant reprise ici, documentée et testée, y compris la continuité avec les marges relatives.
 

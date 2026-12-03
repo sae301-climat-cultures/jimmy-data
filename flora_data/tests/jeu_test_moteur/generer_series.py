@@ -9,6 +9,7 @@ Chaque cas ne modifie que quelques jours (voir README.md).
 from __future__ import annotations
 
 import csv
+import io
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -40,6 +41,9 @@ CAS = {
     "T05": _vide("2045-03-20", "2045-03-21", "t_max"),
     "T06": _vide("2045-03-20", "2045-03-23", "t_max"),
     "T07": {date(2045, 3, 5): {"t_moy": None}, date(2045, 3, 15): {"t_moy": 20.0}},
+    # T10 : t_min > t_max un jour de floraison -> jour manquant ; T11 : jour entièrement absent
+    "T10": {date(2045, 3, 15): {"t_min": 20.0, "t_max": 10.0, "t_moy": 15.0}},
+    "T11": _vide("2045-03-15", "2045-03-15", "t_min", "t_max", "t_moy", "precip"),
     "T08": {d: FROID for d in plage("2045-03-01", "2045-06-30")},
     # T09 : gel (3 jours en Levée) + 100 mm exactement en Remplissage (10 mm les 10 premiers jours, 0 ensuite)
     "T09": {**_gel(),
@@ -48,17 +52,22 @@ CAS = {
 }
 
 
-def ecrire(identifiant: str) -> Path:
+def contenu(identifiant: str) -> str:
     modifs = CAS[identifiant]
+    sortie = io.StringIO()
+    w = csv.writer(sortie, delimiter=";", lineterminator="\n")
+    w.writerow(["id_point", "source", "modele", "scenario", "date", "t_min", "t_max", "t_moy", "precip"])
+    for d in plage(DEBUT.isoformat(), FIN.isoformat()):
+        v = {**BASE, **modifs.get(d, {})}
+        w.writerow(["P_48.54_2.66", "OPEN_METEO", "MRI_AGCM3_2_S", "HIGHRESMIP", d.isoformat()]
+                   + ["" if v[k] is None else f"{v[k]:.2f}" for k in ("t_min", "t_max", "t_moy", "precip")])
+    return sortie.getvalue()
+
+
+def ecrire(identifiant: str) -> Path:
     chemin = ICI / "series" / f"{identifiant}.csv"
     chemin.parent.mkdir(exist_ok=True)
-    with open(chemin, "w", encoding="utf-8", newline="") as f:
-        w = csv.writer(f, delimiter=";", lineterminator="\n")
-        w.writerow(["id_point", "source", "modele", "scenario", "date", "t_min", "t_max", "t_moy", "precip"])
-        for d in plage(DEBUT.isoformat(), FIN.isoformat()):
-            v = {**BASE, **modifs.get(d, {})}
-            w.writerow(["P_48.54_2.66", "OPEN_METEO", "MRI_AGCM3_2_S", "HIGHRESMIP", d.isoformat()]
-                       + ["" if v[k] is None else f"{v[k]:.2f}" for k in ("t_min", "t_max", "t_moy", "precip")])
+    chemin.write_text(contenu(identifiant), encoding="utf-8", newline="")
     return chemin
 
 
