@@ -33,7 +33,7 @@ log = logging.getLogger(__name__)
 ARVALIS = "https://www.arvalis.fr/infos-techniques/"
 CHAMBRES = ("Chambres d'agriculture Pays de la Loire et Bretagne, catalogue AgriClim (2022), p. 37-40",
             "https://pays-de-la-loire.chambres-agriculture.fr/", None)
-LIVRE = ("Beaudoin et al., STICS soil-crop model, Quae 2023, tableau 15 (paramètres par culture)",
+LIVRE = ("Beaudoin et al., STICS soil-crop model, Quae 2023, tableau 15.17, p. 356 (tmaxremp, Corn)",
          "https://doi.org/10.35690/978-2-7592-3679-4", "FICHIER_MODELE")
 BLE_STICS = ("Gawinowski et al., variétés de blé dans STICS (tgel…, tletale), INRAE et Arvalis",
              "https://doi.org/10.57745/FDPIXY", "FICHIER_MODELE")
@@ -107,8 +107,13 @@ REGLES = [
        "https://www.ocl-journal.org/fr/articles/ocl/pdf/2008/05/ocl2008155p332.pdf", None),
       "STICS arrête le remplissage au-delà de 38 sur la température maximale de la plante"),
     R("MAIS_GRAIN", 2, "GEL", "t_min", "<=", 0.0, "UNIQUE",
-      ("ARVALIS, fiches accidents du maïs (relevé J1)", "https://fiches.arvalis-infos.fr/", None),
-      "sensible jusqu'à 6-8 feuilles seulement, stade non séparé ; STICS ne simule pas le gel du maïs"),
+      ("ARVALIS, fiche accident « Gel, de la levée à 8-10 feuilles » (maïs)",
+       "https://fiches.arvalis-infos.fr/fiche_accident/fiches_accidents.php?mode=fa&type_cul=3&type_acc=5&id_acc=154",
+       "EXTRACTION_IA"),
+      "« Une température de 0°C au thermomètre sous abri peut correspondre à – 2°C au champ » ; la fiche ne pose pas 0 "
+      "comme seuil de dégâts, c'est notre interprétation ; apex protégé sous le sol jusqu'à 5-6 feuilles, exposé "
+      "ensuite ; autre page ARVALIS (2020) : sensible jusqu'à 6-8 feuilles ; stade non séparé ; STICS ne simule pas "
+      "le gel du maïs"),
     R("MAIS_GRAIN", 3, "CHALEUR_FLORAISON", "t_max", ">=", 36.0, "VERIFIEE",
       ("ARVALIS, Canicule et maïs (2026)", ARVALIS + "canicule-et-mais-la-meteo-de-mi-juillet-va-etre-determinante",
        "EXTRACTION_IA"),
@@ -133,7 +138,9 @@ REGLES = [
 RELUES = {
     ("BLE_TENDRE_HIVER", 2, "GEL_MONTAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("BLE_TENDRE_HIVER", 3, "GEL_MONTAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
+    ("MAIS_GRAIN", 2, "GEL"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("MAIS_GRAIN", 3, "CHALEUR_FLORAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
+    ("MAIS_GRAIN", 4, "ARRET_REMPLISSAGE"): ("Lord", "2026-12-03", "PRIMAIRE"),
 }
 # Idem pour une culture et tous ses stades : même source, même relecture.
 CULTURES_RELUES = {"MAIS_GRAIN": ("Lord", "2026-12-03", "PRIMAIRE")}
