@@ -180,9 +180,9 @@ Manquantes :
 
 ## 6. Premiers résultats : calage du maïs grain (01/12/2026, exploratoire)
 
-Outil `explorer_calage_mais.py` (scikit-learn, non ajouté aux dépendances). 2 356 couples département × année,
-68 départements cultivant le maïs (surface médiane ≥ 3 000 ha), 1990-2025. Perte = rendement ≥ 10 % sous la
-tendance quadratique du département : 18,1 % des cas. Stades en degrés-jours depuis un semis fixe au 20 avril
+Outil `explorer_calage_mais.py` (scikit-learn, non ajouté aux dépendances). 2 444 couples département × année (rejoué le 03/12 avec Schauberger RAW et une tendance sans l'année évaluée ;
+avant : 2 356 couples, 18,1 % de pertes), 68 départements cultivant le maïs (surface médiane ≥ 3 000 ha), 1990-2025.
+Perte = rendement ≥ 10 % sous la tendance quadratique du département : 20,6 % des cas. Stades en degrés-jours depuis un semis fixe au 20 avril
 (levée 85, floraison 780-1080, maturité 1800). Validation : une année laissée de côté, ou un bloc de départements
 (6 blocs géographiques).
 
@@ -190,11 +190,13 @@ tendance quadratique du département : 18,1 % des cas. Stades en degrés-jours d
 
 | Jeu de variables | Régression logistique : année / bloc | Forêt aléatoire : année / bloc |
 |---|---|---|
-| Cumul sur le cycle (jours ≥ 32 °C, pluie) | 0,743 / 0,740 | 0,729 / 0,722 |
-| Par stade (jours ≥ 32 °C, pluie, gel) | 0,767 / 0,782 | 0,784 / 0,799 |
-| Par stade, degrés au-delà de 32 °C au lieu de jours | 0,764 / 0,781 | 0,773 / 0,795 |
-| Par stade, quatre seuils de chaleur | 0,741 / 0,765 | 0,773 / 0,793 |
-| Chaleur seule / pluie seule | 0,744 / 0,756 et 0,735 / 0,741 | |
+| Cumul sur le cycle (jours ≥ 32 °C, pluie) | 0,752 / 0,752 | 0,744 / 0,741 |
+| Par stade (jours ≥ 32 °C, pluie, gel) | 0,776 / 0,795 | 0,789 / 0,811 |
+| Par stade, degrés au-delà de 32 °C au lieu de jours | 0,774 / 0,794 | 0,784 / 0,807 |
+| Par stade, quatre seuils de chaleur | 0,755 / 0,786 | 0,784 / 0,806 |
+| Chaleur seule / pluie seule | 0,760 / 0,773 et 0,741 / 0,754 | |
+
+(Tableau rejoué le 03/12 ; les différences et intervalles ci-dessous datent de la première version, ordre de grandeur.)
 
 Ce que les comparaisons disent (différence d'AUC, intervalle à 95 % par rééchantillonnage des années) :
 - **Par stade contre cumul sur le cycle** : +0,024 (de -0,001 à 0,060) en laissant une année de côté, **+0,043
@@ -809,7 +811,7 @@ vérifiée ; il reste utile pour décrire l'année (déficit relatif).
 
 > **Avertissement (03/12/2026, audit).** Les §1 à §14 ont été calculés avec le fichier Schauberger `FILTERED` et une
 > tendance ajustée avec l'année évaluée. Le maïs a été rejoué avec `RAW` et une tendance sans l'année évaluée
-> (2 444 couples, 20,6 % de pertes, au lieu de 2 356 et 18,1 %) : les AUC du §7 principal bougent de moins de 0,03,
+> (2 444 couples, 20,6 % de pertes, au lieu de 2 356 et 18,1 %) : les AUC du tableau du §6 (rejoué) bougent de moins de 0,03,
 > mais **les chiffres détaillés des §6 à §8 et les scripts `explorer_calage_mais_eau.py`, `_fao.py`, `_annee.py` et
 > `_regle.py` n'ont pas été rejoués** et gardent l'ancienne méthode. À lire comme des ordres de grandeur.
 > Le §7 montre aussi que l'AUC du maïs perd environ 0,15 une fois l'effet année retiré : la comparaison avec le blé
@@ -842,7 +844,7 @@ département). Semis supposé fixe au 20 octobre.
 | Chaleur seule | 0,45 à 0,49 | 0,45 à 0,51 | 0,53 à 0,57 |
 | Pluie seule | 0,52 à 0,57 | 0,54 à 0,57 | 0,59 à 0,66 |
 
-Les 18 intervalles à 95 % de l'AUC (année laissée de côté, environ ±0,1) **contiennent tous 0,5**. Le maïs, avec la
+Les 18 intervalles à 95 % de l'AUC (année laissée de côté, demi-largeur de 0,11 à 0,16 selon le jeu) **contiennent tous 0,5**. Le maïs, avec la
 même méthode : 0,73 à 0,79 (année laissée de côté) et 0,74 à 0,81 (bloc de départements) ; avant correction, 0,73 à
 0,78 : la comparaison avec le maïs tient.
 

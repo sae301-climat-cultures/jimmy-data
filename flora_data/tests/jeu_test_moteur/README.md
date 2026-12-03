@@ -67,14 +67,14 @@ Les statuts `convention` dans `attendus.json` renvoient ici. **À valider par DA
 |---|---|---|---|
 | A1 | Le jour du semis accumule-t-il des degrés-jours ? | **Non** : le premier jour compté est le lendemain | Toutes les dates |
 | A2 | Un stade se termine avec un surplus de degrés-jours : report ou perte ? | **Perdu**, pas de report | Évité : les séries sont construites sans surplus |
-| A3 | Bornes des niveaux | **-10 %, +25 % : RISQUE ; +50 % : CRITIQUE** (c'est ce que dit le tableau de §5.1). `marge_rel_risque = 0,10` est une marge *sous* la limite, pas « l'écart à partir duquel on passe à RISQUE » comme l'annonce sa description dans `02_donnees_reference.sql` | `niveaux` |
+| A3 | Bornes des niveaux | **-10 %, +25 % : RISQUE ; +50 % : CRITIQUE** (c'est ce que dit le tableau de §5.1). `marge_rel_risque = 0,10` est une marge *sous* la limite, pas « l'écart à partir duquel on passe à RISQUE » (description de `02_donnees_reference.sql`, corrigée depuis) | `niveaux` |
 | **A4** | **Marges absolues** | **Formule de l'auteur du référentiel**, déjà écrite dans `flora_data/tests/test_preparer_referentiel.py` : `e = A - S` (ou `S - A`), dans l'unité de l'agrégat ; OK si `e < -m_risque`, RISQUE si `e <= m_critique`, CRITIQUE si `e <= m_letal` ou si non éliminatoire, LETAL au-delà. C'est la règle relative sans la division par S : avec `m = marge relative x S` elle donne **exactement** les mêmes niveaux (testé). Ma première proposition lisait `m_risque` à l'envers ; une relecture indépendante l'a repérée. **Défaut connu** : `S = 0` et `A = 0` donnent RISQUE, d'où `seuil_stade = 0,5` pour « zéro jour toléré » | `niveaux` |
 | A5 | Un cycle **non bouclé** n'a pas de valeur d'`issue` dans le contrat (§8 : `OK, RISQUE, CRITIQUE, LETAL, NON_EVALUABLE`) | **LETAL**, stade en cours bloquant, score 0, pas de récolte (il n'y a pas de récolte, donc la `proba_reussite` baisse) | T08 |
 | A6 | Valeurs manquantes : on compte sur les jours présents, ou on extrapole ? Et `AVEC_RESERVE` change-t-il le verdict ? | **Pas d'extrapolation** ; `AVEC_RESERVE` n'est qu'un avertissement, le niveau est calculé normalement | T05 |
 | A7 | `t_moy` hors bornes quand `t_min` ou `t_max` manque | Pas de contrôle possible : `t_moy` est gardée telle quelle | non testé |
 | A8 | Fenêtre : deux blocs de même longueur | Celui qui contient le meilleur score, sinon le premier | non testé |
 | A9 | Anomalies de `t_moy` : comptées sur quels jours ? | Seulement les jours **du cycle** (du lendemain du semis à la fin) | T07 |
-| A10 | Cycles d'automne (semis N-1, campagne N) | Non couverts : semis de printemps seulement | non testé |
+| A10 | Cycles d'automne (semis N-1, campagne N) | Couverts par T12 (`culture_ble_test.json`, `PLAFOND`, cycle à cheval sur le 31/12) | T12 |
 | A11 | Un jour sans la température nécessaire (absent, ou `t_min > t_max` devenu manquant) : degrés-jours ? | **Aucun degré-jour**, pas d'extrapolation. `t_min > t_max` rend `t_min`, `t_max` et `t_moy` du jour manquants et compte une anomalie (corrige l'incohérence entre le commentaire SQL D1 et la note §6) | T10, T11 |
 
 **Le point A4** : la note ne donnait pas la formule, mais l'auteur du référentiel en avait écrit une dans ses tests. Elle est maintenant reprise ici, documentée et testée, y compris la continuité avec les marges relatives.
@@ -83,5 +83,5 @@ Les statuts `convention` dans `attendus.json` renvoient ici. **À valider par DA
 - La **synthèse entre modèles** (médiane, égalité → moins favorable) : déjà testée en SQL, `tests/sql/test_vues.sql`.
 - Les **vraies cultures** et leurs seuils : le référentiel est encore `est_test = true`.
 - Le **calage** des poids et des marges (T19).
-- Les cycles d'**automne** (semis N-1, campagne N) : toutes les séries sont d'un semis de printemps.
+- `MIN_MAX` et `PLAFOND` **dans un cycle** avec plafond atteint par `t_max` (seul T12 utilise `PLAFOND`) et plusieurs règles dans un même stade.
 - Les agrégats `max_consecutifs`, `ENTRE` et la règle `LETAL` d'une règle non éliminatoire : à ajouter quand le moteur existe.
