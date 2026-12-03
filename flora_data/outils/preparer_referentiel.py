@@ -7,8 +7,8 @@ Sorties, dans <FLORA_DATA_DIR>/reference/referentiel/candidat/ :
   - regles_candidates.csv : une ligne par règle, avec la source, les désaccords et ce qui est supposé.
 
 methode_obtention est vide pour les relevés repris du J1 (méthode non consignée).
-TOUTES les lignes sont est_test = true : aucune n'est relue (verifie_par vide), la base ne les accepterait pas
-comme valeurs réelles, et l'application ne doit pas les présenter comme sourcées. C'est un point de départ à
+TOUTES les lignes sont est_test = true. Seules les règles de RELUES ont source_type, verifie_par et date_verif ;
+leurs cultures et stades ne sont pas relus. L'application ne doit donc rien présenter comme sourcé. C'est un point de départ à
 relire par DATA, utilisable pour développer le moteur.
 
 seuil_stade (jours tolérés) n'a AUCUNE source : il est calculé, comme la valeur dépassée par un cycle sur dix en
@@ -92,7 +92,7 @@ REGLES = [
        "EXTRACTION_IA"),
       "la page donne « en dessous de -4°C à -5°C » à partir d'épi 1 cm, sans stade précis ; valeur retenue : -4, "
       "borne haute ; STICS (feuillage adulte, 10 %) : -4,5"),
-    R("BLE_TENDRE_HIVER", 3, "GEL_MONTAISON", "t_min", "<=", -4.0, "VERIFIEE",
+    R("BLE_TENDRE_HIVER", 3, "GEL_MONTAISON", "t_min", "<=", -4.0, "UNIQUE",
       ("ARVALIS, Blé tendre : le stade épi 1 cm approche (2022)", ARVALIS + "ble-tendre-le-stade-epi-1-cm-approche",
        "EXTRACTION_IA"),
       "la page donne « en dessous de -4°C à -5°C » à partir d'épi 1 cm, sans stade précis ; valeur retenue : -4, "
@@ -124,6 +124,15 @@ REGLES = [
       ("Mangin, Casadebaig et al., indicateur de stress thermique du modèle SUNFLO",
        "https://arxiv.org/pdf/1705.06447", "EXTRACTION_IA"), "porte sur la température moyenne"),
 ]
+
+# Règles dont une PERSONNE a ouvert la source : (culture, ordre, code) -> (verifie_par, date_verif,
+# source_type).
+# Ne jamais y mettre une lecture faite par une IA.
+RELUES = {
+    ("BLE_TENDRE_HIVER", 2, "GEL_MONTAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
+    ("BLE_TENDRE_HIVER", 3, "GEL_MONTAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
+    ("MAIS_GRAIN", 3, "CHALEUR_FLORAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
+}
 
 
 def bornes(stades: list[tuple]) -> dict[str, float]:
@@ -158,7 +167,7 @@ def texte(v) -> str:
 
 
 def sql(regles: list[dict]) -> str:
-    lignes = ["-- Référentiel CANDIDAT, non relu : toutes les lignes sont est_test = true.",
+    lignes = ["-- Référentiel CANDIDAT : toutes les lignes sont est_test = true ; seules celles qui portent un relecteur sont relues.",
               "-- Produit par flora_data.outils.preparer_referentiel. À charger après 01_schema.sql.",
               "BEGIN;", "SET search_path TO flora;"]
     for c in CULTURES.values():
@@ -187,7 +196,11 @@ def sql(regles: list[dict]) -> str:
                       eliminatoire=r["eliminatoire"], type_marge=r["type_marge"], m_risque=r["m_risque"],
                       m_critique=r["m_critique"], m_letal=r["m_letal"], statut_source=r["statut_source"],
                       source_ref=f"Seuil du jour : {ref}. {r['note']}. seuil_stade calculé, non sourcé.",
-                      source_url=url, methode_obtention=methode, est_test=True)
+                      source_url=url, methode_obtention=methode)
+        relue = RELUES.get((r["culture"], r["ordre"], r["code"]))
+        if relue:
+            champs.update(verifie_par=relue[0], date_verif=relue[1], source_type=relue[2])
+        champs["est_test"] = True
         lignes.append(f"INSERT INTO regle_stade (id_stade, {', '.join(champs)}) VALUES "
                       f"({id_stade}, {', '.join(map(texte, champs.values()))});")
     return "\n".join(lignes + ["COMMIT;", ""])
@@ -242,10 +255,14 @@ def main() -> None:
     (sortie / "referentiel_candidat.sql").write_text(sql(completes), encoding="utf-8", newline="\n")
     ecrire_csv(sortie / "regles_candidates.csv",
                [{**r, "stade": CULTURES[r["culture"]]["stades"][r["ordre"] - 1][0], "source_ref": r["source"][0],
-                 "source_url": r["source"][1], "supposé": CULTURES[r["culture"]]["suppose"]} for r in completes],
+                 "source_url": r["source"][1],
+                 **dict(zip(("verifie_par", "date_verif", "source_type"),
+                            RELUES.get((r["culture"], r["ordre"], r["code"]), ("", "", "")))),
+                 "supposé": CULTURES[r["culture"]]["suppose"]} for r in completes],
                ["culture", "ordre", "stade", "code", "variable", "comparateur", "seuil_jour", "seuil_stade",
                 "type_marge", "m_risque", "m_critique", "m_letal", "eliminatoire", "statut_source", "p90_jours",
-                "part_cycles_evalues", "source_ref", "source_url", "note", "supposé"])
+                "part_cycles_evalues", "source_ref", "source_url", "note", "verifie_par", "date_verif",
+                "source_type", "supposé"])
     log.info("%d règles écrites dans %s", len(completes), sortie)
 
 
