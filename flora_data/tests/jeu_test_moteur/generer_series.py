@@ -15,6 +15,7 @@ from pathlib import Path
 
 ICI = Path(__file__).parent
 DEBUT, FIN = date(2045, 3, 1), date(2045, 6, 30)
+PLAGES = {"T12": (date(2045, 12, 1), date(2046, 2, 28))}      # cycle d'automne : autre plage
 BASE = {"t_min": 5.0, "t_max": 15.0, "t_moy": 10.0, "precip": 4.0}
 
 GEL = {"t_min": -3.0, "t_max": 23.0, "t_moy": 10.0}      # t_moy = 10 : le gel ne décale pas les stades
@@ -44,6 +45,8 @@ CAS = {
     # T10 : t_min > t_max un jour de floraison -> jour manquant ; T11 : jour entièrement absent
     "T10": {date(2045, 3, 15): {"t_min": 20.0, "t_max": 10.0, "t_moy": 15.0}},
     "T11": _vide("2045-03-15", "2045-03-15", "t_min", "t_max", "t_moy", "precip"),
+    # T12 : cycle d'automne (semis 20/12/2045), t_moy 12 plafonnée à 10 ; 2 jours de gel en janvier sans effet sur t_moy
+    "T12": {date(2046, 1, 5): {"t_min": -3.0}, date(2046, 1, 6): {"t_min": -3.0}},
     "T08": {d: FROID for d in plage("2045-03-01", "2045-06-30")},
     # T09 : gel (3 jours en Levée) + 100 mm exactement en Remplissage (10 mm les 10 premiers jours, 0 ensuite)
     "T09": {**_gel(),
@@ -57,8 +60,10 @@ def contenu(identifiant: str) -> str:
     sortie = io.StringIO()
     w = csv.writer(sortie, delimiter=";", lineterminator="\n")
     w.writerow(["id_point", "source", "modele", "scenario", "date", "t_min", "t_max", "t_moy", "precip"])
-    for d in plage(DEBUT.isoformat(), FIN.isoformat()):
-        v = {**BASE, **modifs.get(d, {})}
+    debut, fin = PLAGES.get(identifiant, (DEBUT, FIN))
+    base = {**BASE, "t_min": 2.0, "t_max": 22.0, "t_moy": 12.0} if identifiant == "T12" else BASE
+    for d in plage(debut.isoformat(), fin.isoformat()):
+        v = {**base, **modifs.get(d, {})}
         w.writerow(["P_48.54_2.66", "OPEN_METEO", "MRI_AGCM3_2_S", "HIGHRESMIP", d.isoformat()]
                    + ["" if v[k] is None else f"{v[k]:.2f}" for k in ("t_min", "t_max", "t_moy", "precip")])
     return sortie.getvalue()

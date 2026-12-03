@@ -20,8 +20,8 @@ ICI = Path(__file__).parent
 
 
 # --------------------------------------------------------------------------- lecture
-def charger_culture() -> dict:
-    return json.loads((ICI / "culture_test.json").read_text(encoding="utf-8"))
+def charger_culture(fichier: str = "culture_test.json") -> dict:
+    return json.loads((ICI / fichier).read_text(encoding="utf-8"))
 
 
 def lire_serie(chemin: Path) -> dict[date, dict]:
@@ -36,7 +36,7 @@ def lire_serie(chemin: Path) -> dict[date, dict]:
 
 # --------------------------------------------------------------------------- degrés-jours
 def degres_jours(t_min, t_max, t_moy, t_base, t_plafond, methode) -> float:
-    """Trois méthodes, selon la source des dj_passage (point R4 : à terme une colonne par culture) :
+    """Trois méthodes, selon la source des dj_passage (dim_culture.methode_dj, une par culture) :
     SIMPLE   : max(0, t_moy - t_base)
     PLAFOND  : max(0, min(t_moy, t_plafond) - t_base)            (blé, tournesol : température MOYENNE plafonnée)
     MIN_MAX  : max(0, (t_min + min(t_max, t_plafond)) / 2 - t_base)   (maïs, ARVALIS / Lorgeou)
@@ -140,10 +140,10 @@ def simuler_cycle(serie: dict, culture: dict, date_semis: date, params: dict | N
             debut = jour
         fenetre.append(j)
         # A11 : un jour sans la température nécessaire n'apporte AUCUN degré-jour (pas d'extrapolation)
-        requis = (j["t_min"], j["t_max"]) if params["methode_dj"] == "MIN_MAX" else (j["t_moy"],)
+        requis = (j["t_min"], j["t_max"]) if culture["methode_dj"] == "MIN_MAX" else (j["t_moy"],)
         if None not in requis:
             cumul += degres_jours(j["t_min"], j["t_max"], j["t_moy"], culture["t_base"], culture["t_plafond"],
-                                  params["methode_dj"])
+                                  culture["methode_dj"])
         st = stades[i_stade]
         if cumul < st["dj_passage"]:
             continue

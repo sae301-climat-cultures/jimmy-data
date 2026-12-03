@@ -313,6 +313,12 @@
             "2045-04-02",
             "2045-05-01"
           ]
+        },
+        "completude": {
+          "ECHAUDAGE": [
+            95.23809523809524,
+            "CALCULABLE"
+          ]
         }
       }
     },
@@ -344,6 +350,37 @@
           "Remplissage": [
             "2045-04-02",
             "2045-05-01"
+          ]
+        }
+      }
+    },
+    {
+      "cas": "T12",
+      "serie": "T12",
+      "culture": "culture_ble_test.json",
+      "semis": "2045-12-20",
+      "statut": "spec",
+      "decrit": "Cycle d'automne en PLAFOND (t_moy 12 plafonnée à 10 : 10 dj/jour), à cheval sur le 31/12 : Hiver 21/12 au 30/12 (100 dj), Montaison 31/12 au 14/01 (150 dj, 15 jours). 2 jours de gel (5 et 6 janvier) = limite 2 : RISQUE",
+      "attendu": {
+        "issue": "RISQUE",
+        "score": 70.0,
+        "stade_bloquant": null,
+        "recolte": "2046-01-14",
+        "n_anomalies": 0,
+        "niveaux": {
+          "GEL": "RISQUE"
+        },
+        "agregats": {
+          "GEL": 2
+        },
+        "stades": {
+          "Hiver": [
+            "2045-12-21",
+            "2045-12-30"
+          ],
+          "Montaison": [
+            "2045-12-31",
+            "2046-01-14"
           ]
         }
       }

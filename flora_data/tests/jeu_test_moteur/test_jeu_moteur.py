@@ -33,7 +33,9 @@ def test_series_a_jour(cle):
 @pytest.mark.parametrize("cas", ATTENDUS["cycles"], ids=lambda c: c["cas"])
 def test_cycle(cas):
     serie = oracle.lire_serie(Path(__file__).parent / "series" / f"{cas['serie']}.csv")
-    r = oracle.simuler_cycle(serie, CULTURE, SEMIS, poids=cas.get("poids"))
+    culture = oracle.charger_culture(cas["culture"]) if "culture" in cas else CULTURE
+    semis = date.fromisoformat(cas["semis"]) if "semis" in cas else SEMIS
+    r = oracle.simuler_cycle(serie, culture, semis, poids=cas.get("poids"))
     for cle, attendu in cas["attendu"].items():
         obtenu = r[cle]
         if cle == "completude":

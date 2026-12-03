@@ -6,14 +6,14 @@ SAÉ 3.01 · FLORA2050 · groupe FA2 · J2 (pôle DATA). Réf. : `docs/conceptio
 de couvrir les cas limites : **année sans gel** (T01), **canicule** (T03, T04), **valeur manquante** (T05, T06).
 
 ```
-pytest flora_data/tests/jeu_test_moteur -v          # 77 tests
+pytest flora_data/tests/jeu_test_moteur -v          # 79 tests
 python flora_data/tests/jeu_test_moteur/generer_series.py     # régénère series/*.csv
 ```
 
 | Fichier | Rôle |
 |---|---|
 | `culture_test.json` | Culture **fictive** à 3 stades, 3 règles, paramètres de `param_calcul`. Pas du référentiel. |
-| `series/T01..T09.csv` | Séries au format E1 (contrat §3), 2045-03-01 → 2045-06-30, point fictif |
+| `series/T01..T12.csv` | Séries au format E1 (contrat §3), 2045-03-01 → 2045-06-30, point fictif |
 | `generer_series.py` | Génère les séries (déterministe, aucun aléa) |
 | `attendus.json` | Résultats attendus, **écrits à la main** depuis la spec |
 | `oracle.py` | Calculateur de **référence** (pas le moteur) : applique la spec à la lettre, avec des fractions exactes |
@@ -47,6 +47,9 @@ Levée 10 jours (02-03 au 11-03), Floraison 20 jours (12-03 au 31-03), Remplissa
 | **T09a** deux RISQUE | gel (comme T02) + pluie : 10 mm du 1er au 10 avril, 0 ensuite | Pluie 100 = limite : `e` = 0 : RISQUE. 100 × 0,7 × 0,7 | `RISQUE`, **49** |
 | **T09b** poids EAU 1,5 | idem | Pénalité pluie 1,5 × 0,3 = 0,45. 100 × 0,7 × 0,55 | **38,5** |
 | **T09c** poids EAU 4 | idem | 4 × 0,3 = 1,2, plafonné à 1 : facteur 0. La culture ne meurt pas, mais le score vaut 0 | **0** |
+| **T10** `t_min > t_max` | 15 mars : `t_min 20`, `t_max 10` | Jour **manquant** : aucun degré-jour, 1 anomalie. Floraison du 12/03 au 01/04 (21 jours), complétude 20/21 = 95,2 % | `OK`, 100, récolte **1er mai**, 1 anomalie |
+| **T11** jour absent | 15 mars : toutes les valeurs vides | Mêmes dates que T10, aucune anomalie (rien à contrôler) | `OK`, 100, récolte 1er mai |
+| **T12** cycle d'automne, `PLAFOND` | culture `culture_ble_test.json` (plafond 10), semis 20/12/2045, `t_moy 12` plafonnée à 10 : 10 dj/jour ; gel les 5 et 6 janvier | Hiver 21/12 au 30/12 (100 dj), Montaison 31/12 au 14/01 (150 dj) : le cycle passe le 31/12. Gel 2 = limite 2 : `e` = 0, RISQUE | `RISQUE`, **70**, récolte 14-01 |
 
 Tables pures (`attendus.json`) :
 - **Niveaux** (16 lignes) : les 5 premières sont le tableau de la note §5.1 (3, 4, 6, 7 jours pour une limite de 4) ; les autres testent **les bornes** (-10 %, +25 %, +50 % pile) et le sens « minimum requis ».
