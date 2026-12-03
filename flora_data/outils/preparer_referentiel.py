@@ -129,7 +129,10 @@ REGLES = [
       "Valeur retenue : -1, proche du seuil à la pollinisation, prudente avant ce stade"),
     R("TOURNESOL", 3, "CHALEUR", "t_moy", ">", 28.0, "UNIQUE",
       ("Mangin, Casadebaig et al., indicateur de stress thermique du modèle SUNFLO",
-       "https://arxiv.org/pdf/1705.06447", "EXTRACTION_IA"), "porte sur la température moyenne"),
+       "https://arxiv.org/pdf/1705.06447", "EXTRACTION_IA"),
+      "tableau 2, p. 14 : 1[Tm > 28], en jours ; Tm = température moyenne de l'air (p. 5) ; 28 est la limite haute de "
+      "l'optimum (photosynthèse réduite au-delà, nulle à 37), pas un seuil de dégâts ; réponse reprise de Villalobos "
+      "et al., 1996, non ouvert ; chaleur peu influente sur le rendement dans leurs essais (p. 10)"),
 ]
 
 # Règles dont une PERSONNE a ouvert la source : (culture, ordre, code) -> (verifie_par, date_verif,
@@ -141,6 +144,7 @@ RELUES = {
     ("MAIS_GRAIN", 2, "GEL"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("MAIS_GRAIN", 3, "CHALEUR_FLORAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("MAIS_GRAIN", 4, "ARRET_REMPLISSAGE"): ("Lord", "2026-12-03", "PRIMAIRE"),
+    ("TOURNESOL", 3, "CHALEUR"): ("Lord", "2026-12-03", "SECONDAIRE"),
 }
 # Idem pour une culture et tous ses stades : même source, même relecture.
 CULTURES_RELUES = {"MAIS_GRAIN": ("Lord", "2026-12-03", "PRIMAIRE")}

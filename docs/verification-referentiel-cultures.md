@@ -272,7 +272,7 @@ dépassée par un cycle sur dix), l'afficher comme tel, et ne pas le présenter 
 
 Outil `preparer_referentiel`, sorties dans `reference/referentiel/candidat/` :
 `referentiel_candidat.sql` (3 cultures, 11 stades, 11 règles) et `regles_candidates.csv` (source, désaccords,
-suppositions). **Tout est `est_test = true`** : seuls le maïs (culture, stades, 3 règles) et 2 règles du blé sont relus (03/12/2026), rien ne doit être affiché comme sourcé. Les noms de
+suppositions). **Tout est `est_test = true`** : seuls le maïs (culture, stades, 3 règles), 2 règles du blé et 1 du tournesol sont relus (03/12/2026), rien ne doit être affiché comme sourcé. Les noms de
 culture portent « (candidat) ».
 
 Contrôlé : syntaxe PostgreSQL, colonnes, champs obligatoires et longueurs contre `01_schema.sql`. **Non chargé dans
@@ -290,7 +290,7 @@ une base** : les contraintes `CHECK` restent à vérifier par un chargement.
 | Maïs | Floraison | CHALEUR_FLORAISON (relue le 03/12/2026) | `Tx ≥ 36` | 0 | concordantes |
 | Maïs | Remplissage | ARRET_REMPLISSAGE (relue le 03/12/2026) | `Tx > 40` | 0 | désaccord |
 | Tournesol | Levée à floraison | GEL | `Tn ≤ -1` | 0 | désaccord |
-| Tournesol | Floraison à maturité | CHALEUR | `Tmoy > 28` | 2 | une seule |
+| Tournesol | Floraison à maturité | CHALEUR (relue le 03/12/2026, secondaire) | `Tmoy > 28` | 2 | une seule |
 
 À savoir avant de s'en servir :
 
