@@ -38,6 +38,10 @@ LIVRE = ("Beaudoin et al., STICS soil-crop model, Quae 2023, tableau 15.17, p. 3
 BLE_STICS = ("Gawinowski et al., variétés de blé dans STICS (tgel…, tletale), INRAE et Arvalis",
              "https://doi.org/10.57745/FDPIXY", "FICHIER_MODELE")
 
+# Le gel n'est pas calibré par Gawinowski et al. : leurs fichiers reprennent le blé générique du livre.
+LIVRE_BLE = ("Gel non calibré dans cette étude, même valeur dans le livre STICS (Beaudoin et al., Quae 2023), "
+             "tableau 15.20, p. 364, Wheat")
+
 # Une culture : champs de dim_culture, puis les stades (nom, BBCH début, BBCH fin, degrés-jours depuis le début)
 # formule de la source -> dim_culture.methode_dj (noteConception §4) ; sans plafond : SIMPLE
 METHODE_DJ = {"moyenne": "PLAFOND", "min_max": "MIN_MAX"}
@@ -86,9 +90,10 @@ def R(culture, ordre, code, variable, comparateur, seuil_jour, statut, source, n
 REGLES = [
     R("BLE_TENDRE_HIVER", 1, "GEL", "t_min", "<=", -10.0, "CONTRADICTOIRE", BLE_STICS,
       "STICS : 10 % de dégâts sur le feuillage juvénile ; ARVALIS : -6 non endurci, -12 à -15 endurci ; "
-      "à la levée STICS donne -4. Valeur retenue : -10, entre les valeurs ARVALIS non endurci et endurci"),
+      "à la levée STICS donne -4. Valeur retenue : -10, entre les valeurs ARVALIS non endurci et endurci. " + LIVRE_BLE
+      + " (tgeljuv10) ; valeurs ARVALIS non retrouvées"),
     R("BLE_TENDRE_HIVER", 1, "GEL_LETAL", "t_min", "<=", -25.0, "UNIQUE", BLE_STICS,
-      "température létale de la plante (tletale)", True),
+      "température létale de la plante. " + LIVRE_BLE + " (tletale)", True),
     R("BLE_TENDRE_HIVER", 2, "GEL_MONTAISON", "t_min", "<=", -4.0, "VERIFIEE",
       ("ARVALIS, Blé tendre : le stade épi 1 cm approche (2022)", ARVALIS + "ble-tendre-le-stade-epi-1-cm-approche",
        "EXTRACTION_IA"),
@@ -101,7 +106,8 @@ REGLES = [
       "borne haute ; relevé J1 : -2 à la dernière feuille pointante, absent de cette page, source non retrouvée"),
     R("BLE_TENDRE_HIVER", 4, "GEL_FLORAISON", "t_min", "<=", -4.5, "CONTRADICTOIRE", BLE_STICS,
       "STICS : 10 % de dégâts sur les grains (tgelflo10) ; ARVALIS (relevé J1) : 0. Valeur retenue : -4,5 ; "
-      "le risque est peut-être sous-estimé"),
+      "le risque est peut-être sous-estimé. " + LIVRE_BLE + " (tgelflo10) ; vaut à partir de la floraison, notre stade "
+      "commence à l'épiaison ; valeur ARVALIS non retrouvée"),
     R("BLE_TENDRE_HIVER", 4, "ECHAUDAGE", "t_max", ">", 25.0, "VERIFIEE",
       ("Gate et al. (ARVALIS), OCL 2008 (relevé J1)",
        "https://www.ocl-journal.org/fr/articles/ocl/pdf/2008/05/ocl2008155p332.pdf", None),
@@ -139,6 +145,9 @@ REGLES = [
 # source_type).
 # Ne jamais y mettre une lecture faite par une IA.
 RELUES = {
+    ("BLE_TENDRE_HIVER", 1, "GEL"): ("Lord", "2026-12-03", "PRIMAIRE"),
+    ("BLE_TENDRE_HIVER", 1, "GEL_LETAL"): ("Lord", "2026-12-03", "PRIMAIRE"),
+    ("BLE_TENDRE_HIVER", 4, "GEL_FLORAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("BLE_TENDRE_HIVER", 2, "GEL_MONTAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("BLE_TENDRE_HIVER", 3, "GEL_MONTAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("MAIS_GRAIN", 2, "GEL"): ("Lord", "2026-12-03", "PRIMAIRE"),

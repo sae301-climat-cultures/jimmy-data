@@ -41,7 +41,8 @@ def test_stades_et_regles_coherents():
 
 
 def test_sql_marque_tout_en_test():
-    regle = {**pr.REGLES[0], **pr.tolerance(0, False)}
+    non_relue = next(r for r in pr.REGLES if (r["culture"], r["ordre"], r["code"]) not in pr.RELUES)
+    regle = {**non_relue, **pr.tolerance(0, False)}
     s = pr.sql([regle])
     inserts = [l for l in s.splitlines() if l.startswith("INSERT")]
     assert inserts and all(l.rstrip(");").endswith("true") for l in inserts)

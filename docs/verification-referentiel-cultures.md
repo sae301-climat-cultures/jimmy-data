@@ -272,7 +272,7 @@ dépassée par un cycle sur dix), l'afficher comme tel, et ne pas le présenter 
 
 Outil `preparer_referentiel`, sorties dans `reference/referentiel/candidat/` :
 `referentiel_candidat.sql` (3 cultures, 11 stades, 11 règles) et `regles_candidates.csv` (source, désaccords,
-suppositions). **Tout est `est_test = true`** : seuls le maïs (culture, stades, 3 règles), 2 règles du blé et 1 du tournesol sont relus (03/12/2026), rien ne doit être affiché comme sourcé. Les noms de
+suppositions). **Tout est `est_test = true`** : seuls le maïs (culture, stades, 3 règles), 5 règles du blé et 1 du tournesol sont relus (03/12/2026), rien ne doit être affiché comme sourcé. Les noms de
 culture portent « (candidat) ».
 
 Contrôlé : syntaxe PostgreSQL, colonnes, champs obligatoires et longueurs contre `01_schema.sql`. **Non chargé dans
@@ -280,11 +280,11 @@ une base** : les contraintes `CHECK` restent à vérifier par un chargement.
 
 | Culture | Stade | Règle | Un jour compte si | Jours « normaux » (9 cycles sur 10) | Sources |
 |---|---|---|---|---|---|
-| Blé | Semis à épi 1 cm | GEL | `Tn ≤ -10` | 3 | désaccord |
-| Blé | Semis à épi 1 cm | GEL_LETAL (éliminatoire) | `Tn ≤ -25` | 0 | une seule |
+| Blé | Semis à épi 1 cm | GEL (relue le 03/12/2026) | `Tn ≤ -10` | 3 | désaccord |
+| Blé | Semis à épi 1 cm | GEL_LETAL (éliminatoire, relue le 03/12/2026) | `Tn ≤ -25` | 0 | une seule |
 | Blé | Épi 1 cm à 2 nœuds | GEL_MONTAISON (relue le 03/12/2026) | `Tn ≤ -4` | 0 | concordantes |
 | Blé | 2 nœuds à épiaison | GEL_MONTAISON (relue le 03/12/2026) | `Tn ≤ -4` | 0 | une seule |
-| Blé | Épiaison à grain pâteux | GEL_FLORAISON | `Tn ≤ -4,5` | 0 | désaccord |
+| Blé | Épiaison à grain pâteux | GEL_FLORAISON (relue le 03/12/2026) | `Tn ≤ -4,5` | 0 | désaccord |
 | Blé | Épiaison à grain pâteux | ECHAUDAGE | `Tx > 25` | 23 | concordantes |
 | Maïs | Levée à début floraison | GEL (relue le 03/12/2026) | `Tn ≤ 0` | 0 | une seule |
 | Maïs | Floraison | CHALEUR_FLORAISON (relue le 03/12/2026) | `Tx ≥ 36` | 0 | concordantes |
