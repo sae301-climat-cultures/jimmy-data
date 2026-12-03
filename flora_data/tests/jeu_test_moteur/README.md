@@ -12,8 +12,9 @@ python flora_data/tests/jeu_test_moteur/generer_series.py     # régénère seri
 
 | Fichier | Rôle |
 |---|---|
-| `culture_test.json` | Culture **fictive** à 3 stades, 3 règles, paramètres de `param_calcul`. Pas du référentiel. |
-| `series/T01..T12.csv` | Séries au format E1 (contrat §3), 2045-03-01 → 2045-06-30, point fictif |
+| `culture_test.json` | Culture **fictive** à 3 stades, 3 règles, `methode_dj` de la culture, paramètres de `param_calcul`. Pas du référentiel. |
+| `culture_ble_test.json` | Culture fictive d'**automne** (T12) : 2 stades, `PLAFOND` à 10. Pas du référentiel. |
+| `series/T01..T12.csv` | Séries au format E1 (contrat §3), point fictif : 2045-03-01 → 2045-06-30 (T12 : 2045-12-01 → 2046-02-28) |
 | `generer_series.py` | Génère les séries (déterministe, aucun aléa) |
 | `attendus.json` | Résultats attendus, **écrits à la main** depuis la spec |
 | `oracle.py` | Calculateur de **référence** (pas le moteur) : applique la spec à la lettre, avec des fractions exactes |
@@ -53,7 +54,7 @@ Levée 10 jours (02-03 au 11-03), Floraison 20 jours (12-03 au 31-03), Remplissa
 
 Tables pures (`attendus.json`) :
 - **Niveaux** (16 lignes) : les 5 premières sont le tableau de la note §5.1 (3, 4, 6, 7 jours pour une limite de 4) ; les autres testent **les bornes** (-10 %, +25 %, +50 % pile) et le sens « minimum requis ».
-- **Degrés-jours** (10 lignes) : `SIMPLE`, `PLAFOND` (température moyenne plafonnée : blé, tournesol) et `MIN_MAX` (maïs), plancher à 0, plafond absent.
+- **Degrés-jours** (10 lignes) : `SIMPLE`, `PLAFOND` (température moyenne plafonnée : blé) et `MIN_MAX` (maïs), plancher à 0, plafond absent.
 - **Fenêtre de semis** : 10 dates tous les 7 jours, deux blocs ≥ 80 séparés par un 60. On prend le plus long (142 à 163), on ne les fusionne pas.
 - **Verdict** (10 lignes) : 80 inclus, 50 inclus, 70 % inclus, et la règle par horizon de la décision D2 (complétude de la simulation sous 93 % : elle ne vote pas).
 

@@ -38,7 +38,7 @@ def lire_serie(chemin: Path) -> dict[date, dict]:
 def degres_jours(t_min, t_max, t_moy, t_base, t_plafond, methode) -> float:
     """Trois méthodes, selon la source des dj_passage (dim_culture.methode_dj, une par culture) :
     SIMPLE   : max(0, t_moy - t_base)
-    PLAFOND  : max(0, min(t_moy, t_plafond) - t_base)            (blé, tournesol : température MOYENNE plafonnée)
+    PLAFOND  : max(0, min(t_moy, t_plafond) - t_base)            (blé : température MOYENNE plafonnée)
     MIN_MAX  : max(0, (t_min + min(t_max, t_plafond)) / 2 - t_base)   (maïs, ARVALIS / Lorgeou)
     Sans t_plafond, PLAFOND et MIN_MAX retombent sur t_moy et (t_min + t_max) / 2."""
     if methode == "MIN_MAX":

@@ -7,7 +7,7 @@ Entrées, dans <FLORA_DATA_DIR> :
     1900-2018 (t/ha), doi 10.5880/PIK.2021.001, CC BY 4.0. Les départements y sont nommés, pas codés.
     On prend RAW et non FILTERED : le fichier FILTERED retire des valeurs extrêmes qui sont réelles (127 couples
     blé 1991-2018, dont 41 en 2016 et 18 en 2003, les pires années), alors que RAW coïncide avec Agreste
-    (rapport médian 1,00 sur 835 couples). Filtrer ici créerait un biais de survie dans le calage ;
+    (rapport médian 1,00 sur 834 couples). Filtrer ici créerait un biais de survie dans le calage ;
   - reference/rendements/rendements_departement.csv : Agreste 2010-2025 (q/ha) ;
   - observations/ (SAFRAN) et reference/SAFRAN/france/commune_point.csv : climat quotidien.
 Sorties, dans reference/calage/ :

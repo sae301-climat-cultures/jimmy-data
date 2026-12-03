@@ -807,6 +807,15 @@ plus **un seuil de sécheresse intense sourcé** (SSWI < −1,64, Vidal 2010), p
 Le bilan propre au maïs n'apporte rien de plus à l'échelle départementale tant que la réserve utile n'est pas
 vérifiée ; il reste utile pour décrire l'année (déficit relatif).
 
+> **Avertissement (03/12/2026, audit).** Les §1 à §14 ont été calculés avec le fichier Schauberger `FILTERED` et une
+> tendance ajustée avec l'année évaluée. Le maïs a été rejoué avec `RAW` et une tendance sans l'année évaluée
+> (2 444 couples, 20,6 % de pertes, au lieu de 2 356 et 18,1 %) : les AUC du §7 principal bougent de moins de 0,03,
+> mais **les chiffres détaillés des §6 à §8 et les scripts `explorer_calage_mais_eau.py`, `_fao.py`, `_annee.py` et
+> `_regle.py` n'ont pas été rejoués** et gardent l'ancienne méthode. À lire comme des ordres de grandeur.
+> Le §7 montre aussi que l'AUC du maïs perd environ 0,15 une fois l'effet année retiré : la comparaison avec le blé
+> (§15) ne vaut qu'à méthode égale, c'est-à-dire en AUC groupée (maïs 0,73 à 0,79, blé 0,45 à 0,62) ; en AUC par
+> année, le blé est de 0,45 à 0,59.
+
 ## 15. Blé tendre d'hiver : calage (03/12/2026, refait deux fois après audit)
 
 Outil : `explorer_calage_ble.py`. Données sourcées : rendements Schauberger et al. (1990-2018, fichier **RAW**),
