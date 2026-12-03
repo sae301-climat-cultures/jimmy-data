@@ -806,3 +806,35 @@ variabilité d'une année à l'autre** de tous ceux testés.
 plus **un seuil de sécheresse intense sourcé** (SSWI < −1,64, Vidal 2010), plutôt que des jours de stress du bilan FAO.
 Le bilan propre au maïs n'apporte rien de plus à l'échelle départementale tant que la réserve utile n'est pas
 vérifiée ; il reste utile pour décrire l'année (déficit relatif).
+
+## 15. Blé tendre d'hiver : premiers résultats (03/12/2026)
+
+Outil : `explorer_calage_ble.py` (même méthode que le maïs). Données, toutes sourcées : rendements Schauberger et al.
+(1990-2018) et Agreste (2019-2025), climat SAFRAN par département, calendrier du blé de `CALENDRIERS` (Chambres
+d'agriculture Pays de la Loire-Bretagne, INRAE). **71 départements, 2 379 couples département × année, campagnes
+1991-2025, 12,4 % de pertes** (rendement au moins 10 % sous la tendance). Semis supposé fixe au 20 octobre.
+
+| Jeu de variables | AUC, année laissée de côté | AUC, bloc de départements laissé de côté |
+|---|---|---|
+| Tout le cycle (gel, chaleur, pluie) | 0,53 à 0,54 | 0,58 à 0,60 |
+| Par stade, jeu standard (8 variables) | 0,54 | 0,59 à 0,65 |
+| Par stade, multi-seuils (40 variables), forêt | 0,59 | 0,70 |
+| Gel seul | 0,54 à 0,59 | 0,61 à 0,63 |
+| **Chaleur seule** | **0,43 à 0,51** | 0,52 à 0,57 |
+| Pluie seule | 0,49 à 0,58 | 0,57 à 0,64 |
+
+À comparer au maïs : 0,74 à 0,78.
+
+**Ce que ces essais indiquent (à confirmer).**
+- **La météo explique peu les pertes de blé** à l'échelle département × année. Les maladies, la verse et l'excès d'eau
+  ne sont pas vus, et une moyenne sur un département lisse les extrêmes.
+- **La chaleur ne ressort pas** : sous 0,5 d'AUC, et les années à plus de jours chauds en remplissage ont *moins* de
+  pertes (rapports de chances de 0,5 à 0,8, sauf 12 jours à 30 °C ou plus en remplissage : 2,4 sur 36 cas seulement). On ne peut donc pas caler `seuil_stade` pour l'échaudage sur ces données.
+- **Le gel de montaison ressort** : au moins 1 jour à -2 °C entre épi 1 cm et épiaison, 19,6 % de pertes contre 11,9 %
+  (rapport de chances 1,8) ; 2 jours, 23,7 % contre 12,3 % (2,2). **Seulement 163 et 38 cas**, et aucun à -4 °C.
+- Le gel d'hiver (semis à épi 1 cm) va dans le sens inverse (plus de jours de gel, moins de pertes) : probablement des
+  années froides qui sont bonnes pour le blé, pas un effet protecteur.
+
+**Conséquence proposée.** Pour le blé, garder les seuils de la littérature (ARVALIS, Gate et al.), **ne pas dire qu'ils
+sont calés sur les rendements**, et présenter le score comme **indicatif**. À tester ensuite : une cible continue,
+l'indicateur de stress hydrique (SWI) comme pour le maïs, et un semis adapté à la région.
