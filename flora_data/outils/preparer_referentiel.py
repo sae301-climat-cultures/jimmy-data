@@ -8,8 +8,8 @@ Sorties, dans <FLORA_DATA_DIR>/reference/referentiel/candidat/ :
 
 methode_obtention est vide pour les relevés repris du J1 (méthode non consignée).
 TOUTES les lignes sont est_test = true. Seules les règles de RELUES ont source_type, verifie_par et date_verif ;
-leurs cultures et stades ne sont pas relus. L'application ne doit donc rien présenter comme sourcé. C'est un point de départ à
-relire par DATA, utilisable pour développer le moteur.
+leurs cultures et stades ne sont pas relus. L'application ne doit donc rien présenter comme sourcé. C'est un point
+de départ à relire par DATA, utilisable pour développer le moteur.
 
 seuil_stade (jours tolérés) n'a AUCUNE source : il est calculé, comme la valeur dépassée par un cycle sur dix en
 1991-2020 (SAFRAN) dans les départements qui cultivent. Quand cette valeur vaut 0, seuil_stade = 0,5 avec des
@@ -55,12 +55,14 @@ CULTURES = {
         "nom": "Maïs grain", "saison": "PRINTEMPS", "type_varietal": "non choisi (milieu de fourchette)",
         "t_base": 6.0, "t_plafond": 30.0, "semis_min": 105, "semis_max": 135, "duree_max_cycle": 210,
         "formule": "min_max", "semis": (4, 20), "surface": 3000,
-        "source": ("ARVALIS et Lorgeou, besoins en degrés-jours des variétés de maïs (relevé J1)",
-                   "https://lot-et-garonne.chambre-agriculture.fr/", None),
-        "suppose": "milieux de fourchettes ; floraison élargie à ±150 degrés-jours ; durée maximale ; degrés-jours "
+        "source": ("Lorgeou (ARVALIS), Perspectives Agricoles n° 309, février 2005, p. 66 et suivantes",
+                   "https://www.perspectives-agricoles.com/sites/default/files/imported_files/"
+                   "309_624182783890695089.pdf", "EXTRACTION_IA"),
+        "suppose": "milieux de fourchettes (semis-floraison 790 à 1070 : 930 ; semis-32 % d'eau du grain 1600 à 2100 : "
+                   "1850) ; floraison élargie à ±150 degrés-jours ; durée maximale ; plage de semis ; degrés-jours "
                    "(Tmin + min(Tmax, 30)) / 2 - 6, que la méthode MIN_MAX de dim_culture.methode_dj décrit",
-        "stades": [("Semis à levée", 0, 9, 85), ("Levée à début floraison", 9, 61, 695),
-                   ("Floraison", 61, 69, 300), ("Remplissage à maturité", 69, 89, 720)],
+        "stades": [("Semis à levée", 0, 9, 80), ("Levée à début floraison", 9, 61, 700),
+                   ("Floraison", 61, 69, 300), ("Remplissage à maturité", 69, 89, 770)],
     },
     "TOURNESOL": {
         "nom": "Tournesol", "saison": "PRINTEMPS", "type_varietal": "précoce à mi-précoce",

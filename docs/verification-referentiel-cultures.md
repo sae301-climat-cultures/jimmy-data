@@ -297,7 +297,9 @@ une base** : les contraintes `CHECK` restent à vérifier par un chargement.
 - **`seuil_stade` est calculé, pas sourcé** : c'est la valeur dépassée par un cycle sur dix en 1991-2020.
 - Supposé : durées maximales de cycle, milieux de fourchettes pour le maïs et le tournesol, levée du tournesol,
   fenêtre de floraison du maïs. Les plages de semis viennent du relevé J1.
-- Le stade de remplissage du maïs n'est mené à son terme que dans 78 % des cycles (210 jours, 68 départements).
+- Le stade de remplissage du maïs n'est mené à son terme que dans 71 % des cycles (210 jours, 68 départements), avec
+  80 / 700 / 300 / 770 degrés-jours (Lorgeou 2005, 03/12/2026) ; c'était 78 % avec 85 / 695 / 300 / 720. Le plan de
+  calage et `explorer_jours_toleres.py` utilisent encore 85 et 1800 : leurs résultats n'ont pas été rejoués.
 - Absents : colza (aucun cumul simple), règles de pluie (aucun seuil sourcé), profils de score.
 
 ### Deux défauts du contrat révélés par cet exercice
