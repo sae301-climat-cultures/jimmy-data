@@ -39,6 +39,9 @@ BLE_STICS = ("Gawinowski et al., variétés de blé dans STICS (tgel…, tletale
              "https://doi.org/10.57745/FDPIXY", "FICHIER_MODELE")
 
 # Une culture : champs de dim_culture, puis les stades (nom, BBCH début, BBCH fin, degrés-jours depuis le début)
+# formule de la source -> dim_culture.methode_dj (noteConception §4) ; sans plafond : SIMPLE
+METHODE_DJ = {"moyenne": "PLAFOND", "min_max": "MIN_MAX"}
+
 CULTURES = {
     "BLE_TENDRE_HIVER": {
         "nom": "Blé tendre d'hiver", "saison": "HIVER", "type_varietal": "non choisi (modèle régional Ouest)",
@@ -55,7 +58,7 @@ CULTURES = {
         "source": ("ARVALIS et Lorgeou, besoins en degrés-jours des variétés de maïs (relevé J1)",
                    "https://lot-et-garonne.chambre-agriculture.fr/", None),
         "suppose": "milieux de fourchettes ; floraison élargie à ±150 degrés-jours ; durée maximale ; degrés-jours "
-                   "(Tmin + min(Tmax, 30)) / 2 - 6, que methode_dj (SIMPLE ou PLAFOND) ne sait pas décrire",
+                   "(Tmin + min(Tmax, 30)) / 2 - 6, que la méthode MIN_MAX de dim_culture.methode_dj décrit",
         "stades": [("Semis à levée", 0, 9, 85), ("Levée à début floraison", 9, 61, 695),
                    ("Floraison", 61, 69, 300), ("Remplissage à maturité", 69, 89, 720)],
     },
@@ -152,6 +155,7 @@ def sql(regles: list[dict]) -> str:
         ref, url, methode = c["source"]
         champs = {"nom": c["nom"] + " (candidat)", "type_cycle": "ANNUELLE", "saison": c["saison"],
                   "type_varietal": c["type_varietal"], "t_base": c["t_base"], "t_plafond": c["t_plafond"],
+                  "methode_dj": METHODE_DJ[c["formule"]] if c["t_plafond"] is not None else "SIMPLE",
                   "semis_min": c["semis_min"], "semis_max": c["semis_max"], "duree_max_cycle": c["duree_max_cycle"],
                   "source_ref": f"{ref}. Supposé : {c['suppose']}", "source_url": url, "source_type": None,
                   "methode_obtention": methode, "est_test": True}
