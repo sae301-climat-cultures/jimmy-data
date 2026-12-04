@@ -112,9 +112,12 @@ REGLES = [
       "le risque est peut-être sous-estimé. " + LIVRE_BLE + " (tgelflo10) ; vaut à partir de la floraison, notre stade "
       "commence à l'épiaison ; valeur ARVALIS non retrouvée"),
     R("BLE_TENDRE_HIVER", 4, "ECHAUDAGE", "t_max", ">", 25.0, "VERIFIEE",
-      ("Gate et al. (ARVALIS), OCL 2008 (relevé J1)",
-       "https://www.ocl-journal.org/fr/articles/ocl/pdf/2008/05/ocl2008155p332.pdf", None),
-      "STICS arrête le remplissage au-delà de 38 sur la température maximale de la plante"),
+      ("Gate, Blondlot, Gouache, Deudon, Vignier (ARVALIS), OCL vol. 15 n° 5, 2008, p. 333-334 : jours où la "
+       "température maximale excède 25 °C entre l'épiaison et la maturité physiologique (« jours échaudants »)",
+       "https://www.ocl-journal.org/fr/articles/ocl/pdf/2008/05/ocl2008155p332.pdf", "EXTRACTION_IA"),
+      "l'article s'arrête à la maturité physiologique, nous au grain pâteux ; c'est un indicateur de risque (nombre "
+      "de jours), pas un seuil de dégâts ; STICS arrête le remplissage au-delà de 38 sur la température maximale de "
+      "la plante"),
     R("MAIS_GRAIN", 2, "GEL", "t_min", "<=", 0.0, "UNIQUE",
       ("ARVALIS, fiche accident « Gel, de la levée à 8-10 feuilles » (maïs)",
        "https://fiches.arvalis-infos.fr/fiche_accident/fiches_accidents.php?mode=fa&type_cul=3&type_acc=5&id_acc=154",
@@ -153,6 +156,7 @@ RELUES = {
     ("BLE_TENDRE_HIVER", 4, "GEL_FLORAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("BLE_TENDRE_HIVER", 2, "GEL_MONTAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("BLE_TENDRE_HIVER", 3, "GEL_MONTAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
+    ("BLE_TENDRE_HIVER", 4, "ECHAUDAGE"): ("Lord", "2026-12-04", "PRIMAIRE"),
     ("MAIS_GRAIN", 2, "GEL"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("MAIS_GRAIN", 3, "CHALEUR_FLORAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("MAIS_GRAIN", 4, "ARRET_REMPLISSAGE"): ("Lord", "2026-12-03", "PRIMAIRE"),
