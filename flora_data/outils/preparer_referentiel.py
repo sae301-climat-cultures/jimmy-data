@@ -194,9 +194,13 @@ RELUES = {
     ("MAIS_GRAIN", 3, "CHALEUR_FLORAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("MAIS_GRAIN", 4, "ARRET_REMPLISSAGE"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("TOURNESOL", 3, "CHALEUR"): ("Lord", "2026-12-03", "SECONDAIRE"),
+    # Terres Inovia lu dans l'article Terre-net du 24/06/2026 : source secondaire (relu par Lord le 04/12/2026)
+    ("TOURNESOL", 2, "EAU_VEGETATIVE"): ("Lord", "2026-12-04", "SECONDAIRE"),
 }
 # Idem pour une culture et tous ses stades : même source, même relecture.
 CULTURES_RELUES = {"MAIS_GRAIN": ("Lord", "2026-12-03", "PRIMAIRE"),
+                   # stades du blé resourcés (B5) : INRAE Clermont, ARVALIS épi 1 cm, ARVALIS maturité, relus le 04/12
+                   "BLE_TENDRE_HIVER": ("Lord", "2026-12-04", "PRIMAIRE"),
                    "TOURNESOL": ("Lord", "2026-12-04", "SECONDAIRE")}
 
 

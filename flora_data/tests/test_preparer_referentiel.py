@@ -50,9 +50,10 @@ def test_sql_marque_tout_en_test():
 
 
 def test_relecteur_seulement_sur_les_regles_relues():
-    cles = {(r["culture"], r["ordre"], r["code"]) for r in pr.REGLES}
+    eau = pr.regle_eau_tournesol()                     # règle générée à part, hors REGLES
+    cles = {(r["culture"], r["ordre"], r["code"]) for r in pr.REGLES + [eau]}
     assert set(pr.RELUES) <= cles
-    s = pr.sql([{**r, **pr.tolerance(0, r["eliminatoire"])} for r in pr.REGLES])
+    s = pr.sql([{**r, **pr.tolerance(0, r["eliminatoire"])} for r in pr.REGLES] + [eau])
     inserts = [l for l in s.splitlines() if l.startswith("INSERT") and "profil_score" not in l]
     attendu = len(pr.RELUES) + sum(1 + len(pr.CULTURES[c]["stades"]) for c in pr.CULTURES_RELUES)
     assert sum("verifie_par" in l for l in inserts) == attendu
