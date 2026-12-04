@@ -72,14 +72,15 @@ CULTURES = {
         "nom": "Tournesol", "saison": "PRINTEMPS", "type_varietal": "précoce à mi-précoce",
         "t_base": 4.8, "t_plafond": None, "semis_min": 84, "semis_max": 120, "duree_max_cycle": 200,
         "formule": "moyenne", "semis": (4, 10), "surface": 2000,
-        "source": ("Picheny, Trépos, Poublan, Casadebaig (2015), tableau 1, p. 4 : bornes TDF1 (765-907) et TDM3 "
-                   "(1540-1830) du modèle SUNFLO, depuis la levée, tirées d'un jeu de variétés existantes publié "
-                   "ailleurs ; base 4,8 : Mangin et al., arXiv 1705.06447, p. 5",
-                   "https://arxiv.org/pdf/1509.05697", "EXTRACTION_IA"),
-        "suppose": "levée à 90 degrés-jours ; milieux de fourchettes (836 ; 1685 = 836 + 849) ; durée maximale ; "
+        "source": ("Casadebaig et al. (2017), arXiv 1701.00987, tableau 2 : TDF1 765-907 (moyenne 836) et TDM3 "
+                   "1538-1831 (moyenne 1673), depuis la levée, en °C.j, observés sur 89 variétés phénotypées depuis "
+                   "2008 ; mêmes bornes chez Picheny et al. (2015), tableau 1, p. 4 ; base 4,8 : Mangin et al., arXiv "
+                   "1705.06447, p. 5",
+                   "https://arxiv.org/pdf/1701.00987", "EXTRACTION_IA"),
+        "suppose": "levée à 90 degrés-jours ; moyennes des 89 variétés (836 ; 1673 = 836 + 837) ; durée maximale ; "
                    "plage de semis (relevé J1)",
         "stades": [("Semis à levée", 0, 9, 90), ("Levée à floraison", 9, 65, 836),
-                   ("Floraison à maturité", 65, 89, 849)],
+                   ("Floraison à maturité", 65, 89, 837)],
     },
 }
 

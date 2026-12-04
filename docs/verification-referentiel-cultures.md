@@ -377,3 +377,10 @@ sans changer aucune valeur.
 - Règle 3 (2 nœuds à épiaison, -4) : ARVALIS donne une sensibilité croissante, -2 vers la dernière feuille pointante.
 - Règle 4 (gel à la floraison, -4,5 selon STICS) : ARVALIS dit 0 vers la floraison, mais pas de dégâts observés à -1/0 avec un bon rayonnement.
 - Le PDF AgriClim n'est plus à l'adresse du relevé J1 sur le site des Chambres des Pays de la Loire (404 le 04/12/2026).
+
+## Tournesol : moyennes de 89 variétés (04/12/2026)
+
+Source principale remplacée par Casadebaig et al. (2017), arXiv 1701.00987, tableau 2 (relu par Lord le 04/12/2026) :
+TDF1 765-907, moyenne 836 ; TDM3 1538-1831, moyenne 1673, depuis la levée, « observed on 89 cultivars phenotyped
+since 2008 ». Floraison à maturité : 849 (milieu des bornes de Picheny) devient 837 (1673 - 836). `CALENDRIERS`
+(maturité 1775 → 1763) suit ; les résultats d'exploration déjà calculés pour le tournesol n'ont pas été rejoués.

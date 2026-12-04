@@ -45,8 +45,9 @@ CALENDRIERS = {
                              "maturité 1600-2100 (milieu 1850)"},
     "TOURNESOL": {"semis": (4, 10), "formule": "moyenne", "base": 4.8, "plafond": None, "surface": 2000,
                   "bornes": {"levee": 90, "debut_floraison": 776, "floraison": 926, "fin_floraison": 1176,
-                             "maturite": 1775},
-                  "source": "SUNFLO (floraison 765-907, maturité 1540-1830 après levée) : milieux ; levée supposée"},
+                             "maturite": 1763},
+                  "source": "SUNFLO, Casadebaig et al. 2017 (floraison 836, maturité 1673 après levée, moyennes de 89 "
+                            "variétés) ; levée supposée"},
 }
 # (culture, code, de, à, variable, comparateur, seuil du jour ; comparateur vide = cumul)
 REGLES = [
