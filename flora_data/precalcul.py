@@ -83,15 +83,29 @@ def charger_cultures(donnees: Path) -> list[moteur.Culture]:
             rs.append(moteur.Regle(
                 code=r["code"], stade=int(r["ordre"]), famille=r["famille"], variable=vide(r["variable"]),
                 comparateur=vide(r["comparateur"]), seuil_jour=vide(r["seuil_jour"]), agregat=r["agregat"],
-                seuil_stade=float(r["seuil_stade"]), sens="max_tolere", eliminatoire=r["eliminatoire"] == "True",
+                seuil_stade=float(r["seuil_stade"]), sens=r.get("sens") or "max_tolere",
+                eliminatoire=r["eliminatoire"] == "True",
                 type_marge=r["type_marge"], marges=marges if r["type_marge"] == "ABSOLUE" else None))
         rs.sort(key=lambda x: x.stade)                # ordre du référentiel conservé à stade égal (tri stable)
         cultures.append(moteur.Culture(
             nom=c["nom"] + " (candidat)", t_base=c["t_base"], t_plafond=c["t_plafond"],
             methode_dj=pr.METHODE_DJ[c["formule"]] if c["t_plafond"] is not None else "SIMPLE",
             stades=[(i, s[0], s[3]) for i, s in enumerate(c["stades"], 1)], regles=rs, saison=c["saison"],
-            semis_min=c["semis_min"], semis_max=c["semis_max"]))
+            semis_min=c["semis_min"], semis_max=c["semis_max"],
+            kc=pr.EAU.get(code, {}).get("kc", {}), p_eau=pr.EAU.get(code, {}).get("p", 0.5)))
     return cultures
+
+
+def charger_eau(donnees: Path, source: str) -> dict[str, dict]:
+    """Réserve utile (mm) et latitude de chaque point, pour le bilan hydrique. Point sans réserve utile connue
+    (mer, frontière) : ru_mm None, la règle d'eau n'y est pas évaluée."""
+    f = donnees / "reference" / "sol" / f"reserve_utile_point_{source}.csv"
+    if not f.exists():
+        log.warning("%s absent : règles d'eau non évaluées", f)
+        return {}
+    ru = pd.read_csv(f, sep=";")
+    return {p: {"ru_mm": None if pd.isna(v) else float(v), "latitude": float(p.split("_")[1])}
+            for p, v in zip(ru["id_point"], ru["ru_mm"])}
 
 
 # =========================================================================== une série
@@ -124,7 +138,7 @@ def _mode(valeurs: list):
 
 
 def calculer_serie(id_point: str, modele: str, df: pd.DataFrame, cultures: list[moteur.Culture],
-                   params: dict = PARAMS) -> dict[str, list[list]]:
+                   params: dict = PARAMS, eau: dict | None = None) -> dict[str, list[list]]:
     """Toutes les lignes de faits d'une série (un point, un modèle)."""
     serie = moteur.preparer_serie(df["date"], df["t_min"], df["t_max"], df["t_moy"], df["precip"])
     out = {t: [] for t in TABLES}
@@ -152,7 +166,7 @@ def calculer_serie(id_point: str, modele: str, df: pd.DataFrame, cultures: list[
         grille = [(an, j) for an in campagnes for j in jours_semis]
         idx = np.array([serie.indice(_date_semis(c, an, j)) for an, j in grille])
         dans = (idx >= 0) & (idx < serie.n)
-        res = moteur.simuler(serie, c, np.where(dans, idx, 0), params)
+        res = moteur.simuler(serie, c, np.where(dans, idx, 0), params, eau=eau)
         res.issue[~dans] = moteur.I_NON_EVAL
         res.score[~dans] = np.nan
         camp = np.array([g[0] for g in grille])
@@ -281,10 +295,10 @@ def _periode(out, id_point, modele, c, lib, a, b, serie, res, camp, jour, jours_
 
 # =========================================================================== parcours
 def _tache(args):
-    chemin, modele, cultures = args
+    chemin, modele, cultures, eau = args
     try:
         df = pd.read_parquet(chemin)
-        return calculer_serie(Path(chemin).stem, modele, df, cultures)
+        return calculer_serie(Path(chemin).stem, modele, df, cultures, eau=eau)
     except Exception as e:                               # une série en erreur ne bloque pas les autres
         log.exception("%s %s : %s", modele, chemin, e)
         return None
@@ -304,6 +318,7 @@ def main() -> None:
     donnees = Path(args.donnees)
     sortie = Path(args.sortie or donnees / "export" / "precalcul" / args.source / args.scenario)
     cultures = charger_cultures(donnees)
+    eau = charger_eau(donnees, args.source)
     base = donnees / "series" / args.source / args.scenario
     modeles = args.modeles or sorted(p.name for p in base.iterdir() if p.is_dir())
     for t in TABLES:
@@ -318,7 +333,7 @@ def main() -> None:
             for t, w in ecrivains.items():
                 w.writerow(TABLES[t])
             erreurs = 0
-            for i, r in enumerate(pool.map(_tache, [(str(f), modele, cultures) for f in fichiers], chunksize=16), 1):
+            for i, r in enumerate(pool.map(_tache, [(str(f), modele, cultures, eau.get(f.stem)) for f in fichiers], chunksize=16), 1):
                 if r is None:
                     erreurs += 1
                     continue

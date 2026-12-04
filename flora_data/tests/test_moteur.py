@@ -114,3 +114,42 @@ def test_degres_jours_min_max_demi_milliemes():
     assert dj[0] == 2 * 2025        # 2,025 degré-jour en demi-millièmes
     r = moteur.simuler(s, c, np.array([0]), CULTURE["params"])
     assert r.fin_stade[0, 0] == 1    # atteint exactement le premier jour compté
+
+
+def _culture_eau():
+    regle = moteur.Regle(code="EAU_VEGETATIVE", stade=2, famille="EAU", variable=None, comparateur=None,
+                         seuil_jour=None, agregat="satisfaction_eau", seuil_stade=0.7, sens="min_requis",
+                         eliminatoire=False, type_marge="ABSOLUE", marges=(0, 0.7, 0.7))
+    return moteur.Culture(nom="x", t_base=0, t_plafond=None, methode_dj="SIMPLE",
+                          stades=[(1, "levee", 100.0), (2, "vegetatif", 900.0), (3, "fin", 600.0)],
+                          regles=[regle], kc={1: 0.35, 2: 0.7, 3: 0.7}, p_eau=0.45)
+
+
+def _serie_eau(pluie):
+    d0 = date(2045, 4, 1)
+    dates = [d0 + timedelta(days=i) for i in range(200)]
+    return moteur.preparer_serie(dates, [12] * 200, [26] * 200, [19] * 200, [pluie] * 200)
+
+
+PARAMS_EAU = dict(CULTURE["params"], duree_limite_cycle="190")
+
+
+def test_eau_seche_risque_humide_ok():
+    c = _culture_eau()
+    sec = moteur.simuler(_serie_eau(0), c, np.array([0]), PARAMS_EAU, eau={"ru_mm": 60, "latitude": 45})
+    humide = moteur.simuler(_serie_eau(10), c, np.array([0]), PARAMS_EAU, eau={"ru_mm": 60, "latitude": 45})
+    assert sec.niveau[0, 0] == 1 and sec.agregat[0, 0] < 0.7 and sec.issue[0] == 1   # RISQUE, jamais mortel
+    assert humide.niveau[0, 0] == 0 and humide.agregat[0, 0] == 1.0
+    assert sec.score[0] == pytest.approx(70.0)
+
+
+def test_eau_sans_reserve_utile_non_evaluee():
+    r = moteur.simuler(_serie_eau(0), _culture_eau(), np.array([0]), PARAMS_EAU, eau={"ru_mm": None, "latitude": 45})
+    assert r.niveau[0, 0] == -1 and r.issue[0] == 0 and r.score[0] == 100.0
+
+
+def test_eau_grande_reserve_retarde_le_stress():
+    c = _culture_eau()
+    petite = moteur.simuler(_serie_eau(0), c, np.array([0]), PARAMS_EAU, eau={"ru_mm": 40, "latitude": 45})
+    grande = moteur.simuler(_serie_eau(0), c, np.array([0]), PARAMS_EAU, eau={"ru_mm": 200, "latitude": 45})
+    assert petite.agregat[0, 0] < grande.agregat[0, 0]

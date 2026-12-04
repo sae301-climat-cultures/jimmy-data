@@ -265,6 +265,33 @@ def durees_survivantes(code, c, regles, dates, clim, w):
     return np.concatenate(x), np.concatenate(ww)
 
 
+# Bilan hydrique (décision B8 du 04/12/2026, précisée le 04/12 : « on a déjà une source ») : seulement là où un
+# seuil de satisfaction des besoins en eau est sourcé. Blé et maïs : aucun seuil, la page le signale.
+# Kc par stade : FAO-56 tableau 12 (tournesol Kc ini 0,35, mi 1,0-1,15, fin 0,35), constant par stade (supposé :
+# stade 2 = moyenne de ini et mi, stade 3 = moyenne pondérée mi/fin) ; p = 0,45 (FAO-56 tableau 22).
+EAU = {"TOURNESOL": {"kc": {1: 0.35, 2: 0.72, 3: 0.82}, "p": 0.45}}
+
+
+def regle_eau_tournesol() -> dict:
+    """ETR/ETM sur la phase végétative (levée à floraison). Terres Inovia : au-delà de 70 % des besoins couverts,
+    pas de conséquence ; à 50 % ou moins, pertes de l'ordre de 30 %. Marges absolues : OK au-dessus de 0,7, RISQUE
+    (pénalité 0,30, soit l'ordre de perte cité) en dessous ; jamais CRITIQUE ni mortel."""
+    return {"culture": "TOURNESOL", "ordre": 2, "code": "EAU_VEGETATIVE", "famille": "EAU", "variable": None,
+            "comparateur": None, "seuil_jour": None, "agregat": "satisfaction_eau", "sens": "min_requis",
+            "seuil_stade": 0.7, "type_marge": "ABSOLUE", "m_risque": 0, "m_critique": 0.7, "m_letal": 0.7,
+            "eliminatoire": False, "statut_source": "UNIQUE",
+            "source": ("Terres Inovia, cité par Terre-net (24/06/2026), « Coup de chaud sur les tournesols à "
+                       "l'approche de la floraison »",
+                       "https://www.terre-net.fr/tournesol/article/900370/coup-de-chaud-sur-les-tournesols-a-l-"
+                       "approche-de-la-floraison", "EXTRACTION_IA"),
+            "note": "« dès lors que plus de 70 % des besoins en eau sont couverts sur la phase végétative [...] il "
+                    "n'y a pas de conséquence sur la production » ; « pertes de rendement de l'ordre de 30 % » quand "
+                    "la satisfaction ne dépasse pas 50 %. ETR/ETM calculé par le bilan FAO-56 (Allen et al. 1998) : "
+                    "ETo de Hargreaves (éq. 52), réservoir plein au semis, réserve utile de la carte des sols "
+                    "(INRAE, 0-200 cm), Kc 0,35 / 0,72 / 0,82 (tableau 12, constants par stade, supposés), p = 0,45 "
+                    "(tableau 22), pluie entièrement efficace (supposé)"}
+
+
 def tolerance(p90: float, eliminatoire: bool) -> dict:
     """seuil_stade et marges. Sans aucun jour « normal » : 0,5 jour et marges absolues (0 jour = OK)."""
     if eliminatoire:
@@ -317,10 +344,12 @@ def sql(regles: list[dict]) -> str:
                     f"WHERE c.nom = {texte(nom)} AND s.ordre = {r['ordre']})")
         ref, url, methode = r["source"]
         champs = {k: r[k] for k in ("code", "famille", "variable", "comparateur", "seuil_jour")}
-        champs.update(agregat=r.get("agregat", "nb_jours"), seuil_stade=r["seuil_stade"], sens="max_tolere",
+        champs.update(agregat=r.get("agregat", "nb_jours"), seuil_stade=r["seuil_stade"],
+                      sens=r.get("sens", "max_tolere"),
                       eliminatoire=r["eliminatoire"], type_marge=r["type_marge"], m_risque=r["m_risque"],
                       m_critique=r["m_critique"], m_letal=r["m_letal"], statut_source=r["statut_source"],
-                      source_ref=(f"{ref}. {r['note']}." if r.get("agregat") == "duree_cycle" else
+                      source_ref=(f"{ref}. {r['note']}." if r.get("agregat") in ("duree_cycle", "satisfaction_eau")
+                                  else
                                   f"Seuil du jour : {ref}. {r['note']}. seuil_stade calculé, non sourcé."),
                       source_url=url, methode_obtention=methode)
         champs.update(tracabilite(RELUES.get((r["culture"], r["ordre"], r["code"]))))
@@ -376,19 +405,21 @@ def main() -> None:
         p90 = ex.quantiles_ponderes(x, ww, [0.9])[0]
         completes.append({**regle_cycle_long(code, p90), "p90_jours": p90,
                           "part_cycles_evalues": round(float((ww * ~np.isnan(x)).sum() / ww.sum()), 3)})
+        if code == "TOURNESOL":
+            completes.append({**regle_eau_tournesol(), "p90_jours": None, "part_cycles_evalues": None})
         log.info("%s : %d règles, durée semis-maturité P90 %.0f jours", code, len(regles) + 1, p90)
 
     sortie = racine / "reference" / "referentiel" / "candidat"
     sortie.mkdir(parents=True, exist_ok=True)
     (sortie / "referentiel_candidat.sql").write_text(sql(completes), encoding="utf-8", newline="\n")
     ecrire_csv(sortie / "regles_candidates.csv",
-               [{**r, "agregat": r.get("agregat", "nb_jours"),
+               [{**r, "agregat": r.get("agregat", "nb_jours"), "sens": r.get("sens", "max_tolere"),
                  "stade": CULTURES[r["culture"]]["stades"][r["ordre"] - 1][0], "source_ref": r["source"][0],
                  "source_url": r["source"][1],
                  **dict(zip(("verifie_par", "date_verif", "source_type"),
                             RELUES.get((r["culture"], r["ordre"], r["code"]), ("", "", "")))),
                  "supposé": CULTURES[r["culture"]]["suppose"]} for r in completes],
-               ["culture", "ordre", "stade", "code", "famille", "agregat", "variable", "comparateur", "seuil_jour",
+               ["culture", "ordre", "stade", "code", "famille", "agregat", "sens", "variable", "comparateur", "seuil_jour",
                 "seuil_stade",
                 "type_marge", "m_risque", "m_critique", "m_letal", "eliminatoire", "statut_source", "p90_jours",
                 "part_cycles_evalues", "source_ref", "source_url", "note", "verifie_par", "date_verif",

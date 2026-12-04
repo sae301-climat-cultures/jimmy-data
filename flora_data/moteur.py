@@ -138,7 +138,7 @@ class Regle:
     variable: str | None           # None pour l'agrégat duree_cycle
     comparateur: str | None
     seuil_jour: float | None
-    agregat: str                   # nb_jours, max_consecutifs, cumul, duree_cycle
+    agregat: str                   # nb_jours, max_consecutifs, cumul, duree_cycle, satisfaction_eau
     seuil_stade: float
     sens: str                      # max_tolere, min_requis
     eliminatoire: bool
@@ -161,6 +161,8 @@ class Culture:
     semis_max: int | None = None
     id_culture: int | None = None
     ids_stades: dict[int, int] = field(default_factory=dict)   # ordre -> id_stade
+    kc: dict[int, float] = field(default_factory=dict)          # ordre -> coefficient cultural (FAO-56), eau
+    p_eau: float = 0.5                                          # fraction facilement utilisable (FAO-56 tab. 22)
 
 
 def culture_depuis_json(c: dict) -> Culture:
@@ -299,8 +301,10 @@ class Resultats:
 
 
 def simuler(serie: Serie, culture: Culture, semis: np.ndarray, params: dict,
-            poids: dict | None = None) -> Resultats:
-    """Simule un cycle par indice de semis. `params` : clés de `param_calcul` (chaînes ou nombres)."""
+            poids: dict | None = None, eau: dict | None = None) -> Resultats:
+    """Simule un cycle par indice de semis. `params` : clés de `param_calcul` (chaînes ou nombres).
+    `eau` : {"ru_mm", "latitude"} du point, pour les règles `satisfaction_eau` ; sans elle (ou sans réserve utile
+    connue), ces règles ne sont pas évaluées (niveau -1) et le cycle reste évaluable sur les autres."""
     poids = poids or {}
     semis = np.asarray(semis, dtype=np.int64)
     n, N = len(semis), serie.n
@@ -334,6 +338,9 @@ def simuler(serie: Serie, culture: Culture, semis: np.ndarray, params: dict,
         else:
             cumuls.append(None)
     anom_cum = _cumul(serie.anomalie.astype(np.int64))
+    eau_ok = eau is not None and eau.get("ru_mm") is not None and eau["ru_mm"] == eau["ru_mm"] and eau["ru_mm"] > 0
+    satisf = _satisfaction_eau(serie, culture, semis, fin, eau) if eau_ok and any(
+        r.agregat == "satisfaction_eau" for r in regles) else None
 
     issue = np.full(n, -1, dtype=np.int8)
     stade_bloq = np.full(n, -1, dtype=np.int8)
@@ -370,8 +377,12 @@ def simuler(serie: Serie, culture: Culture, semis: np.ndarray, params: dict,
             if r.stade != ordre:
                 continue
             en_cours = issue < 0
+            if r.agregat == "satisfaction_eau" and satisf is None:
+                continue                                   # réserve utile inconnue : règle non évaluée
             if r.agregat == "duree_cycle":
                 pres = longueur
+            elif r.agregat == "satisfaction_eau":
+                pres = satisf[1][:, i]
             else:
                 pres = pres_cum[r.variable][b_ + 1] - pres_cum[r.variable][a_ + 1]
             st = _statut_completude(pres, np.maximum(longueur, 1), params)
@@ -390,6 +401,8 @@ def simuler(serie: Serie, culture: Culture, semis: np.ndarray, params: dict,
                 a_num, a_den = cumuls[ir][b_ + 1] - cumuls[ir][a_ + 1], ECHELLE
             elif r.agregat == "duree_cycle":
                 a_num, a_den = b_ - semis, 1               # jours du semis à la fin de ce stade
+            elif r.agregat == "satisfaction_eau":          # ΣETR / ΣETM, en millièmes
+                a_num, a_den = satisf[0][:, i], ECHELLE
             else:                                          # max_consecutifs
                 t = _test_jour(serie, r)
                 a_num = np.zeros(n, dtype=np.int64)
@@ -421,6 +434,55 @@ def simuler(serie: Serie, culture: Culture, semis: np.ndarray, params: dict,
     n_anom = anom_cum[np.clip(dernier_jour + 1, 0, N)] - anom_cum[np.clip(semis + 1, 0, N)]
     return Resultats(semis=semis, issue=issue, score=score, stade_bloquant=stade_bloq, fin_stade=fin, dernier_stade=atteint_dernier,
                      niveau=niveau, agregat=agregat, taux=taux, statut=statut, n_anomalies=n_anom)
+
+
+def _satisfaction_eau(serie: Serie, culture: Culture, semis: np.ndarray, fin: np.ndarray, eau: dict):
+    """Bilan hydrique FAO-56 de chaque cycle (`flora_data.bilan_hydrique`), tous les cycles à la fois.
+
+    Réservoir plein au semis ; Kc constant par stade (`culture.kc`) ; ETo de Hargreaves. Renvoie, par cycle et par
+    stade, ΣETR / ΣETM en millièmes (entiers ; 1000 si ETM nulle) et le nombre de jours où le bilan est calculé
+    (jours présents), pour la complétude."""
+    from flora_data import bilan_hydrique as bh
+    n, k = fin.shape
+    N = serie.n
+    jours = np.datetime64(serie.debut, "D") + np.arange(N)
+    jours_an = (jours - jours.astype("datetime64[Y]")).astype(np.int64) + 1
+    v = {x: serie.valeurs[x] / ECHELLE for x in ("t_min", "t_max", "t_moy", "precip")}
+    present = serie.present["t_min"] & serie.present["t_max"] & serie.present["t_moy"] & serie.present["precip"]
+    eto = bh.eto_hargreaves(v["t_min"], v["t_max"], v["t_moy"], bh.rayonnement_extraterrestre(eau["latitude"],
+                                                                                              jours_an))
+    ru, raw = float(eau["ru_mm"]), culture.p_eau * float(eau["ru_mm"])
+    fin_max = np.where(fin >= 0, fin, semis[:, None]).max(axis=1)
+    L = int((fin_max - semis).max()) if n else 0
+    kc_stade = np.array([culture.kc.get(o, 0.0) for o, _, _ in culture.stades])
+    dep = np.zeros(n)
+    etr_c = np.zeros((n, L + 1))
+    etm_c = np.zeros((n, L + 1))
+    pres_c = np.zeros((n, L + 1), dtype=np.int64)
+    for d in range(1, L + 1):
+        j = np.minimum(semis + d, N - 1)
+        actif = semis + d <= fin_max
+        stade = (fin < (semis + d)[:, None]).sum(axis=1)          # stades déjà clos = indice du stade en cours
+        kc = kc_stade[np.minimum(stade, k - 1)]
+        ok = actif & present[j]
+        m = kc * eto[j]
+        ks = np.where(dep <= raw, 1.0, np.clip((ru - dep) / max(ru - raw, 1e-9), 0, 1))
+        etr = np.where(ok, ks * m, 0.0)
+        dep = np.where(ok, np.clip(dep - v["precip"][j] + etr, 0, ru), dep)
+        etr_c[:, d] = etr_c[:, d - 1] + etr
+        etm_c[:, d] = etm_c[:, d - 1] + np.where(ok, m, 0.0)
+        pres_c[:, d] = pres_c[:, d - 1] + ok
+    ratio = np.zeros((n, k), dtype=np.int64)
+    pres = np.zeros((n, k), dtype=np.int64)
+    rows = np.arange(n)
+    for i in range(k):
+        a = (np.zeros(n, dtype=np.int64) if i == 0 else np.clip(fin[:, i - 1] - semis, 0, L))
+        b = np.clip(np.where(fin[:, i] >= 0, fin[:, i] - semis, a), 0, L)
+        etm = etm_c[rows, b] - etm_c[rows, a]
+        etr = etr_c[rows, b] - etr_c[rows, a]
+        ratio[:, i] = np.where(etm > 0, np.round(ECHELLE * etr / np.where(etm > 0, etm, 1)), ECHELLE)
+        pres[:, i] = pres_c[rows, b] - pres_c[rows, a]
+    return ratio, pres
 
 
 def _plus_longue_suite(t: np.ndarray) -> int:
