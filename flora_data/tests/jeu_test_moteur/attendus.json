@@ -125,12 +125,12 @@
       "cas": "T05",
       "serie": "T05",
       "statut": "convention",
-      "decrit": "Valeur manquante : t_max absente 2 jours sur 20 en Floraison (90 %) : AVEC_RESERVE, cycle évalué",
+      "decrit": "Valeur manquante : t_max absente 2 jours en Floraison. A7 : ces jours sont manquants pour tout, sans degré-jour ; Floraison 22 jours dont 20 présents (90,9 %) : AVEC_RESERVE, cycle évalué, récolte 2 jours plus tard",
       "attendu": {
         "issue": "OK",
         "score": 100.0,
         "stade_bloquant": null,
-        "recolte": "2045-04-30",
+        "recolte": "2045-05-02",
         "n_anomalies": 0,
         "niveaux": {
           "GEL": "OK",
@@ -148,7 +148,7 @@
             "CALCULABLE"
           ],
           "ECHAUDAGE": [
-            90.0,
+            90.9090909090909,
             "AVEC_RESERVE"
           ],
           "PLUIE": [
@@ -162,7 +162,7 @@
       "cas": "T06",
       "serie": "T06",
       "statut": "spec",
-      "decrit": "Valeur manquante : t_max absente 4 jours sur 20 en Floraison (80 %) : INSUFFISANT, cycle non évaluable",
+      "decrit": "Valeur manquante : t_max absente 4 jours en Floraison. A7 : Floraison 24 jours dont 20 présents (83,3 %) : INSUFFISANT, cycle non évaluable",
       "attendu": {
         "issue": "NON_EVALUABLE",
         "score": null,
@@ -175,7 +175,7 @@
             "CALCULABLE"
           ],
           "ECHAUDAGE": [
-            80.0,
+            83.33333333333333,
             "INSUFFISANT"
           ]
         }

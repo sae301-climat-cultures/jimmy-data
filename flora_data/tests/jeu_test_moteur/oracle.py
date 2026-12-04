@@ -132,6 +132,10 @@ def simuler_cycle(serie: dict, culture: dict, date_semis: date, params: dict | N
         if j["t_min"] is not None and j["t_max"] is not None and j["t_min"] > j["t_max"]:
             j["t_min"] = j["t_max"] = j["t_moy"] = None
             res["n_anomalies"] += 1
+        # A7 (décision du 04/12/2026, contrat §8) : sans t_min ou sans t_max, le jour est manquant pour TOUTES les
+        # variables ; t_moy n'est jamais utilisée seule. Ce n'est pas une anomalie.
+        elif j["t_min"] is None or j["t_max"] is None:
+            j = {"t_min": None, "t_max": None, "t_moy": None, "precip": None}
         # §6 : t_moy absente ou hors [t_min ; t_max] -> (t_min + t_max) / 2, et on compte l'anomalie
         if j["t_min"] is not None and j["t_max"] is not None:
             if j["t_moy"] is None or not (j["t_min"] <= j["t_moy"] <= j["t_max"]):

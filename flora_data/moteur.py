@@ -111,6 +111,12 @@ def serie_contigue(debut: date, t_min, t_max, t_moy, precip) -> Serie:
         pres[v] &= ~inverse
         val[v][inverse] = 0
     anomalie |= inverse
+    # A7 (décision du 04/12/2026, contrat §8) : un jour sans t_min ou sans t_max est manquant pour toutes les
+    # variables ; t_moy n'est jamais utilisée seule (Open-Meteo : 0 cas sur 6,1 millions de jours tirés au sort)
+    sans_bornes = ~(pres["t_min"] & pres["t_max"]) & ~inverse
+    for v in VARIABLES:
+        pres[v] &= ~sans_bornes
+        val[v][sans_bornes] = 0
     # §6 : t_moy absente ou hors bornes -> (t_min + t_max) / 2 (calculée en flottant puis arrondie, comme l'oracle)
     deux = pres["t_min"] & pres["t_max"]
     hors = deux & (~pres["t_moy"] | (val["t_moy"] < val["t_min"]) | (val["t_moy"] > val["t_max"]))

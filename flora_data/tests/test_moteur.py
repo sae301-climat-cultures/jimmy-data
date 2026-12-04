@@ -156,26 +156,20 @@ def test_eau_grande_reserve_retarde_le_stress():
 
 
 # --------------------------------------------------------------- conventions A7 et A8 (points-ouverts §5)
-def test_a7_t_moy_gardee_si_t_min_ou_t_max_manque():
-    """A7 : jour sans t_min ni t_max mais avec t_moy : t_moy gardée telle quelle, degrés-jours comptés (méthode
-    SIMPLE), pas d'anomalie inventée faute de bornes."""
+def test_a7_jour_sans_borne_manquant_pour_tout():
+    """A7 (contrat §8) : jour sans t_min ou sans t_max : manquant pour toutes les variables, t_moy comprise ;
+    aucun degré-jour, quelle que soit la méthode ; pas d'anomalie (ce n'est pas une incohérence)."""
     d0 = date(2045, 4, 1)
-    s = moteur.preparer_serie([d0, d0 + timedelta(days=1)], [np.nan, 5.0], [np.nan, 20.0], [15.0, 12.0], [0, 0])
-    c = moteur.Culture(nom="x", t_base=0, t_plafond=None, methode_dj="SIMPLE", stades=[(1, "s", 10.0)], regles=[])
-    dj, ok = moteur.degres_jours(s, c)
-    assert ok.tolist() == [True, True]
-    assert (dj // 2).tolist() == [15 * moteur.ECHELLE, 12 * moteur.ECHELLE]
-    assert not s.anomalie[0]
-    assert not s.present["t_min"][0] and s.present["t_moy"][0]
-
-
-def test_a7_min_max_ignore_le_jour_sans_bornes():
-    """A7, méthode MIN_MAX : sans t_min ni t_max, le jour ne compte pas (A11), même si t_moy est là."""
-    d0 = date(2045, 4, 1)
-    s = moteur.preparer_serie([d0], [np.nan], [np.nan], [15.0], [0])
-    c = moteur.Culture(nom="x", t_base=6, t_plafond=30, methode_dj="MIN_MAX", stades=[(1, "s", 10.0)], regles=[])
-    dj, ok = moteur.degres_jours(s, c)
-    assert ok.tolist() == [False] and dj.tolist() == [0]
+    s = moteur.preparer_serie([d0 + timedelta(days=i) for i in range(3)], [np.nan, 5.0, 5.0], [20.0, np.nan, 20.0],
+                              [15.0, 12.0, 12.0], [3.0, 3.0, 3.0])
+    for v in moteur.VARIABLES:
+        assert s.present[v].tolist() == [False, False, True], v
+    assert not s.anomalie.any()
+    for methode, base, plafond in (("SIMPLE", 0, None), ("MIN_MAX", 6, 30)):
+        c = moteur.Culture(nom="x", t_base=base, t_plafond=plafond, methode_dj=methode, stades=[(1, "s", 10.0)],
+                           regles=[])
+        dj, ok = moteur.degres_jours(s, c)
+        assert ok.tolist() == [False, False, True] and dj[:2].tolist() == [0, 0], methode
 
 
 def test_a8_deux_blocs_de_meme_longueur_meilleur_score():
