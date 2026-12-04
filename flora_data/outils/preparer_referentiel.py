@@ -92,9 +92,11 @@ def R(culture, ordre, code, variable, comparateur, seuil_jour, statut, source, n
 
 REGLES = [
     R("BLE_TENDRE_HIVER", 1, "GEL", "t_min", "<=", -10.0, "CONTRADICTOIRE", BLE_STICS,
-      "STICS : 10 % de dégâts sur le feuillage juvénile ; ARVALIS : -6 non endurci, -12 à -15 endurci ; "
-      "à la levée STICS donne -4. Valeur retenue : -10, entre les valeurs ARVALIS non endurci et endurci. " + LIVRE_BLE
-      + " (tgeljuv10) ; valeurs ARVALIS non retrouvées"),
+      "STICS : 10 % de dégâts sur le feuillage juvénile ; à la levée STICS donne -4. ARVALIS, « L'endurcissement "
+      "détermine la tolérance au gel des céréales » (08/02/2018) : « - 6°C » sans endurcissement, résistance maximale "
+      "« - 12°C pour les variétés les moins résistantes et - 32°C » pour les plus résistantes, au plus -8 à la levée ; "
+      "ARVALIS, « Froid sur céréales » (02/05/2024) : « < -12 à -15°C » au tallage. Valeur retenue : -10, entre les "
+      "valeurs ARVALIS non endurci et endurci. " + LIVRE_BLE + " (tgeljuv10)"),
     R("BLE_TENDRE_HIVER", 1, "GEL_LETAL", "t_min", "<=", -25.0, "UNIQUE", BLE_STICS,
       "température létale de la plante. " + LIVRE_BLE + " (tletale)", True),
     R("BLE_TENDRE_HIVER", 2, "GEL_MONTAISON", "t_min", "<=", -4.0, "VERIFIEE",
@@ -106,11 +108,14 @@ REGLES = [
       ("ARVALIS, Blé tendre : le stade épi 1 cm approche (2022)", ARVALIS + "ble-tendre-le-stade-epi-1-cm-approche",
        "EXTRACTION_IA"),
       "la page donne « en dessous de -4°C à -5°C » à partir d'épi 1 cm, sans stade précis ; valeur retenue : -4, "
-      "borne haute ; relevé J1 : -2 à la dernière feuille pointante, absent de cette page, source non retrouvée"),
+      "borne haute ; ARVALIS, « Froid courant montaison » (25/04/2024) : « en-dessous de -2°C environ » autour de la "
+      "dernière feuille pointante, et « Froid sur céréales » (02/05/2024) : « de -5 / -7°C à épi 1 cm, à "
+      "progressivement 0°C vers floraison »"),
     R("BLE_TENDRE_HIVER", 4, "GEL_FLORAISON", "t_min", "<=", -4.5, "CONTRADICTOIRE", BLE_STICS,
-      "STICS : 10 % de dégâts sur les grains (tgelflo10) ; ARVALIS (relevé J1) : 0. Valeur retenue : -4,5 ; "
+      "STICS : 10 % de dégâts sur les grains (tgelflo10) ; ARVALIS : 0. Valeur retenue : -4,5 ; "
       "le risque est peut-être sous-estimé. " + LIVRE_BLE + " (tgelflo10) ; vaut à partir de la floraison, notre stade "
-      "commence à l'épiaison ; valeur ARVALIS non retrouvée"),
+      "commence à l'épiaison ; ARVALIS, « Froid sur céréales » (02/05/2024) : « progressivement 0°C vers floraison », "
+      "mais « des températures à -1°C/0°C n'ont pas provoqué de dégâts » avec un bon rayonnement"),
     R("BLE_TENDRE_HIVER", 4, "ECHAUDAGE", "t_max", ">", 25.0, "VERIFIEE",
       ("Gate, Blondlot, Gouache, Deudon, Vignier (ARVALIS), OCL vol. 15 n° 5, 2008, p. 333-334 : jours où la "
        "température maximale excède 25 °C entre l'épiaison et la maturité physiologique (« jours échaudants »)",
