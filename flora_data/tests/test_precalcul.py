@@ -65,3 +65,9 @@ def test_jour_moyen_circulaire():
     camp = np.array([2030, 2030])
     assert precalcul._jour_moyen(np.array([363, 367]), s, camp) == 1        # 30/12 et 03/01
     assert precalcul._jour_moyen(np.array([99, 101]), s, camp) == 101
+
+
+def test_pas_de_contrainte_principale_sans_depassement():
+    out = precalcul.calculer_serie("P_1_1", "M", _serie(), [CULTURE])
+    stades = [dict(zip(precalcul.TABLES["fact_stade"], l)) for l in out["fact_stade"]]
+    assert all(s["regle_principale"] is None for s in stades if s["n_risque"] + s["n_critique"] + s["n_letal"] == 0)

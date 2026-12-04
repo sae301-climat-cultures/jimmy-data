@@ -254,11 +254,12 @@ def _periode(out, id_point, modele, c, lib, a, b, serie, res, camp, jour, jours_
             principale, med = None, None
             if ir:
                 hors_ok = [(int((res.niveau[atteint, k] > 0).sum()), -n, k) for n, k in enumerate(ir)]
-                _, _, k = max(hors_ok)
-                principale = c.regles[k].code
-                ag = res.agregat[atteint, k]
-                ag = ag[~np.isnan(ag)]
-                med = round(float(np.median(ag)), 2) if len(ag) else None
+                n_hors_ok, _, k = max(hors_ok)
+                if n_hors_ok:                    # une règle jamais franchie n'est pas une contrainte
+                    principale = c.regles[k].code
+                    ag = res.agregat[atteint, k]
+                    ag = ag[~np.isnan(ag)]
+                    med = round(float(np.median(ag)), 2) if len(ag) else None
             out["fact_stade"].append([
                 id_point, c.nom, lib, modele, j, ordre, len(atteint), *cpt,
                 _jour_moyen(debut + 1, serie, camp[atteint]), _jour_moyen(res.fin_stade[atteint, i], serie,
