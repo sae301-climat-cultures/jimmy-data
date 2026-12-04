@@ -43,6 +43,7 @@
     "evaluable_min_pct": "70",
     "stade_calculable_min": "93",
     "stade_reserve_min": "86",
-    "horizon_vote_min": "93"
+    "horizon_vote_min": "93",
+    "duree_limite_cycle": "120"
   }
 }

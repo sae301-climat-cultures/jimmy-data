@@ -216,10 +216,10 @@
     {
       "cas": "T08",
       "serie": "T08",
-      "statut": "convention",
-      "decrit": "Cycle non bouclé : 1 degré-jour par jour, 120 jours ne suffisent pas ; le contrat ne donne pas de valeur d'issue (proposé : LETAL, stade en cours, pas de récolte)",
+      "statut": "decision",
+      "decrit": "Cycle non bouclé : 1 degré-jour par jour, la limite de 120 jours (duree_limite_cycle de la culture de test) ne suffit pas : NON_BOUCLE, score 0, stade en cours, pas de récolte (décision A5 du 04/12/2026)",
       "attendu": {
-        "issue": "LETAL",
+        "issue": "NON_BOUCLE",
         "score": 0.0,
         "stade_bloquant": "Floraison",
         "recolte": null,

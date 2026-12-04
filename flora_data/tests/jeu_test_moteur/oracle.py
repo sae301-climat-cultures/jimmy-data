@@ -124,7 +124,8 @@ def simuler_cycle(serie: dict, culture: dict, date_semis: date, params: dict | N
 
     i_stade, cumul, fenetre, debut = 0, 0.0, [], None
     jour = date_semis
-    for _ in range(culture["duree_max_cycle"]):
+    # décision A5 (04/12/2026) : seule limite, duree_limite_cycle jours après le semis (365 par défaut)
+    for _ in range(int(params.get("duree_limite_cycle", 365))):
         jour += timedelta(days=1)
         j = dict(serie.get(jour, {"t_min": None, "t_max": None, "t_moy": None, "precip": None}))
         # §6 : t_min > t_max est incohérent -> t_min, t_max et t_moy du jour sont MANQUANTES (anomalie comptée)
@@ -173,8 +174,8 @@ def simuler_cycle(serie: dict, culture: dict, date_semis: date, params: dict | N
             res["recolte"] = jour.isoformat()
             break
     else:
-        # non bouclé : la culture n'a pas fini son cycle après duree_max_cycle (note §4, point 6)
-        res.update(issue="LETAL", score=0.0, stade_bloquant=stades[i_stade]["nom"], recolte=None)
+        # non bouclé (décision A5) : pas de maturité après duree_limite_cycle jours ; échec, score 0
+        res.update(issue="NON_BOUCLE", score=0.0, stade_bloquant=stades[i_stade]["nom"], recolte=None)
         return res
 
     res["score"] = round(float(100 * facteur), 1)
