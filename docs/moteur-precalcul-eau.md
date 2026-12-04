@@ -69,3 +69,9 @@ Le stade « 2 nœuds » n'a pas de source primaire : il est fusionné dans la mo
 - Relire les sources du blé et de la règle d'eau. `verifie_par` reste vide tant qu'une personne ne les a pas ouvertes.
 - Tournesol, règle CHALEUR (E5) : **plafonnée à RISQUE** (décision du 04/12 au soir). `plafond_risque=True` dans `REGLES`, appliqué par `plafonner_risque` : marges absolues (S − 10 % ; 365 ; 365), donc OK puis RISQUE, jamais CRITIQUE. Test : `test_plafond_risque_jamais_critique`. Il reste à recalculer la France, recharger la base et vérifier Auch.
 - Seuils d'eau du blé et du maïs : à chercher. Faute de seuil, rien n'est branché.
+
+## Calage du maïs, étape eau, rejoué avec Schauberger RAW (04/12/2026)
+
+- **Pourquoi :** les sorties de `explorer_calage_mais_eau` dataient du 01/12, avant le passage à RAW (03/12, `6d498a2`). Le choix « poids eau ≥ chaleur » (R6) reposait donc sur l'ancien fichier, qui retirait les pires années.
+- **Commande :** `python -m flora_data.outils.explorer_calage_mais_eau --donnees F:/flora-data --lib <dossier scikit-learn>`. scikit-learn est installé à part (`pip install --target`), hors requirements. Durée : environ 12 min.
+- **Résultat :** voir `points-ouverts.md` R6. L'eau reste meilleure que la chaleur pour prédire les pertes de maïs (+0,11 d'AUC, intervalle loin de 0), comme avant. Le contrôle irrigué / non irrigué n'est pas net. Aucun poids n'est changé.
