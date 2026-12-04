@@ -44,7 +44,7 @@ def test_sql_marque_tout_en_test():
     non_relue = next(r for r in pr.REGLES if (r["culture"], r["ordre"], r["code"]) not in pr.RELUES)
     regle = {**non_relue, **pr.tolerance(0, False)}
     s = pr.sql([regle])
-    inserts = [l for l in s.splitlines() if l.startswith("INSERT")]
+    inserts = [l for l in s.splitlines() if l.startswith("INSERT") and "profil_score" not in l]
     assert inserts and all(l.rstrip(");").endswith("true") for l in inserts)
     assert "verifie_par" not in inserts[-1] and "d''agriculture" in s        # règle non relue ; apostrophe échappée
 
@@ -53,7 +53,26 @@ def test_relecteur_seulement_sur_les_regles_relues():
     cles = {(r["culture"], r["ordre"], r["code"]) for r in pr.REGLES}
     assert set(pr.RELUES) <= cles
     s = pr.sql([{**r, **pr.tolerance(0, r["eliminatoire"])} for r in pr.REGLES])
-    inserts = [l for l in s.splitlines() if l.startswith("INSERT")]
+    inserts = [l for l in s.splitlines() if l.startswith("INSERT") and "profil_score" not in l]
     attendu = len(pr.RELUES) + sum(1 + len(pr.CULTURES[c]["stades"]) for c in pr.CULTURES_RELUES)
     assert sum("verifie_par" in l for l in inserts) == attendu
     assert all(l.rstrip(");").endswith("true") for l in inserts)
+
+
+def test_regle_cycle_long():
+    """Décision A5 : la durée semis-maturité au-delà du P90 est pénalisée, jamais létale."""
+    r = pr.regle_cycle_long("MAIS_GRAIN", 181.4)
+    assert r["agregat"] == "duree_cycle" and r["variable"] is None and r["comparateur"] is None
+    assert r["ordre"] == len(pr.CULTURES["MAIS_GRAIN"]["stades"]) and not r["eliminatoire"]
+    assert (r["seuil_stade"], r["m_risque"], r["m_critique"]) == (181.0, 0, 18.1)
+    args = (r["seuil_stade"], r["m_risque"], r["m_critique"], r["m_letal"], False)
+    assert [niveau(a, *args) for a in (180, 181, 199, 200, 400)] == ["OK", "RISQUE", "RISQUE", "CRITIQUE", "CRITIQUE"]
+    s = pr.sql([r])
+    assert "'duree_cycle'" in s and "'CYCLE_LONG'" in s
+
+
+def test_profils_par_defaut():
+    """Décision B9 : quatre familles à poids 1 par culture, méthode DEFAUT."""
+    s = pr.sql([])
+    profils = [l for l in s.splitlines() if l.startswith("INSERT INTO profil_score")]
+    assert len(profils) == 4 * len(pr.CULTURES) and all("1, 'DEFAUT')" in l for l in profils)

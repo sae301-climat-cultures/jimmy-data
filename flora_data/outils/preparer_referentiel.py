@@ -141,12 +141,30 @@ REGLES = [
     R("MAIS_GRAIN", 4, "ARRET_REMPLISSAGE", "t_max", ">", 40.0, "CONTRADICTOIRE", LIVRE,
       "température maximale de la plante ; le fichier maisopti donne 33,6. Valeur retenue : 40, publiée dans le "
       "livre ; maisopti est un fichier d'exemple non confirmé"),
+    R("MAIS_GRAIN", 4, "GEL_AUTOMNE", "t_min", "<=", -2.0, "VERIFIEE",
+      ("Nielsen (Purdue University), Frost or Freeze Damage to Immature Corn",
+       "https://agry.purdue.edu/ext/corn/news/timeless/FrostFreezeImmatureCorn.html", "EXTRACTION_IA"),
+      "« lethal effects of cold temperature on corn occur when air temperatures remain at or below 32ºF for several "
+      "hours or perhaps only minutes when temperatures dip to 28ºF (-2.2ºC) » ; Iowa State (Licht et Hurburgh, "
+      "07/10/2019) : « A freeze of 28°F or less for a couple hours will result in whole plant death ». Plante tuée "
+      "avant maturité : perte de 54 % (grain pâteux), 40 % (denté), 12 % (mi-ligne de lait) selon Purdue ; le moteur "
+      "compte ce cycle comme mort (score 0), ce qui surestime la perte en fin de remplissage. Décision A5 du "
+      "04/12/2026 : le gel d'automne arrête les cycles trop tardifs", True),
     R("TOURNESOL", 2, "GEL", "t_min", "<=", -1.0, "CONTRADICTOIRE",
       ("STICS V10, prototype tournesol (dépôt SticsRPacks)", "https://github.com/SticsRPacks/SticsRTests",
        "FICHIER_MODELE"),
       "STICS : 10 % de dégâts (90 % à -4) ; AgroParisTech : résiste jusqu'à -7 à -8 en végétation ; NDSU/SDSU "
       "(P-00205-13, 2021, p. 13-2) : cotylédons jusqu'à -3,3 (26 °F), fleurs touchées dès -1,1 (30 °F). "
-      "Valeur retenue : -1, proche du seuil à la pollinisation, prudente avant ce stade"),
+      "Valeur retenue : -1, proche du seuil à la pollinisation, prudente avant ce stade. Texte NDSU lu par Claude "
+      "le 04/12/2026 (chapitre 13, juillet 2021) : « can withstand temperatures down to 26 F » aux cotylédons ; "
+      "« most susceptible at the bud (R-4) and pollination stages » ; « Temperatures of 30°F or less can cause "
+      "damage »"),
+    R("TOURNESOL", 3, "GEL_FLORAISON", "t_min", "<=", -1.0, "UNIQUE",
+      ("Berglund et Kandel (NDSU), Sunflower Production, chapitre 13 « Other Pests and Damage », juillet 2021",
+       "https://extension.sdstate.edu/sites/default/files/2021-08/P-00205-13.pdf", "EXTRACTION_IA"),
+      "pollinisation : « Temperatures of 30°F or less can cause damage to the anthers and stigmas » (-1,1 °C) ; "
+      "« 10 to 14 days after petal drying » la plante supporte « 25°F » avec « only minor damage » (-3,9 °C) : le "
+      "seuil vaut surtout au début du stade ; gel jamais mortel pour la plante dans cette source"),
     R("TOURNESOL", 3, "CHALEUR", "t_moy", ">", 28.0, "UNIQUE",
       ("Mangin, Casadebaig et al., indicateur de stress thermique du modèle SUNFLO",
        "https://arxiv.org/pdf/1705.06447", "EXTRACTION_IA"),
@@ -188,6 +206,59 @@ def bornes(stades: list[tuple]) -> dict[str, float]:
         cumul += dj
     res["fin"] = cumul
     return res
+
+
+DUREE_LIMITE = 365     # param_calcul.duree_limite_cycle (décision A5)
+
+
+def regle_cycle_long(code: str, p90: float) -> dict:
+    """Décision A5 (04/12/2026) : un cycle trop long n'est pas tué mais pénalisé (perte de rendement probable).
+    Seuil : durée semis-maturité dépassée par un cycle sur dix en 1991-2020 (SAFRAN), comme les autres jours
+    tolérés ; marges absolues : OK sous ce seuil, RISQUE jusqu'à +10 %, CRITIQUE au-delà. Calculé, non sourcé."""
+    s = float(round(p90))
+    return {"culture": code, "ordre": len(CULTURES[code]["stades"]), "code": "CYCLE_LONG", "famille": "CYCLE",
+            "variable": None, "comparateur": None, "seuil_jour": None, "agregat": "duree_cycle",
+            "seuil_stade": s, "type_marge": "ABSOLUE", "m_risque": 0, "m_critique": round(0.10 * s, 2),
+            "m_letal": round(0.25 * s, 2), "eliminatoire": False, "statut_source": "NON_TROUVEE",
+            "source": ("Durée du semis à la maturité dépassée par un cycle sur dix en 1991-2020 (SAFRAN), "
+                       "calculée par flora_data.outils.preparer_referentiel", None, None),
+            "note": "décision A5 du 04/12/2026 : un cycle trop long est pénalisé, pas tué ; marges +10 % et +25 % "
+                    "supposées"}
+
+
+def durees_survivantes(code, c, regles, dates, clim, w):
+    """Durée semis-maturité (jours) des cycles qui ARRIVENT à maturité avec les règles du référentiel (moteur
+    `flora_data.moteur`, sans CYCLE_LONG), sur 1991-2020, pour les points cultivés (poids > 0).
+    Renvoie les durées (NaN pour les cycles morts, non bouclés ou non évaluables) et leurs poids."""
+    from flora_data import moteur
+    culture = moteur.Culture(
+        nom=code, t_base=c["t_base"], t_plafond=c["t_plafond"],
+        methode_dj=METHODE_DJ[c["formule"]] if c["t_plafond"] is not None else "SIMPLE",
+        stades=[(i, st[0], st[3]) for i, st in enumerate(c["stades"], 1)],
+        regles=[moteur.Regle(code=r["code"], stade=r["ordre"], famille=r["famille"], variable=r["variable"],
+                             comparateur=r["comparateur"], seuil_jour=r["seuil_jour"], agregat="nb_jours",
+                             seuil_stade=r["seuil_stade"], sens="max_tolere", eliminatoire=r["eliminatoire"],
+                             type_marge=r["type_marge"],
+                             marges=(r["m_risque"], r["m_critique"], r["m_letal"]))
+                for r in regles])
+    params = {"marge_rel_risque": "0.10", "marge_rel_critique": "0.25", "marge_rel_letal": "0.50",
+              "penalite_risque": "0.30", "penalite_critique": "0.70", "stade_calculable_min": "93",
+              "stade_reserve_min": "86", "duree_limite_cycle": str(DUREE_LIMITE)}
+    debut = dates[0].date()
+    semis = []
+    for annee in ex.REFERENCE:
+        d0 = pd.Timestamp(annee - 1 if c["saison"] == "HIVER" else annee, *c["semis"])
+        if d0 >= dates[0]:
+            semis.append(dates.get_loc(d0))
+    semis = np.array(semis)
+    x, ww = [], []
+    for k in np.flatnonzero(w > 0):
+        s = moteur.serie_contigue(debut, *(clim[v][:, k] for v in ("t_min", "t_max", "t_moy", "precip")))
+        r = moteur.simuler(s, culture, semis, params)
+        vivant = r.issue <= 2
+        x.append(np.where(vivant, r.fin_stade[:, -1] - semis, np.nan))
+        ww.append(np.full(len(semis), w[k]))
+    return np.concatenate(x), np.concatenate(ww)
 
 
 def tolerance(p90: float, eliminatoire: bool) -> dict:
@@ -232,16 +303,21 @@ def sql(regles: list[dict]) -> str:
                  "source_ref": ref, "source_url": url, "methode_obtention": methode, **relue, "est_test": True}
             lignes.append(f"INSERT INTO dim_stade (id_culture, {', '.join(s)}) VALUES "
                           f"({id_culture}, {', '.join(map(texte, s.values()))});")
+        # décision B9 (04/12/2026) : profil explicite, poids 1 par famille, en attendant la calibration
+        for famille in ("FROID", "CHALEUR", "EAU", "CYCLE"):
+            lignes.append(f"INSERT INTO profil_score (id_culture, famille, poids, methode) VALUES "
+                          f"({id_culture}, '{famille}', 1, 'DEFAUT');")
     for r in regles:
         nom = CULTURES[r["culture"]]["nom"] + " (candidat)"
         id_stade = (f"(SELECT s.id_stade FROM dim_stade s JOIN dim_culture c USING (id_culture) "
                     f"WHERE c.nom = {texte(nom)} AND s.ordre = {r['ordre']})")
         ref, url, methode = r["source"]
         champs = {k: r[k] for k in ("code", "famille", "variable", "comparateur", "seuil_jour")}
-        champs.update(agregat="nb_jours", seuil_stade=r["seuil_stade"], sens="max_tolere",
+        champs.update(agregat=r.get("agregat", "nb_jours"), seuil_stade=r["seuil_stade"], sens="max_tolere",
                       eliminatoire=r["eliminatoire"], type_marge=r["type_marge"], m_risque=r["m_risque"],
                       m_critique=r["m_critique"], m_letal=r["m_letal"], statut_source=r["statut_source"],
-                      source_ref=f"Seuil du jour : {ref}. {r['note']}. seuil_stade calculé, non sourcé.",
+                      source_ref=(f"{ref}. {r['note']}." if r.get("agregat") == "duree_cycle" else
+                                  f"Seuil du jour : {ref}. {r['note']}. seuil_stade calculé, non sourcé."),
                       source_url=url, methode_obtention=methode)
         champs.update(tracabilite(RELUES.get((r["culture"], r["ordre"], r["code"]))))
         champs["est_test"] = True
@@ -292,18 +368,24 @@ def main() -> None:
             evalues = float((ww * ~np.isnan(x)).sum() / ww.sum())
             completes.append({**r, **tolerance(p90, r["eliminatoire"]), "p90_jours": p90,
                               "part_cycles_evalues": round(evalues, 3)})
-        log.info("%s : %d règles", code, len(regles))
+        x, ww = durees_survivantes(code, c, [r for r in completes if r["culture"] == code], dates, clim, w)
+        p90 = ex.quantiles_ponderes(x, ww, [0.9])[0]
+        completes.append({**regle_cycle_long(code, p90), "p90_jours": p90,
+                          "part_cycles_evalues": round(float((ww * ~np.isnan(x)).sum() / ww.sum()), 3)})
+        log.info("%s : %d règles, durée semis-maturité P90 %.0f jours", code, len(regles) + 1, p90)
 
     sortie = racine / "reference" / "referentiel" / "candidat"
     sortie.mkdir(parents=True, exist_ok=True)
     (sortie / "referentiel_candidat.sql").write_text(sql(completes), encoding="utf-8", newline="\n")
     ecrire_csv(sortie / "regles_candidates.csv",
-               [{**r, "stade": CULTURES[r["culture"]]["stades"][r["ordre"] - 1][0], "source_ref": r["source"][0],
+               [{**r, "agregat": r.get("agregat", "nb_jours"),
+                 "stade": CULTURES[r["culture"]]["stades"][r["ordre"] - 1][0], "source_ref": r["source"][0],
                  "source_url": r["source"][1],
                  **dict(zip(("verifie_par", "date_verif", "source_type"),
                             RELUES.get((r["culture"], r["ordre"], r["code"]), ("", "", "")))),
                  "supposé": CULTURES[r["culture"]]["suppose"]} for r in completes],
-               ["culture", "ordre", "stade", "code", "variable", "comparateur", "seuil_jour", "seuil_stade",
+               ["culture", "ordre", "stade", "code", "famille", "agregat", "variable", "comparateur", "seuil_jour",
+                "seuil_stade",
                 "type_marge", "m_risque", "m_critique", "m_letal", "eliminatoire", "statut_source", "p90_jours",
                 "part_cycles_evalues", "source_ref", "source_url", "note", "verifie_par", "date_verif",
                 "source_type", "supposé"])

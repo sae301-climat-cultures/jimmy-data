@@ -75,15 +75,32 @@ def _milliemes(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 def preparer_serie(dates, t_min, t_max, t_moy, precip) -> Serie:
     """Construit une Serie à partir de colonnes (dates croissantes, éventuellement avec des jours absents)."""
-    dates = [d if isinstance(d, date) else date.fromisoformat(str(d)[:10]) for d in dates]
-    debut, fin = dates[0], dates[-1]
-    n = (fin - debut).days + 1
-    pos = np.array([(d - debut).days for d in dates])
-    brut = {}
-    for nom, col in zip(VARIABLES, (t_min, t_max, t_moy, precip)):
+    jours = np.asarray(pd_dates(dates), dtype="datetime64[D]")
+    debut = jours[0].astype(date)
+    pos = (jours - jours[0]).astype(np.int64)
+    n = int(pos[-1]) + 1
+    if n == len(pos) and (np.diff(pos) == 1).all():
+        return serie_contigue(debut, t_min, t_max, t_moy, precip)
+    brut = []
+    for col in (t_min, t_max, t_moy, precip):
         plein = np.full(n, np.nan)
         plein[pos] = np.asarray(col, dtype=float)
-        brut[nom] = plein
+        brut.append(plein)
+    return serie_contigue(debut, *brut)
+
+
+def pd_dates(dates):
+    """Dates (date, datetime, Timestamp ou texte ISO) en datetime64[D]."""
+    try:
+        return np.asarray(dates, dtype="datetime64[D]")
+    except (TypeError, ValueError):
+        return np.array([np.datetime64(str(d)[:10], "D") for d in dates])
+
+
+def serie_contigue(debut: date, t_min, t_max, t_moy, precip) -> Serie:
+    """Série déjà journalière et sans trou de dates (valeurs NaN permises), à partir du jour `debut`."""
+    brut = {nom: np.asarray(col, dtype=float) for nom, col in zip(VARIABLES, (t_min, t_max, t_moy, precip))}
+    n = len(brut["t_min"])
     val, pres = {}, {}
     for v in VARIABLES:
         val[v], pres[v] = _milliemes(brut[v])
