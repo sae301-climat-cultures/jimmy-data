@@ -196,6 +196,8 @@ RELUES = {
     ("TOURNESOL", 3, "CHALEUR"): ("Lord", "2026-12-03", "SECONDAIRE"),
     # Terres Inovia lu dans l'article Terre-net du 24/06/2026 : source secondaire (relu par Lord le 04/12/2026)
     ("TOURNESOL", 2, "EAU_VEGETATIVE"): ("Lord", "2026-12-04", "SECONDAIRE"),
+    # NDSU/SDSU, Sunflower Production ch. 13 (2021), relu par Lord le 04/12/2026 ; pas GEL du stade 2 (source STICS)
+    ("TOURNESOL", 3, "GEL_FLORAISON"): ("Lord", "2026-12-04", "PRIMAIRE"),
 }
 # Idem pour une culture et tous ses stades : même source, même relecture.
 CULTURES_RELUES = {"MAIS_GRAIN": ("Lord", "2026-12-03", "PRIMAIRE"),
