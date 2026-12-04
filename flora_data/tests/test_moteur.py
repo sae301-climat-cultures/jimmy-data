@@ -153,3 +153,47 @@ def test_eau_grande_reserve_retarde_le_stress():
     petite = moteur.simuler(_serie_eau(0), c, np.array([0]), PARAMS_EAU, eau={"ru_mm": 40, "latitude": 45})
     grande = moteur.simuler(_serie_eau(0), c, np.array([0]), PARAMS_EAU, eau={"ru_mm": 200, "latitude": 45})
     assert petite.agregat[0, 0] < grande.agregat[0, 0]
+
+
+# --------------------------------------------------------------- conventions A7 et A8 (points-ouverts §5)
+def test_a7_t_moy_gardee_si_t_min_ou_t_max_manque():
+    """A7 : jour sans t_min ni t_max mais avec t_moy : t_moy gardée telle quelle, degrés-jours comptés (méthode
+    SIMPLE), pas d'anomalie inventée faute de bornes."""
+    d0 = date(2045, 4, 1)
+    s = moteur.preparer_serie([d0, d0 + timedelta(days=1)], [np.nan, 5.0], [np.nan, 20.0], [15.0, 12.0], [0, 0])
+    c = moteur.Culture(nom="x", t_base=0, t_plafond=None, methode_dj="SIMPLE", stades=[(1, "s", 10.0)], regles=[])
+    dj, ok = moteur.degres_jours(s, c)
+    assert ok.tolist() == [True, True]
+    assert (dj // 2).tolist() == [15 * moteur.ECHELLE, 12 * moteur.ECHELLE]
+    assert not s.anomalie[0]
+    assert not s.present["t_min"][0] and s.present["t_moy"][0]
+
+
+def test_a7_min_max_ignore_le_jour_sans_bornes():
+    """A7, méthode MIN_MAX : sans t_min ni t_max, le jour ne compte pas (A11), même si t_moy est là."""
+    d0 = date(2045, 4, 1)
+    s = moteur.preparer_serie([d0], [np.nan], [np.nan], [15.0], [0])
+    c = moteur.Culture(nom="x", t_base=6, t_plafond=30, methode_dj="MIN_MAX", stades=[(1, "s", 10.0)], regles=[])
+    dj, ok = moteur.degres_jours(s, c)
+    assert ok.tolist() == [False] and dj.tolist() == [0]
+
+
+def test_a8_deux_blocs_de_meme_longueur_meilleur_score():
+    """A8 : deux blocs de même longueur au-dessus du seuil : celui qui contient le meilleur score."""
+    scores = [(100, 90.0), (107, 91.0), (114, 50.0), (121, 95.0), (128, 92.0)]
+    f = moteur.fenetre_semis(scores, 10)          # seuil 85 : blocs [100, 107] et [121, 128]
+    assert (f["debut"], f["fin"], f["date_semis_max"]) == (121, 128, 121)
+
+
+def test_a8_egalite_parfaite_le_plus_precoce():
+    """A8 : même longueur et même meilleur score : le premier bloc (le plus précoce)."""
+    scores = [(100, 95.0), (107, 90.0), (114, 50.0), (121, 95.0), (128, 90.0)]
+    f = moteur.fenetre_semis(scores, 10)
+    assert (f["debut"], f["fin"]) == (100, 107)
+
+
+def test_a8_le_plus_long_bloc_gagne_meme_moins_bon():
+    """§5.3 : la longueur prime ; le meilleur score global peut être hors de la fenêtre retenue."""
+    scores = [(100, 99.0), (107, 50.0), (114, 90.0), (121, 91.0), (128, 92.0)]
+    f = moteur.fenetre_semis(scores, 10)          # seuil 89 : [100] et [114, 121, 128]
+    assert (f["debut"], f["fin"], f["meilleur_score"]) == (114, 128, 99.0)
