@@ -183,7 +183,8 @@ Manquantes :
 Outil `explorer_calage_mais.py` (scikit-learn, non ajouté aux dépendances). 2 444 couples département × année (rejoué le 03/12 avec Schauberger RAW et une tendance sans l'année évaluée ;
 avant : 2 356 couples, 18,1 % de pertes), 68 départements cultivant le maïs (surface médiane ≥ 3 000 ha), 1990-2025.
 Perte = rendement ≥ 10 % sous la tendance quadratique du département : 20,6 % des cas. Stades en degrés-jours depuis un semis fixe au 20 avril
-(levée 85, floraison 780-1080, maturité 1800). Validation : une année laissée de côté, ou un bloc de départements
+(levée 85, floraison 780-1080, maturité 1800 ; depuis le 04/12/2026, `CALENDRIERS` est à 80 et 1850, Lorgeou 2005 :
+ces résultats n'ont pas été rejoués). Validation : une année laissée de côté, ou un bloc de départements
 (6 blocs géographiques).
 
 **Pouvoir de prédiction hors échantillon (AUC, 0,5 = hasard)**
@@ -457,7 +458,8 @@ rendements. (b) Tester une cible continue. (c) Refaire avec le blé. (d) Tester 
 - Climat : SIM2 quotidien, moyenne des mailles des communes du département (pondérée par le nombre de communes) ;
   température (`climat_departement_quotidien.parquet`) et eau (`eau_departement_quotidien.parquet`).
 - Stades : degrés-jours du maïs (formule min-max, base 6 °C, plafond 30 °C) depuis un semis fixé au 20 avril :
-  levée 85, début de floraison 780, fin 1080, maturité 1 800 ; fenêtres SOL (semis-levée), VEG, FLO, REM, CYC
+  levée 85, début de floraison 780, fin 1080, maturité 1 800 (valeurs de ce calcul ; `CALENDRIERS` est passé à 80 et
+  1 850 le 04/12/2026, non rejoué) ; fenêtres SOL (semis-levée), VEG, FLO, REM, CYC
   (levée-maturité) ; cycle coupé au 31 octobre (20 % des cycles n'atteignent pas la maturité).
 
 **Cibles**
@@ -590,7 +592,7 @@ rapport ; seuls le jeu de rendements (doi 10.5880/PIK.2021.001) et les revues ci
 | Nombre de jours, pas degrés cumulés | **Source** : Hawkins et al. 2013 (comptage meilleur) ; contrepoids Schlenker et Roberts 2009 | **Confirmé par nos essais** (§6, §7) |
 | Jours tolérés = chances de perte au moins doublées | **Source** : méthode de Schauberger et al. 2021 | Nos valeurs (0 à 3 jours) se comparent à Le Roux et al. 2024 (2 à 5 jours) et sont **loin des 23 jours de notre référentiel candidat** |
 | Comparaison par stade et sur le cycle entier | **Source** : Le Roux et al. 2024 (phases) ; Magno et al. 2022 (colza, par stade : R² 13,4 % contre 9,2 %, sans test hors échantillon) | Schauberger travaille au mois, pas au stade |
-| Stades en degrés-jours : levée 85, floraison 780-1080, maturité 1 800 | **Source** : ARVALIS (levée 80, floraison 790-1070, maturité 1 600-2 100), milieux de fourchette (`CALENDRIERS`) | Formule min-max, base 6 °C, plafond 30 °C : formule de la chambre d'agriculture de Normandie et d'ARVALIS, **identique à notre fonction** (§13.3, vérification par résumé) |
+| Stades en degrés-jours : levée 80, floraison 780-1080, maturité 1 850 (85 et 1 800 avant le 04/12/2026) | **Source** : Lorgeou (ARVALIS), Perspectives Agricoles n° 309, 2005 (levée 80, floraison 790-1070, maturité 1 600-2 100), milieux de fourchette (`CALENDRIERS`) | Formule min-max, base 6 °C, plafond 30 °C : formule de la chambre d'agriculture de Normandie et d'ARVALIS, **identique à notre fonction** (§13.3, vérification par résumé) |
 | Semis fixe au 20 avril | **Choix de l'analyse** (simplification) | Les semis sont plus précoces dans le Sud (Caubel et al. 2015, 2018 : **textes non lus**, seulement les résumés). Fenêtres décalées (§6) |
 | Eau par l'humidité du sol (SWI) | **Choix de l'analyse**, motivé par Zhu et al. 2021 (les modèles de culture ratent l'excès d'eau) | Le Roux 2024 utilise un bilan (pluie − ETP) : nous l'avons testé, il prédit moins bien (§8). SWI = sortie du modèle ISBA de Météo-France |
 | Seuils de SWI : 0,4 (sec), 0,2 (très sec), 0,9 (saturé) | **0,4 : proche du seuil FAO-56 (0,45) ; 0,2 et 0,9 : choix de l'analyse, sans source (voir §13.1)** | À présenter comme tels ; une étude de sensibilité (autres seuils) reste à faire, ou une source météorologique à trouver |

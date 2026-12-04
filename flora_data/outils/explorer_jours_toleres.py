@@ -40,8 +40,9 @@ CALENDRIERS = {
                                     "maturite": 2800},
                          "source": "Chambres d'agriculture PdL-Bretagne (1100, 2000, 2800) ; INRAE (+145)"},
     "MAIS_GRAIN": {"semis": (4, 20), "formule": "min_max", "base": 6.0, "plafond": 30.0, "surface": 3000,
-                   "bornes": {"levee": 85, "debut_floraison": 780, "fin_floraison": 1080, "maturite": 1800},
-                   "source": "ARVALIS (levée 80, floraison 790-1070, maturité 1600-2100) : milieux de fourchette"},
+                   "bornes": {"levee": 80, "debut_floraison": 780, "fin_floraison": 1080, "maturite": 1850},
+                   "source": "Lorgeou (ARVALIS), Perspectives Agricoles n° 309, 2005 : levée 80, floraison 790-1070, "
+                             "maturité 1600-2100 (milieu 1850)"},
     "TOURNESOL": {"semis": (4, 10), "formule": "moyenne", "base": 4.8, "plafond": None, "surface": 2000,
                   "bornes": {"levee": 90, "debut_floraison": 776, "floraison": 926, "fin_floraison": 1176,
                              "maturite": 1775},
