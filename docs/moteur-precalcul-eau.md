@@ -67,5 +67,5 @@ Le stade « 2 nœuds » n'a pas de source primaire : il est fusionné dans la mo
 ## Reste à faire côté data
 
 - Relire les sources du blé et de la règle d'eau. `verifie_par` reste vide tant qu'une personne ne les a pas ouvertes.
-- Tournesol, règle CHALEUR (E5) : à trancher (voir `points-ouverts.md`).
+- Tournesol, règle CHALEUR (E5) : **plafonnée à RISQUE** (décision du 04/12 au soir). `plafond_risque=True` dans `REGLES`, appliqué par `plafonner_risque` : marges absolues (S − 10 % ; 365 ; 365), donc OK puis RISQUE, jamais CRITIQUE. Test : `test_plafond_risque_jamais_critique`. Il reste à recalculer la France, recharger la base et vérifier Auch.
 - Seuils d'eau du blé et du maïs : à chercher. Faute de seuil, rien n'est branché.

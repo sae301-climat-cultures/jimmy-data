@@ -94,10 +94,11 @@ CULTURES = {
 }
 
 
-def R(culture, ordre, code, variable, comparateur, seuil_jour, statut, source, note, eliminatoire=False):
+def R(culture, ordre, code, variable, comparateur, seuil_jour, statut, source, note, eliminatoire=False,
+      plafond_risque=False):
     return {"culture": culture, "ordre": ordre, "code": code, "variable": variable, "comparateur": comparateur,
             "seuil_jour": seuil_jour, "statut_source": statut, "source": source, "note": note,
-            "eliminatoire": eliminatoire, "famille": "CHALEUR" if comparateur.startswith(">") else "FROID"}
+            "eliminatoire": eliminatoire, "plafond_risque": plafond_risque, "famille": "CHALEUR" if comparateur.startswith(">") else "FROID"}
 
 
 REGLES = [
@@ -175,7 +176,9 @@ REGLES = [
        "https://arxiv.org/pdf/1705.06447", "EXTRACTION_IA"),
       "tableau 2, p. 14 : 1[Tm > 28], en jours ; Tm = température moyenne de l'air (p. 5) ; 28 est la limite haute de "
       "l'optimum (photosynthèse réduite au-delà, nulle à 37), pas un seuil de dégâts ; réponse reprise de Villalobos "
-      "et al., 1996, non ouvert ; chaleur peu influente sur le rendement dans leurs essais (p. 10)"),
+      "et al., 1996, non ouvert ; chaleur peu influente sur le rendement dans leurs essais (p. 10). Décision E5 "
+      "du 04/12/2026 : la règle est plafonnée à RISQUE (jamais CRITIQUE), puisque la source n'y voit pas un seuil "
+      "de dégâts", plafond_risque=True),
 ]
 
 # Règles dont une PERSONNE a ouvert la source : (culture, ordre, code) -> (verifie_par, date_verif,
@@ -292,6 +295,14 @@ def regle_eau_tournesol() -> dict:
                     "(tableau 22), pluie entièrement efficace (supposé)"}
 
 
+def plafonner_risque(t: dict) -> dict:
+    """Décision E5 (04/12/2026) : règle qui ne peut donner que OK ou RISQUE. Marges absolues : même limite OK que
+    les marges relatives (S - 10 %), puis RISQUE jusqu'à DUREE_LIMITE jours, qu'aucun stade ne dépasse."""
+    s = t["seuil_stade"]
+    m_r = t["m_risque"] if t["type_marge"] == "ABSOLUE" else round(0.10 * s, 2)
+    return {**t, "type_marge": "ABSOLUE", "m_risque": m_r, "m_critique": DUREE_LIMITE, "m_letal": DUREE_LIMITE}
+
+
 def tolerance(p90: float, eliminatoire: bool) -> dict:
     """seuil_stade et marges. Sans aucun jour « normal » : 0,5 jour et marges absolues (0 jour = OK)."""
     if eliminatoire:
@@ -399,7 +410,10 @@ def main() -> None:
             ww = np.tile(w, len(valeurs[t[1]]))
             p90 = ex.quantiles_ponderes(x, ww, [0.9])[0]
             evalues = float((ww * ~np.isnan(x)).sum() / ww.sum())
-            completes.append({**r, **tolerance(p90, r["eliminatoire"]), "p90_jours": p90,
+            t = tolerance(p90, r["eliminatoire"])
+            if r.get("plafond_risque"):
+                t = plafonner_risque(t)
+            completes.append({**r, **t, "p90_jours": p90,
                               "part_cycles_evalues": round(evalues, 3)})
         x, ww = durees_survivantes(code, c, [r for r in completes if r["culture"] == code], dates, clim, w)
         p90 = ex.quantiles_ponderes(x, ww, [0.9])[0]

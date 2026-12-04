@@ -76,3 +76,17 @@ def test_profils_par_defaut():
     s = pr.sql([])
     profils = [l for l in s.splitlines() if l.startswith("INSERT INTO profil_score")]
     assert len(profils) == 4 * len(pr.CULTURES) and all("1, 'DEFAUT')" in l for l in profils)
+
+
+def test_plafond_risque_jamais_critique():
+    """Décision E5 : CHALEUR du tournesol ne dépasse jamais RISQUE, même avec beaucoup de jours."""
+    import numpy as np
+    from flora_data import moteur
+    from flora_data.outils import preparer_referentiel as pr
+    t = pr.plafonner_risque(pr.tolerance(2.0, False))
+    assert (t["type_marge"], t["m_risque"], t["m_critique"], t["m_letal"]) == ("ABSOLUE", 0.2, 365, 365)
+    r = moteur.Regle(code="CHALEUR", stade=1, famille="CHALEUR", variable="t_moy", comparateur=">", seuil_jour=28,
+                     agregat="nb_jours", seuil_stade=t["seuil_stade"], sens="max_tolere", eliminatoire=False,
+                     type_marge="ABSOLUE", marges=(t["m_risque"], t["m_critique"], t["m_letal"]))
+    niv = moteur.niveaux(np.array([0, 1, 2, 3, 30, 200]), 1, r, {})
+    assert list(niv) == [0, 0, 1, 1, 1, 1]
