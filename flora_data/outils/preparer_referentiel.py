@@ -72,9 +72,12 @@ CULTURES = {
         "nom": "Tournesol", "saison": "PRINTEMPS", "type_varietal": "précoce à mi-précoce",
         "t_base": 4.8, "t_plafond": None, "semis_min": 84, "semis_max": 120, "duree_max_cycle": 200,
         "formule": "moyenne", "semis": (4, 10), "surface": 2000,
-        "source": ("Picheny et al., bornes TDF1 et TDM3 du modèle SUNFLO (milieux)",
+        "source": ("Picheny, Trépos, Poublan, Casadebaig (2015), tableau 1, p. 4 : bornes TDF1 (765-907) et TDM3 "
+                   "(1540-1830) du modèle SUNFLO, depuis la levée, tirées d'un jeu de variétés existantes publié "
+                   "ailleurs ; base 4,8 : Mangin et al., arXiv 1705.06447, p. 5",
                    "https://arxiv.org/pdf/1509.05697", "EXTRACTION_IA"),
-        "suppose": "levée à 90 degrés-jours ; milieux de fourchettes ; durée maximale ; plage de semis (relevé J1)",
+        "suppose": "levée à 90 degrés-jours ; milieux de fourchettes (836 ; 1685 = 836 + 849) ; durée maximale ; "
+                   "plage de semis (relevé J1)",
         "stades": [("Semis à levée", 0, 9, 90), ("Levée à floraison", 9, 65, 836),
                    ("Floraison à maturité", 65, 89, 849)],
     },
@@ -156,7 +159,8 @@ RELUES = {
     ("TOURNESOL", 3, "CHALEUR"): ("Lord", "2026-12-03", "SECONDAIRE"),
 }
 # Idem pour une culture et tous ses stades : même source, même relecture.
-CULTURES_RELUES = {"MAIS_GRAIN": ("Lord", "2026-12-03", "PRIMAIRE")}
+CULTURES_RELUES = {"MAIS_GRAIN": ("Lord", "2026-12-03", "PRIMAIRE"),
+                   "TOURNESOL": ("Lord", "2026-12-04", "SECONDAIRE")}
 
 
 def tracabilite(relue) -> dict:
