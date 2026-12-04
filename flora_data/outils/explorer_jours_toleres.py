@@ -36,9 +36,10 @@ ANNEES_MIN = 12               # années de rendement pour retirer la tendance d'
 # culture → semis (mois, jour), formule des degrés-jours, cumuls des bornes, surface minimale (ha), source
 CALENDRIERS = {
     "BLE_TENDRE_HIVER": {"semis": (10, 20), "formule": "moyenne", "base": 0.0, "plafond": 25.0, "surface": 5000,
-                         "bornes": {"semis": 0, "epi1cm": 1100, "epiaison": 2000, "fin_floraison": 2145,
-                                    "maturite": 2800},
-                         "source": "Chambres d'agriculture PdL-Bretagne (1100, 2000, 2800) ; INRAE (+145)"},
+                         "bornes": {"semis": 0, "epi1cm": 950, "epiaison": 1620, "fin_floraison": 1765,
+                                    "maturite": 2400},
+                         "source": "ARVALIS 2022 (épi 1 cm 650-1250, milieu 950) ; INRAE Clermont (épiaison 1620, "
+                                   "floraison +145) ; ARVALIS (maturité = épiaison + 780)"},
     "MAIS_GRAIN": {"semis": (4, 20), "formule": "min_max", "base": 6.0, "plafond": 30.0, "surface": 3000,
                    "bornes": {"levee": 80, "debut_floraison": 780, "fin_floraison": 1080, "maturite": 1850},
                    "source": "Lorgeou (ARVALIS), Perspectives Agricoles n° 309, 2005 : levée 80, floraison 790-1070, "

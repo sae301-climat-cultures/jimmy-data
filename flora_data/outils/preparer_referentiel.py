@@ -31,8 +31,13 @@ from flora_data.stockage import Stockage
 log = logging.getLogger(__name__)
 
 ARVALIS = "https://www.arvalis.fr/infos-techniques/"
-CHAMBRES = ("Chambres d'agriculture Pays de la Loire et Bretagne, catalogue AgriClim (2022), p. 37-40",
-            "https://pays-de-la-loire.chambres-agriculture.fr/", None)
+# Décision B5 du 04/12/2026 : blé resourcé sans AgriClim (introuvable en ligne). Liens testés le 04/12/2026.
+BLE_STADES = ("INRAE Clermont-Ferrand (UMR 1095), « Étude d'une longue série de données météo » : épiaison à 1620 dj "
+              "depuis le semis (Étoile de Choisy, 2012), floraison = épiaison + 145 dj, maturité = épiaison + 780 dj ; "
+              "ARVALIS, « Blé tendre : le stade épi 1 cm approche » (2022) : « Les besoins varient de 650°C à 1250°C "
+              "(base 0°C) » ; ARVALIS, « Céréales à paille et canicule » : « La maturité physiologique est atteinte "
+              "vers 780°Cj après l'épiaison »",
+              "https://umr1095.clermont.hub.inrae.fr/content/download/5480/71978?version=1", "EXTRACTION_IA")
 LIVRE = ("Beaudoin et al., STICS soil-crop model, Quae 2023, tableau 15.17, p. 356 (tmaxremp, Corn)",
          "https://doi.org/10.35690/978-2-7592-3679-4", "FICHIER_MODELE")
 BLE_STICS = ("Gawinowski et al., variétés de blé dans STICS (tgel…, tletale), INRAE et Arvalis",
@@ -50,10 +55,14 @@ CULTURES = {
     "BLE_TENDRE_HIVER": {
         "nom": "Blé tendre d'hiver", "saison": "HIVER", "type_varietal": "non choisi (modèle régional Ouest)",
         "t_base": 0.0, "t_plafond": 25.0, "semis_min": 274, "semis_max": 334, "duree_max_cycle": 330,
-        "formule": "moyenne", "semis": (10, 20), "surface": 5000, "source": CHAMBRES,
-        "suppose": "durée maximale ; plage de semis « octobre-novembre » (relevé J1)",
-        "stades": [("Semis à épi 1 cm", 0, 30, 1100), ("Épi 1 cm à 2 nœuds", 30, 32, 200),
-                   ("2 nœuds à épiaison", 32, 55, 700), ("Épiaison à grain pâteux", 55, 85, 800)],
+        "formule": "moyenne", "semis": (10, 20), "surface": 5000, "source": BLE_STADES,
+        "suppose": "épi 1 cm au milieu de la fourchette ARVALIS 650-1250 (950) ; épiaison 1620 depuis le semis = valeur "
+                   "d'Étoile de Choisy (la plus haute somme observée à Clermont), sans le frein de vernalisation et de "
+                   "photopériode que la source ajoute ; maturité = épiaison + 780 (ARVALIS, plage 700-850) ; stade "
+                   "2 nœuds non sourcé, donc fusionné dans la montaison ; durée maximale ; plage de semis "
+                   "« octobre-novembre » (relevé J1)",
+        "stades": [("Semis à épi 1 cm", 0, 30, 950), ("Épi 1 cm à épiaison", 30, 55, 670),
+                   ("Épiaison à maturité physiologique", 55, 89, 780)],
     },
     "MAIS_GRAIN": {
         "nom": "Maïs grain", "saison": "PRINTEMPS", "type_varietal": "non choisi (milieu de fourchette)",
@@ -104,26 +113,22 @@ REGLES = [
       ("ARVALIS, Blé tendre : le stade épi 1 cm approche (2022)", ARVALIS + "ble-tendre-le-stade-epi-1-cm-approche",
        "EXTRACTION_IA"),
       "la page donne « en dessous de -4°C à -5°C » à partir d'épi 1 cm, sans stade précis ; valeur retenue : -4, "
-      "borne haute ; STICS (feuillage adulte, 10 %) : -4,5"),
-    R("BLE_TENDRE_HIVER", 3, "GEL_MONTAISON", "t_min", "<=", -4.0, "UNIQUE",
-      ("ARVALIS, Blé tendre : le stade épi 1 cm approche (2022)", ARVALIS + "ble-tendre-le-stade-epi-1-cm-approche",
-       "EXTRACTION_IA"),
-      "la page donne « en dessous de -4°C à -5°C » à partir d'épi 1 cm, sans stade précis ; valeur retenue : -4, "
-      "borne haute ; ARVALIS, « Froid courant montaison » (25/04/2024) : « en-dessous de -2°C environ » autour de la "
-      "dernière feuille pointante, et « Froid sur céréales » (02/05/2024) : « de -5 / -7°C à épi 1 cm, à "
-      "progressivement 0°C vers floraison ». Décidé le 04/12/2026 : -4 gardé, risque de fin de stade sous-estimé ; "
-      "découpage à faire quand le cumul de la dernière feuille pointante sera sourcé"),
-    R("BLE_TENDRE_HIVER", 4, "GEL_FLORAISON", "t_min", "<=", -4.5, "CONTRADICTOIRE", BLE_STICS,
+      "borne haute ; STICS (feuillage adulte, 10 %) : -4,5 ; ARVALIS, « Froid courant montaison » (25/04/2024) : "
+      "« en-dessous de -2°C environ » autour de la dernière feuille pointante, et « Froid sur céréales » (02/05/2024) : "
+      "« de -5 / -7°C à épi 1 cm, à progressivement 0°C vers floraison ». Décidé le 04/12/2026 : -4 gardé, risque de "
+      "fin de stade sous-estimé. Stades épi 1 cm-2 nœuds et 2 nœuds-épiaison fusionnés le 04/12/2026 (2 nœuds non "
+      "sourcé), même règle sur les deux"),
+    R("BLE_TENDRE_HIVER", 3, "GEL_FLORAISON", "t_min", "<=", -4.5, "CONTRADICTOIRE", BLE_STICS,
       "STICS : 10 % de dégâts sur les grains (tgelflo10) ; ARVALIS : 0. Valeur retenue : -4,5 ; "
       "le risque est peut-être sous-estimé. " + LIVRE_BLE + " (tgelflo10) ; vaut à partir de la floraison, notre stade "
       "commence à l'épiaison ; ARVALIS, « Froid sur céréales » (02/05/2024) : « progressivement 0°C vers floraison », "
       "mais « des températures à -1°C/0°C n'ont pas provoqué de dégâts » avec un bon rayonnement. Décidé le "
       "04/12/2026 : -4,5 gardé, écart avec ARVALIS noté"),
-    R("BLE_TENDRE_HIVER", 4, "ECHAUDAGE", "t_max", ">", 25.0, "VERIFIEE",
+    R("BLE_TENDRE_HIVER", 3, "ECHAUDAGE", "t_max", ">", 25.0, "VERIFIEE",
       ("Gate, Blondlot, Gouache, Deudon, Vignier (ARVALIS), OCL vol. 15 n° 5, 2008, p. 333-334 : jours où la "
        "température maximale excède 25 °C entre l'épiaison et la maturité physiologique (« jours échaudants »)",
        "https://www.ocl-journal.org/fr/articles/ocl/pdf/2008/05/ocl2008155p332.pdf", "EXTRACTION_IA"),
-      "l'article s'arrête à la maturité physiologique, nous au grain pâteux ; c'est un indicateur de risque (nombre "
+      "même période que notre stade (épiaison à maturité physiologique) ; c'est un indicateur de risque (nombre "
       "de jours), pas un seuil de dégâts ; STICS arrête le remplissage au-delà de 38 sur la température maximale de "
       "la plante"),
     R("MAIS_GRAIN", 2, "GEL", "t_min", "<=", 0.0, "UNIQUE",
@@ -179,10 +184,9 @@ REGLES = [
 RELUES = {
     ("BLE_TENDRE_HIVER", 1, "GEL"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("BLE_TENDRE_HIVER", 1, "GEL_LETAL"): ("Lord", "2026-12-03", "PRIMAIRE"),
-    ("BLE_TENDRE_HIVER", 4, "GEL_FLORAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
+    ("BLE_TENDRE_HIVER", 3, "GEL_FLORAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("BLE_TENDRE_HIVER", 2, "GEL_MONTAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
-    ("BLE_TENDRE_HIVER", 3, "GEL_MONTAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
-    ("BLE_TENDRE_HIVER", 4, "ECHAUDAGE"): ("Lord", "2026-12-04", "PRIMAIRE"),
+    ("BLE_TENDRE_HIVER", 3, "ECHAUDAGE"): ("Lord", "2026-12-04", "PRIMAIRE"),
     ("MAIS_GRAIN", 2, "GEL"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("MAIS_GRAIN", 3, "CHALEUR_FLORAISON"): ("Lord", "2026-12-03", "PRIMAIRE"),
     ("MAIS_GRAIN", 4, "ARRET_REMPLISSAGE"): ("Lord", "2026-12-03", "PRIMAIRE"),

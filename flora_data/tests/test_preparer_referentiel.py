@@ -46,7 +46,7 @@ def test_sql_marque_tout_en_test():
     s = pr.sql([regle])
     inserts = [l for l in s.splitlines() if l.startswith("INSERT") and "profil_score" not in l]
     assert inserts and all(l.rstrip(");").endswith("true") for l in inserts)
-    assert "verifie_par" not in inserts[-1] and "d''agriculture" in s        # règle non relue ; apostrophe échappée
+    assert "verifie_par" not in inserts[-1] and "d''une longue série" in s     # règle non relue ; apostrophe échappée
 
 
 def test_relecteur_seulement_sur_les_regles_relues():
