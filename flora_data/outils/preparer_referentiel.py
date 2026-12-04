@@ -111,12 +111,14 @@ REGLES = [
       "la page donne « en dessous de -4°C à -5°C » à partir d'épi 1 cm, sans stade précis ; valeur retenue : -4, "
       "borne haute ; ARVALIS, « Froid courant montaison » (25/04/2024) : « en-dessous de -2°C environ » autour de la "
       "dernière feuille pointante, et « Froid sur céréales » (02/05/2024) : « de -5 / -7°C à épi 1 cm, à "
-      "progressivement 0°C vers floraison »"),
+      "progressivement 0°C vers floraison ». Décidé le 04/12/2026 : -4 gardé, risque de fin de stade sous-estimé ; "
+      "découpage à faire quand le cumul de la dernière feuille pointante sera sourcé"),
     R("BLE_TENDRE_HIVER", 4, "GEL_FLORAISON", "t_min", "<=", -4.5, "CONTRADICTOIRE", BLE_STICS,
       "STICS : 10 % de dégâts sur les grains (tgelflo10) ; ARVALIS : 0. Valeur retenue : -4,5 ; "
       "le risque est peut-être sous-estimé. " + LIVRE_BLE + " (tgelflo10) ; vaut à partir de la floraison, notre stade "
       "commence à l'épiaison ; ARVALIS, « Froid sur céréales » (02/05/2024) : « progressivement 0°C vers floraison », "
-      "mais « des températures à -1°C/0°C n'ont pas provoqué de dégâts » avec un bon rayonnement"),
+      "mais « des températures à -1°C/0°C n'ont pas provoqué de dégâts » avec un bon rayonnement. Décidé le "
+      "04/12/2026 : -4,5 gardé, écart avec ARVALIS noté"),
     R("BLE_TENDRE_HIVER", 4, "ECHAUDAGE", "t_max", ">", 25.0, "VERIFIEE",
       ("Gate, Blondlot, Gouache, Deudon, Vignier (ARVALIS), OCL vol. 15 n° 5, 2008, p. 333-334 : jours où la "
        "température maximale excède 25 °C entre l'épiaison et la maturité physiologique (« jours échaudants »)",

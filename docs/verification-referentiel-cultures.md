@@ -373,10 +373,12 @@ sans changer aucune valeur.
 | Froid sur céréales : faut-il craindre des dégâts ? (02/05/2024) | https://www.arvalis.fr/infos-techniques/froid-sur-cereales-faut-il-craindre-des-degats | « à tallage : résistance la plus forte à des températures < -12 à -15°C » ; « lors de la montaison : de -5 / -7°C à épi 1 cm, à progressivement 0°C vers floraison » ; « des températures à -1°C/0°C n'ont pas provoqué de dégâts, surtout lorsqu'elles étaient associées à de bons rayonnements » |
 | Froid courant montaison : quels risques pour les céréales à paille ? (25/04/2024) | https://www.arvalis.fr/infos-techniques/froid-courant-montaison-risques-pour-cereales-paille | « si les températures sous abri passent en-dessous de -2°C environ pour des céréales autour du stade Dernière Feuille Pointante, il sera nécessaire d'observer les épis » |
 
-Écarts avec la base, à trancher :
+Écarts avec la base, tranchés le 04/12/2026 (valeurs gardées, écart noté ; règle 3 à découper quand le cumul de la
+dernière feuille pointante sera sourcé) :
 - Règle 3 (2 nœuds à épiaison, -4) : ARVALIS donne une sensibilité croissante, -2 vers la dernière feuille pointante.
 - Règle 4 (gel à la floraison, -4,5 selon STICS) : ARVALIS dit 0 vers la floraison, mais pas de dégâts observés à -1/0 avec un bon rayonnement.
-- Le PDF AgriClim n'est plus à l'adresse du relevé J1 sur le site des Chambres des Pays de la Loire (404 le 04/12/2026).
+- Le PDF AgriClim n'est plus à l'adresse du relevé J1 sur le site des Chambres des Pays de la Loire (404 le 04/12/2026), ni
+  sur rd-pays-de-la-loire ou bretagne, ni dans l'archive web (seule une page 404 de 2024 y est gardée).
 
 ## Tournesol : moyennes de 89 variétés (04/12/2026)
 
