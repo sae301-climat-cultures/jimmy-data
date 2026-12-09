@@ -33,6 +33,7 @@ Règle R8 : une simulation = source × modèle × scénario. Elles ne sont jamai
 | `flora_data/adaptateurs/` | Une source → séries E1 dans le stockage |
 | `flora_data/outils/` | Lignes de commande (import, rattachement, bilan) |
 | `flora_data/api.py` | API locale |
+| `docs/seuils-toutes-cultures/` | Tableau de tous les seuils de cultures relevés (J1 + J2), régénéré par `outils/fusion_seuils.py` |
 
 ## Démarrer (PC de développement ou serveur, avec Docker)
 
