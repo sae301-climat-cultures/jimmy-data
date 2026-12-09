@@ -13,9 +13,11 @@ Si un format change, on modifie d'abord le contrat, puis les deux dépôts.
 
 | Source | Accès | Adaptateur | État |
 |---|---|---|---|
-| Open-Meteo Climate | API HTTP, quota d'appels | `adaptateurs/open_meteo.py` et `openmeteo_client.py` | Codé, testé, en attente des vrais appels |
-| NEX-GDDP-CMIP6 (NASA) | THREDDS, découpe France, sans compte | `adaptateurs/nex_gddp.py` | Codé, testé, en attente du 1er téléchargement |
-| DRIAS-2020 (Météo-France) | Commande sur le portail, compte obligatoire | `adaptateurs/drias.py` | Codé sur les conventions CORDEX/DRIAS, **à valider sur un vrai export** |
+| Open-Meteo Climate | API HTTP, quota d'appels | `adaptateurs/open_meteo.py` et `openmeteo_client.py` | **France importée** (28-30/11) : 7 modèles × 6 399 points, 44 793 séries ; seule source retenue au MVP (D5) |
+| NEX-GDDP-CMIP6 (NASA) | THREDDS, découpe France, sans compte | `adaptateurs/nex_gddp.py` | **France importée** (29/11) : 30 modèles, 59 simulations, 1 136 points |
+| DRIAS-2020 (Météo-France) | Commande sur le portail, compte obligatoire | `adaptateurs/drias.py` | **France importée** (29/11) : ALADIN63_CNRM-CM5, RCP4.5 et RCP8.5, 9 872 points ; validé sur un vrai export |
+
+Détail et chiffres : `docs/plans-action.md` (plan 1).
 
 Règle R8 : une simulation = source × modèle × scénario. Elles ne sont jamais mélangées.
 
