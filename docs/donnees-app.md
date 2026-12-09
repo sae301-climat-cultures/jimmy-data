@@ -33,8 +33,8 @@ l'agriculture ».
 
 | Donnée | Pour quoi | Remarque |
 |---|---|---|
-| Référentiel des cultures | Verdict, fiche culture | Hors pipeline (DATA). **Bloque le moteur** |
-| Rendements avant 2010 | Calibration sur la référence 1991-2020 | Aucun fichier départemental trouvé (recherche non exhaustive) |
+| Référentiel des cultures | Verdict, fiche culture | Hors pipeline (DATA). Référentiel **candidat** généré par `preparer_referentiel` (16 règles relues, toutes `est_test`) : ne bloque plus le moteur (09/12/2026) |
+| Rendements avant 2010 | Calibration sur la référence 1991-2020 | Pas dans Agreste ; le calage utilise Schauberger et al. (`brut/rendements_schauberger/`, version RAW), trous comblés par Agreste (voir `plan-calage-seuils-par-stade.md`) |
 | Occupation des sols (terres agricoles) | Réserve utile des seuls sols agricoles | CORINE Land Cover, à évaluer |
 | Vent et rayonnement infrarouge | Gel radiatif (note §9.1, une piste) | NEX-GDDP (`sfcWind`, `rlds`), optionnel. SAFRAN brut les contient pour le passé |
 | Autres modèles DRIAS, RCP2.6 | Comparaison des scénarios, 6.6 (après MVP) | Optionnel : référence ALADIN63 seule, décidé le 28/11 |

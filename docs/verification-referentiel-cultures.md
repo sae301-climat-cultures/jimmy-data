@@ -151,10 +151,24 @@ Conséquences :
 
 ### Fichiers STICS (V10.0)
 
-Copiés des dépôts publics de l'équipe SticsRPacks (`SticsRTests`, `data`), et non de la distribution officielle, qui
-demande une inscription sur la forge INRAE. Licence propre aux fichiers non indiquée ; le tournesol est un
-**prototype**. Ils sont donc marqués `source_type = SECONDAIRE` : **la base les refusera comme valeurs réelles** tant
-qu'ils n'ont pas été confirmés sur les fichiers officiels. Gel (`10` / `90`), °C ; « désactivé » = le modèle ne
+**Mise à jour du 01/12/2026** : la distribution officielle `JavaSTICS-10.5.0-STICS-10.5.0.zip` a été obtenue
+(extraite dans `brut/modeles/stics_officiel/`). Ses fichiers `corn`, `rapeseed` et `proto_sunflower` sont
+**identiques, au MD5 près,** aux copies SticsRPacks utilisées jusque-là : les valeurs ci-dessous sont inchangées,
+leur source est désormais primaire (`source_type = PRIMAIRE`). Le tournesol reste un **prototype**, même dans la
+distribution. `maisopti` n'y figure pas : il reste `SECONDAIRE` (données d'exemple). Licence : le modèle STICS est
+sous **CeCILL-C v2.1** (équivalent français d'une LGPL ; doc 10.5.0, IDDN.FR.001.360007.000.S.C.2021.000.10000) ;
+aucune mention propre aux fichiers plante n'a été trouvée. Le livre, lui, est sous CC BY-NC-ND 4.0 : on peut citer
+ses tableaux, pas les rediffuser modifiés. **Confirmé par le livre (tableaux 15.x, 01/12/2026)** : maïs `corn`
+(`tdebgel` 0, `tletale` -5, `tmaxremp` 40, gel de levée désactivé) et blé (seuils de gel par phase, `tdebgel` -4,
+`tletale` -25). **Non couverts par le livre : colza et tournesol** (seulement vernalisation, racines, résidus) ;
+à relire contre la littérature, notamment `tletale` du colza (-19 dans le fichier, Terres Inovia : mort vers -18).
+`maisopti` n'est pas confirmé. `verifie_par` reste vide : la base
+refusera ces lignes comme valeurs réelles tant qu'une personne ne les a pas relues. Les prototypes `orge d'hiver` et
+`pois` de la distribution portent des valeurs de gel qui ressemblent à un gabarit (levée -20, floraison -4,5, comme
+le blé) : non extraits.
+
+Historique : les fichiers avaient d'abord été copiés des dépôts publics SticsRPacks (`SticsRTests`, `data`), faute
+d'accès à la distribution (inscription sur la forge INRAE). Gel (`10` / `90`), °C ; « désactivé » = le modèle ne
 l'utilise pas.
 
 | Phase | Colza | Tournesol | Maïs (`corn`) | Maïs (`maisopti`) |
@@ -258,7 +272,7 @@ dépassée par un cycle sur dix), l'afficher comme tel, et ne pas le présenter 
 
 Outil `preparer_referentiel`, sorties dans `reference/referentiel/candidat/` :
 `referentiel_candidat.sql` (3 cultures, 11 stades, 11 règles) et `regles_candidates.csv` (source, désaccords,
-suppositions). **Tout est `est_test = true`** : rien n'est relu, rien ne doit être affiché comme sourcé. Les noms de
+suppositions). **Tout est `est_test = true`** : seuls le maïs (culture, stades, 3 règles), 5 règles du blé et 1 du tournesol sont relus (03/12/2026), rien ne doit être affiché comme sourcé. Les noms de
 culture portent « (candidat) ».
 
 Contrôlé : syntaxe PostgreSQL, colonnes, champs obligatoires et longueurs contre `01_schema.sql`. **Non chargé dans
@@ -266,23 +280,27 @@ une base** : les contraintes `CHECK` restent à vérifier par un chargement.
 
 | Culture | Stade | Règle | Un jour compte si | Jours « normaux » (9 cycles sur 10) | Sources |
 |---|---|---|---|---|---|
-| Blé | Semis à épi 1 cm | GEL | `Tn ≤ -10` | 3 | désaccord |
-| Blé | Semis à épi 1 cm | GEL_LETAL (éliminatoire) | `Tn ≤ -25` | 0 | une seule |
-| Blé | Épi 1 cm à 2 nœuds, puis à épiaison | GEL_MONTAISON | `Tn ≤ -4` | 0 | concordantes |
-| Blé | Épiaison à grain pâteux | GEL_FLORAISON | `Tn ≤ -4,5` | 0 | désaccord |
+| Blé | Semis à épi 1 cm | GEL (relue le 03/12/2026) | `Tn ≤ -10` | 3 | désaccord |
+| Blé | Semis à épi 1 cm | GEL_LETAL (éliminatoire, relue le 03/12/2026) | `Tn ≤ -25` | 0 | une seule |
+| Blé | Épi 1 cm à 2 nœuds | GEL_MONTAISON (relue le 03/12/2026) | `Tn ≤ -4` | 0 | concordantes |
+| Blé | 2 nœuds à épiaison | GEL_MONTAISON (relue le 03/12/2026) | `Tn ≤ -4` | 0 | une seule |
+| Blé | Épiaison à grain pâteux | GEL_FLORAISON (relue le 03/12/2026) | `Tn ≤ -4,5` | 0 | désaccord |
 | Blé | Épiaison à grain pâteux | ECHAUDAGE | `Tx > 25` | 23 | concordantes |
-| Maïs | Levée à début floraison | GEL | `Tn ≤ 0` | 0 | une seule |
-| Maïs | Floraison | CHALEUR_FLORAISON | `Tx ≥ 36` | 0 | concordantes |
-| Maïs | Remplissage | ARRET_REMPLISSAGE | `Tx > 40` | 0 | désaccord |
+| Maïs | Levée à début floraison | GEL (relue le 03/12/2026) | `Tn ≤ 0` | 0 | une seule |
+| Maïs | Floraison | CHALEUR_FLORAISON (relue le 03/12/2026) | `Tx ≥ 36` | 0 | concordantes |
+| Maïs | Remplissage | ARRET_REMPLISSAGE (relue le 03/12/2026) | `Tx > 40` | 0 | désaccord |
 | Tournesol | Levée à floraison | GEL | `Tn ≤ -1` | 0 | désaccord |
-| Tournesol | Floraison à maturité | CHALEUR | `Tmoy > 28` | 2 | une seule |
+| Tournesol | Floraison à maturité | CHALEUR (relue le 03/12/2026, secondaire) | `Tmoy > 28` | 2 | une seule |
 
 À savoir avant de s'en servir :
 
 - **`seuil_stade` est calculé, pas sourcé** : c'est la valeur dépassée par un cycle sur dix en 1991-2020.
 - Supposé : durées maximales de cycle, milieux de fourchettes pour le maïs et le tournesol, levée du tournesol,
   fenêtre de floraison du maïs. Les plages de semis viennent du relevé J1.
-- Le stade de remplissage du maïs n'est mené à son terme que dans 78 % des cycles (210 jours, 68 départements).
+- Le stade de remplissage du maïs n'est mené à son terme que dans 71 % des cycles (210 jours, 68 départements), avec
+  80 / 700 / 300 / 770 degrés-jours (Lorgeou 2005, 03/12/2026) ; c'était 78 % avec 85 / 695 / 300 / 720. `CALENDRIERS`
+  (`explorer_jours_toleres.py`) est aligné sur 80 et 1850 depuis le 04/12/2026, mais les résultats du plan de calage
+  et des scripts maïs secondaires (calculés avec 85 et 1800) n'ont pas été rejoués.
 - Absents : colza (aucun cumul simple), règles de pluie (aucun seuil sourcé), profils de score.
 
 ### Deux défauts du contrat révélés par cet exercice
@@ -343,3 +361,28 @@ d'agriculture (introuvables).
 - <https://www.semae-pedagogie.org/sujet/implantation-et-developpement/>
 - <https://www.terre-net.fr/terres-inovia/article/135713/fortes-gelees-faire-un-bilan-a-la-parcelle-pour-le-colza>
 - <https://www.agri-mutuel.com/wp-content/uploads/2023/06/FINAL-01.02.Q06-Tournesol.pdf>
+
+## Gel du blé : pages ARVALIS retrouvées (04/12/2026)
+
+Pages lues par Claude le 04/12/2026 (adresses tirées du relevé J1). Elles complètent les notes des règles de gel du blé,
+sans changer aucune valeur.
+
+| Page | Adresse | Citation |
+|---|---|---|
+| L'endurcissement détermine la tolérance au gel des céréales (08/02/2018) | https://www.arvalis.fr/infos-techniques/lendurcissement-determine-la-tolerance-au-gel-des-cereales | « Quand les plantes ne sont pas endurcies, […] des dégâts peuvent apparaître […] de - 6°C » ; « seuils de résistance maximale au froid […] - 12°C pour les variétés les moins résistantes et - 32°C, voire moins, pour les variétés les plus résistantes » ; levée : « ne dépasse pas - 8°C dans le meilleur des cas » |
+| Froid sur céréales : faut-il craindre des dégâts ? (02/05/2024) | https://www.arvalis.fr/infos-techniques/froid-sur-cereales-faut-il-craindre-des-degats | « à tallage : résistance la plus forte à des températures < -12 à -15°C » ; « lors de la montaison : de -5 / -7°C à épi 1 cm, à progressivement 0°C vers floraison » ; « des températures à -1°C/0°C n'ont pas provoqué de dégâts, surtout lorsqu'elles étaient associées à de bons rayonnements » |
+| Froid courant montaison : quels risques pour les céréales à paille ? (25/04/2024) | https://www.arvalis.fr/infos-techniques/froid-courant-montaison-risques-pour-cereales-paille | « si les températures sous abri passent en-dessous de -2°C environ pour des céréales autour du stade Dernière Feuille Pointante, il sera nécessaire d'observer les épis » |
+
+Écarts avec la base, tranchés le 04/12/2026 (valeurs gardées, écart noté ; règle 3 à découper quand le cumul de la
+dernière feuille pointante sera sourcé) :
+- Règle 3 (2 nœuds à épiaison, -4) : ARVALIS donne une sensibilité croissante, -2 vers la dernière feuille pointante.
+- Règle 4 (gel à la floraison, -4,5 selon STICS) : ARVALIS dit 0 vers la floraison, mais pas de dégâts observés à -1/0 avec un bon rayonnement.
+- Le PDF AgriClim n'est plus à l'adresse du relevé J1 sur le site des Chambres des Pays de la Loire (404 le 04/12/2026), ni
+  sur rd-pays-de-la-loire ou bretagne, ni dans l'archive web (seule une page 404 de 2024 y est gardée).
+
+## Tournesol : moyennes de 89 variétés (04/12/2026)
+
+Source principale remplacée par Casadebaig et al. (2017), arXiv 1701.00987, tableau 2 (relu par Lord le 04/12/2026) :
+TDF1 765-907, moyenne 836 ; TDM3 1538-1831, moyenne 1673, depuis la levée, « observed on 89 cultivars phenotyped
+since 2008 ». Floraison à maturité : 849 (milieu des bornes de Picheny) devient 837 (1673 - 836). `CALENDRIERS`
+(maturité 1775 → 1763) suit ; les résultats d'exploration déjà calculés pour le tournesol n'ont pas été rejoués.

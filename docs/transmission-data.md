@@ -76,3 +76,18 @@ DRIAS n'est qu'un seul modèle : la référence a elle aussi son incertitude.
 
 Pour chaque décision : garder, écarter, ou garder avec réserve. La réponse est notée dans
 `docs/plans-action.md` (table des décisions), puis appliquée au chargement E3 en base (plan 3).
+
+## Réponses de DATA (ajout du 09/12/2026)
+
+Notées dans `docs/conception/points-ouverts.md` du dépôt de l'application (branche `dev`), §3 et décisions figées :
+
+| Décision | Réponse | Où c'est appliqué |
+|---|---|---|
+| 1. FGOALS_f3_H (D1) | **Gardé.** Les jours incohérents sont traités comme manquants | note de conception §6, tests T10 |
+| 2. EC_Earth3P_HR 2041-2050 (D2, D7) | Une simulation dont la complétude sur un horizon est sous 93 % (`horizon_vote_min`) **ne vote pas** pour cet horizon (`NON_EVALUABLE`). Fin de série au 01/01/2050 vérifiée sur les séries le 04/12 | note §5.3 et §7, `02_donnees_reference.sql` |
+| 3. NEX EC-Earth3 (D3) | **Gardé** ; on ne compare des résultats qu'au sein d'une même source (R8) | règle R8 |
+
+Pour le MVP, seul Open-Meteo est retenu (D5) : NEX et DRIAS restent en exploration (`retenu = false`).
+
+Depuis cette note, la France entière a été couverte pour les 3 sources (plans 1.10 à 1.12 de `plans-action.md`) :
+les chiffres de couverture ci-dessus, faits sur le 77, restent ceux de la comparaison des sources.

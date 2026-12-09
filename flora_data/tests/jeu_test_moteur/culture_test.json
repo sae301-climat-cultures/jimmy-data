@@ -1,0 +1,78 @@
+{
+  "_commentaire": "Culture FICTIVE pour tester le moteur (T20). Les valeurs sont choisies pour que les calculs se fassent à la main, pas pour être agronomiquement réalistes. Aucune n'est à reprendre dans le référentiel.",
+  "nom": "Culture test",
+  "t_base": 0,
+  "t_plafond": null,
+  "duree_max_cycle": 120,
+  "stades": [
+    {
+      "ordre": 1,
+      "nom": "Levée",
+      "dj_passage": 100
+    },
+    {
+      "ordre": 2,
+      "nom": "Floraison",
+      "dj_passage": 200
+    },
+    {
+      "ordre": 3,
+      "nom": "Remplissage",
+      "dj_passage": 300
+    }
+  ],
+  "regles": [
+    {
+      "code": "GEL",
+      "stade": 1,
+      "famille": "FROID",
+      "variable": "t_min",
+      "comparateur": "<=",
+      "seuil_jour": -2,
+      "agregat": "nb_jours",
+      "seuil_stade": 3,
+      "sens": "max_tolere",
+      "eliminatoire": false
+    },
+    {
+      "code": "ECHAUDAGE",
+      "stade": 2,
+      "famille": "CHALEUR",
+      "variable": "t_max",
+      "comparateur": ">",
+      "seuil_jour": 25,
+      "agregat": "nb_jours",
+      "seuil_stade": 4,
+      "sens": "max_tolere",
+      "eliminatoire": true
+    },
+    {
+      "code": "PLUIE",
+      "stade": 3,
+      "famille": "EAU",
+      "variable": "precip",
+      "comparateur": null,
+      "seuil_jour": null,
+      "agregat": "cumul",
+      "seuil_stade": 100,
+      "sens": "min_requis",
+      "eliminatoire": false
+    }
+  ],
+  "methode_dj": "SIMPLE",
+  "params": {
+    "marge_rel_risque": "0.10",
+    "marge_rel_critique": "0.25",
+    "marge_rel_letal": "0.50",
+    "penalite_risque": "0.30",
+    "penalite_critique": "0.70",
+    "tolerance_fenetre": "10",
+    "verdict_viable_min": "80",
+    "verdict_risque_min": "50",
+    "evaluable_min_pct": "70",
+    "stade_calculable_min": "93",
+    "stade_reserve_min": "86",
+    "horizon_vote_min": "93",
+    "duree_limite_cycle": "120"
+  }
+}

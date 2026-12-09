@@ -1,0 +1,49 @@
+{
+  "_commentaire": "Culture FICTIVE d'AUTOMNE (T12) : degrés-jours PLAFOND (température moyenne plafonnée à 10), cycle à cheval sur deux années. Valeurs choisies pour le calcul à la main.",
+  "nom": "Blé test",
+  "t_base": 0,
+  "t_plafond": 10,
+  "methode_dj": "PLAFOND",
+  "duree_max_cycle": 120,
+  "stades": [
+    {
+      "ordre": 1,
+      "nom": "Hiver",
+      "dj_passage": 100
+    },
+    {
+      "ordre": 2,
+      "nom": "Montaison",
+      "dj_passage": 150
+    }
+  ],
+  "regles": [
+    {
+      "code": "GEL",
+      "stade": 2,
+      "famille": "FROID",
+      "variable": "t_min",
+      "comparateur": "<=",
+      "seuil_jour": -2,
+      "agregat": "nb_jours",
+      "seuil_stade": 2,
+      "sens": "max_tolere",
+      "eliminatoire": false
+    }
+  ],
+  "params": {
+    "marge_rel_risque": "0.10",
+    "marge_rel_critique": "0.25",
+    "marge_rel_letal": "0.50",
+    "penalite_risque": "0.30",
+    "penalite_critique": "0.70",
+    "tolerance_fenetre": "10",
+    "verdict_viable_min": "80",
+    "verdict_risque_min": "50",
+    "evaluable_min_pct": "70",
+    "stade_calculable_min": "93",
+    "stade_reserve_min": "86",
+    "horizon_vote_min": "93",
+    "duree_limite_cycle": "120"
+  }
+}

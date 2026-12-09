@@ -5,7 +5,9 @@ Usage :
 Entrées, dans <FLORA_DATA_DIR>/brut/modeles/ :
   - stics_ble_10.57745_FDPIXY/ : blé tendre d'hiver, onze variétés (Gawinowski et al., INRAE et Arvalis,
     doi:10.57745/FDPIXY, Licence Ouverte 2.0) : wheat_*_plt.xml et all_parameters ;
-  - stics_sticsrpacks/ : maïs, colza, tournesol (STICS V10.0), copiés des dépôts publics SticsRPacks, avec
+  - stics_officiel/ : fichiers plante extraits de la distribution officielle JavaSTICS 10.5.0 (identiques, au
+    MD5 près, à ceux de SticsRPacks pour corn, rapeseed, proto_sunflower) : prioritaire, source_type = PRIMAIRE ;
+  - stics_sticsrpacks/ (repli, et maisopti absent de la distribution) : maïs, colza, tournesol (STICS V10.0), copiés des dépôts publics SticsRPacks, avec
     origine.json (dépôt, commit, adresse). Ce ne sont pas les fichiers de la distribution officielle (qui demande
     une inscription) et leur licence propre n'est pas indiquée : source_type = SECONDAIRE.
 Sorties, dans <FLORA_DATA_DIR>/reference/referentiel/ :
@@ -46,6 +48,8 @@ AUTRES = {
     "rapeseed_plt.xml": ("COLZA", "dépôt de tests"),
     "proto_sunflower_plt.xml": ("TOURNESOL", "prototype, dépôt de tests"),
 }
+# distribution officielle (inscription requise sur la forge INRAE) ; MD5 de l'archive lue : voir stics_officiel/
+SOURCE_OFFICIEL = "https://stics.inrae.fr/ (JavaSTICS-10.5.0-STICS-10.5.0.zip)"
 TRACE = list(SOURCE_BLE) + ["fichier", "empreinte_md5"]
 # phase → (option du fichier, paramètre à 10 %, paramètre à 90 %)
 GEL = {
@@ -157,16 +161,24 @@ def main() -> None:
 
     # Maïs, colza, tournesol
     autres = brut / "stics_sticsrpacks"
+    officiel = brut / "stics_officiel"
     origine = json.loads((autres / "origine.json").read_text(encoding="utf-8")) if autres.exists() else {}
     for nom, (culture, statut) in AUTRES.items():
-        f = autres / nom
-        if not f.exists():
-            log.warning("%s absent : %s non extrait de ce fichier", nom, culture)
-            continue
-        o = origine[nom]
-        source = {"source_ref": f"STICS V10.0, {o['chemin']}, dépôt {o['depot']}, commit {o['commit'][:10]}",
-                  "source_url": o["url"], "source_type": "SECONDAIRE", "methode_obtention": "FICHIER_MODELE",
-                  "verifie_par": "", "date_verif": ""}
+        f = officiel / nom                      # distribution officielle JavaSTICS 10.5.0 : prioritaire
+        if f.exists():
+            source = {"source_ref": f"STICS 10.5.0, distribution officielle JavaSTICS-10.5.0-STICS-10.5.0.zip, "
+                                    f"plant/{nom}, licence du modèle CeCILL-C v2.1",
+                      "source_url": SOURCE_OFFICIEL, "source_type": "PRIMAIRE",
+                      "methode_obtention": "FICHIER_MODELE", "verifie_par": "", "date_verif": ""}
+        else:
+            f = autres / nom
+            if not f.exists():
+                log.warning("%s absent : %s non extrait de ce fichier", nom, culture)
+                continue
+            o = origine[nom]
+            source = {"source_ref": f"STICS V10.0, {o['chemin']}, dépôt {o['depot']}, commit {o['commit'][:10]}",
+                      "source_url": o["url"], "source_type": "SECONDAIRE", "methode_obtention": "FICHIER_MODELE",
+                      "verifie_par": "", "date_verif": ""}
         ajouter(f, culture, statut, source)
         par_variete.extend({**l, "statut_fichier": statut, **trace(f, source)}
                            for l in varietes_du_fichier(f, culture))

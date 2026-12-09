@@ -1,0 +1,903 @@
+{
+  "_commentaire": "Résultats attendus ÉCRITS À LA MAIN à partir de la spec (calculs détaillés dans README.md). 'statut': 'spec' = la note de conception le dit ; 'convention' = la note est muette, le README fixe une convention à confirmer.",
+  "cycles": [
+    {
+      "cas": "T01",
+      "serie": "T01",
+      "statut": "spec",
+      "decrit": "Cycle nominal, année sans gel ni chaleur, pluie suffisante",
+      "attendu": {
+        "issue": "OK",
+        "score": 100.0,
+        "stade_bloquant": null,
+        "recolte": "2045-04-30",
+        "n_anomalies": 0,
+        "niveaux": {
+          "GEL": "OK",
+          "ECHAUDAGE": "OK",
+          "PLUIE": "OK"
+        },
+        "agregats": {
+          "GEL": 0,
+          "ECHAUDAGE": 0,
+          "PLUIE": 120
+        },
+        "stades": {
+          "Levée": [
+            "2045-03-02",
+            "2045-03-11"
+          ],
+          "Floraison": [
+            "2045-03-12",
+            "2045-03-31"
+          ],
+          "Remplissage": [
+            "2045-04-01",
+            "2045-04-30"
+          ]
+        }
+      }
+    },
+    {
+      "cas": "T02",
+      "serie": "T02",
+      "statut": "spec",
+      "decrit": "3 jours de gel en Levée, limite 3 : RISQUE",
+      "attendu": {
+        "issue": "RISQUE",
+        "score": 70.0,
+        "stade_bloquant": null,
+        "recolte": "2045-04-30",
+        "n_anomalies": 0,
+        "niveaux": {
+          "GEL": "RISQUE",
+          "ECHAUDAGE": "OK",
+          "PLUIE": "OK"
+        },
+        "agregats": {
+          "GEL": 3,
+          "ECHAUDAGE": 0,
+          "PLUIE": 120
+        }
+      }
+    },
+    {
+      "cas": "T03",
+      "serie": "T03",
+      "statut": "spec",
+      "decrit": "Canicule : 6 jours d'échaudage, limite 4 (+50 %) : CRITIQUE mais la culture survit",
+      "attendu": {
+        "issue": "CRITIQUE",
+        "score": 30.0,
+        "stade_bloquant": null,
+        "recolte": "2045-04-24",
+        "n_anomalies": 0,
+        "niveaux": {
+          "GEL": "OK",
+          "ECHAUDAGE": "CRITIQUE",
+          "PLUIE": "OK"
+        },
+        "agregats": {
+          "GEL": 0,
+          "ECHAUDAGE": 6,
+          "PLUIE": 120
+        },
+        "stades": {
+          "Floraison": [
+            "2045-03-12",
+            "2045-03-25"
+          ],
+          "Remplissage": [
+            "2045-03-26",
+            "2045-04-24"
+          ]
+        }
+      }
+    },
+    {
+      "cas": "T04",
+      "serie": "T04",
+      "statut": "spec",
+      "decrit": "Canicule létale : 7 jours d'échaudage (+75 %), règle éliminatoire : la culture meurt en Floraison",
+      "attendu": {
+        "issue": "LETAL",
+        "score": 0.0,
+        "stade_bloquant": "Floraison",
+        "recolte": null,
+        "n_anomalies": 0,
+        "niveaux": {
+          "GEL": "OK",
+          "ECHAUDAGE": "LETAL"
+        },
+        "agregats": {
+          "GEL": 0,
+          "ECHAUDAGE": 7
+        },
+        "stades": {
+          "Floraison": [
+            "2045-03-12",
+            "2045-03-24"
+          ]
+        }
+      }
+    },
+    {
+      "cas": "T05",
+      "serie": "T05",
+      "statut": "convention",
+      "decrit": "Valeur manquante : t_max absente 2 jours en Floraison. A7 : ces jours sont manquants pour tout, sans degré-jour ; Floraison 22 jours dont 20 présents (90,9 %) : AVEC_RESERVE, cycle évalué, récolte 2 jours plus tard",
+      "attendu": {
+        "issue": "OK",
+        "score": 100.0,
+        "stade_bloquant": null,
+        "recolte": "2045-05-02",
+        "n_anomalies": 0,
+        "niveaux": {
+          "GEL": "OK",
+          "ECHAUDAGE": "OK",
+          "PLUIE": "OK"
+        },
+        "agregats": {
+          "GEL": 0,
+          "ECHAUDAGE": 0,
+          "PLUIE": 120
+        },
+        "completude": {
+          "GEL": [
+            100.0,
+            "CALCULABLE"
+          ],
+          "ECHAUDAGE": [
+            90.9090909090909,
+            "AVEC_RESERVE"
+          ],
+          "PLUIE": [
+            100.0,
+            "CALCULABLE"
+          ]
+        }
+      }
+    },
+    {
+      "cas": "T06",
+      "serie": "T06",
+      "statut": "spec",
+      "decrit": "Valeur manquante : t_max absente 4 jours en Floraison. A7 : Floraison 24 jours dont 20 présents (83,3 %) : INSUFFISANT, cycle non évaluable",
+      "attendu": {
+        "issue": "NON_EVALUABLE",
+        "score": null,
+        "stade_bloquant": null,
+        "recolte": null,
+        "n_anomalies": 0,
+        "completude": {
+          "GEL": [
+            100.0,
+            "CALCULABLE"
+          ],
+          "ECHAUDAGE": [
+            83.33333333333333,
+            "INSUFFISANT"
+          ]
+        }
+      }
+    },
+    {
+      "cas": "T07",
+      "serie": "T07",
+      "statut": "spec",
+      "decrit": "t_moy absente un jour, t_moy hors [t_min ; t_max] un autre : remplacées par (t_min + t_max) / 2, 2 anomalies comptées, stades inchangés",
+      "attendu": {
+        "issue": "OK",
+        "score": 100.0,
+        "stade_bloquant": null,
+        "recolte": "2045-04-30",
+        "n_anomalies": 2,
+        "niveaux": {
+          "GEL": "OK",
+          "ECHAUDAGE": "OK",
+          "PLUIE": "OK"
+        },
+        "stades": {
+          "Levée": [
+            "2045-03-02",
+            "2045-03-11"
+          ],
+          "Floraison": [
+            "2045-03-12",
+            "2045-03-31"
+          ],
+          "Remplissage": [
+            "2045-04-01",
+            "2045-04-30"
+          ]
+        }
+      }
+    },
+    {
+      "cas": "T08",
+      "serie": "T08",
+      "statut": "decision",
+      "decrit": "Cycle non bouclé : 1 degré-jour par jour, la limite de 120 jours (duree_limite_cycle de la culture de test) ne suffit pas : NON_BOUCLE, score 0, stade en cours, pas de récolte (décision A5 du 04/12/2026)",
+      "attendu": {
+        "issue": "NON_BOUCLE",
+        "score": 0.0,
+        "stade_bloquant": "Floraison",
+        "recolte": null,
+        "n_anomalies": 0,
+        "niveaux": {
+          "GEL": "OK"
+        },
+        "stades": {
+          "Levée": [
+            "2045-03-02",
+            "2045-06-09"
+          ]
+        }
+      }
+    },
+    {
+      "cas": "T09a",
+      "serie": "T09",
+      "poids": {},
+      "statut": "spec",
+      "decrit": "Deux RISQUE (gel 3 jours, pluie 100 mm pile) et poids de 1 : 100 x 0,7 x 0,7 = 49",
+      "attendu": {
+        "issue": "RISQUE",
+        "score": 49.0,
+        "recolte": "2045-04-30",
+        "niveaux": {
+          "GEL": "RISQUE",
+          "ECHAUDAGE": "OK",
+          "PLUIE": "RISQUE"
+        },
+        "agregats": {
+          "GEL": 3,
+          "PLUIE": 100
+        }
+      }
+    },
+    {
+      "cas": "T09b",
+      "serie": "T09",
+      "poids": {
+        "EAU": 1.5
+      },
+      "statut": "spec",
+      "decrit": "Même cas, poids EAU 1,5 : le RISQUE hydrique vaut 0,45 de pénalité : 100 x 0,7 x 0,55 = 38,5",
+      "attendu": {
+        "issue": "RISQUE",
+        "score": 38.5,
+        "recolte": "2045-04-30"
+      }
+    },
+    {
+      "cas": "T09c",
+      "serie": "T09",
+      "poids": {
+        "EAU": 4
+      },
+      "statut": "spec",
+      "decrit": "Même cas, poids EAU 4 : pénalité plafonnée à 1 (min(1, 4 x 0,3)), le score tombe à 0 sans que la culture meure",
+      "attendu": {
+        "issue": "RISQUE",
+        "score": 0.0,
+        "recolte": "2045-04-30"
+      }
+    },
+    {
+      "cas": "T10",
+      "serie": "T10",
+      "statut": "spec",
+      "decrit": "t_min > t_max le 15 mars (floraison) : le jour est MANQUANT, il n'apporte aucun degré-jour (la floraison finit un jour plus tard) ; 1 anomalie ; complétude de la floraison 20/21",
+      "attendu": {
+        "issue": "OK",
+        "score": 100.0,
+        "stade_bloquant": null,
+        "recolte": "2045-05-01",
+        "n_anomalies": 1,
+        "niveaux": {
+          "GEL": "OK",
+          "ECHAUDAGE": "OK",
+          "PLUIE": "OK"
+        },
+        "stades": {
+          "Levée": [
+            "2045-03-02",
+            "2045-03-11"
+          ],
+          "Floraison": [
+            "2045-03-12",
+            "2045-04-01"
+          ],
+          "Remplissage": [
+            "2045-04-02",
+            "2045-05-01"
+          ]
+        },
+        "completude": {
+          "ECHAUDAGE": [
+            95.23809523809524,
+            "CALCULABLE"
+          ]
+        }
+      }
+    },
+    {
+      "cas": "T11",
+      "serie": "T11",
+      "statut": "spec",
+      "decrit": "jour entièrement absent le 15 mars : aucun degré-jour, pas d'anomalie ; mêmes dates que T10",
+      "attendu": {
+        "issue": "OK",
+        "score": 100.0,
+        "stade_bloquant": null,
+        "recolte": "2045-05-01",
+        "n_anomalies": 0,
+        "niveaux": {
+          "GEL": "OK",
+          "ECHAUDAGE": "OK",
+          "PLUIE": "OK"
+        },
+        "stades": {
+          "Levée": [
+            "2045-03-02",
+            "2045-03-11"
+          ],
+          "Floraison": [
+            "2045-03-12",
+            "2045-04-01"
+          ],
+          "Remplissage": [
+            "2045-04-02",
+            "2045-05-01"
+          ]
+        }
+      }
+    },
+    {
+      "cas": "T12",
+      "serie": "T12",
+      "culture": "culture_ble_test.json",
+      "semis": "2045-12-20",
+      "statut": "spec",
+      "decrit": "Cycle d'automne en PLAFOND (t_moy 12 plafonnée à 10 : 10 dj/jour), à cheval sur le 31/12 : Hiver 21/12 au 30/12 (100 dj), Montaison 31/12 au 14/01 (150 dj, 15 jours). 2 jours de gel (5 et 6 janvier) = limite 2 : RISQUE",
+      "attendu": {
+        "issue": "RISQUE",
+        "score": 70.0,
+        "stade_bloquant": null,
+        "recolte": "2046-01-14",
+        "n_anomalies": 0,
+        "niveaux": {
+          "GEL": "RISQUE"
+        },
+        "agregats": {
+          "GEL": 2
+        },
+        "stades": {
+          "Hiver": [
+            "2045-12-21",
+            "2045-12-30"
+          ],
+          "Montaison": [
+            "2045-12-31",
+            "2046-01-14"
+          ]
+        }
+      }
+    }
+  ],
+  "niveaux": {
+    "_commentaire": "Note §5.1 : [agrégat, limite S, sens, éliminatoire, niveau attendu, marges absolues]. Les 5 premières lignes reprennent le tableau de la note (S = 4). Marges absolues = formule de l'auteur du référentiel (e = A - S, OK si e < -m_risque). Les lignes [0.4, 1, 2] avec S = 4 et [10, 25, 50] avec S = 100 reproduisent exactement les niveaux relatifs (marge = marge relative x S) : c'est le test de continuité. S = 0 volontairement absent (défaut connu, seuil_stade = 0,5 à la place).",
+    "lignes": [
+      [
+        3,
+        4,
+        "max_tolere",
+        true,
+        "OK"
+      ],
+      [
+        4,
+        4,
+        "max_tolere",
+        true,
+        "RISQUE"
+      ],
+      [
+        5,
+        4,
+        "max_tolere",
+        true,
+        "RISQUE"
+      ],
+      [
+        6,
+        4,
+        "max_tolere",
+        true,
+        "CRITIQUE"
+      ],
+      [
+        7,
+        4,
+        "max_tolere",
+        true,
+        "LETAL"
+      ],
+      [
+        7,
+        4,
+        "max_tolere",
+        false,
+        "CRITIQUE"
+      ],
+      [
+        2,
+        4,
+        "max_tolere",
+        true,
+        "OK"
+      ],
+      [
+        111,
+        100,
+        "min_requis",
+        false,
+        "OK"
+      ],
+      [
+        110,
+        100,
+        "min_requis",
+        false,
+        "RISQUE"
+      ],
+      [
+        100,
+        100,
+        "min_requis",
+        false,
+        "RISQUE"
+      ],
+      [
+        75,
+        100,
+        "min_requis",
+        false,
+        "RISQUE"
+      ],
+      [
+        74,
+        100,
+        "min_requis",
+        false,
+        "CRITIQUE"
+      ],
+      [
+        50,
+        100,
+        "min_requis",
+        true,
+        "CRITIQUE"
+      ],
+      [
+        49,
+        100,
+        "min_requis",
+        true,
+        "LETAL"
+      ],
+      [
+        49,
+        100,
+        "min_requis",
+        false,
+        "CRITIQUE"
+      ],
+      [
+        0,
+        100,
+        "min_requis",
+        true,
+        "LETAL"
+      ],
+      [
+        0,
+        0.5,
+        "max_tolere",
+        false,
+        "OK",
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        1,
+        0.5,
+        "max_tolere",
+        false,
+        "RISQUE",
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        2,
+        0.5,
+        "max_tolere",
+        false,
+        "CRITIQUE",
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        3,
+        0.5,
+        "max_tolere",
+        false,
+        "CRITIQUE",
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        3,
+        0.5,
+        "max_tolere",
+        true,
+        "LETAL",
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      [
+        0,
+        0.5,
+        "max_tolere",
+        true,
+        "OK",
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        1,
+        0.5,
+        "max_tolere",
+        true,
+        "LETAL",
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        3.0,
+        4,
+        "max_tolere",
+        true,
+        "OK",
+        [
+          0.4,
+          1,
+          2
+        ]
+      ],
+      [
+        3.6,
+        4,
+        "max_tolere",
+        true,
+        "RISQUE",
+        [
+          0.4,
+          1,
+          2
+        ]
+      ],
+      [
+        4,
+        4,
+        "max_tolere",
+        true,
+        "RISQUE",
+        [
+          0.4,
+          1,
+          2
+        ]
+      ],
+      [
+        5,
+        4,
+        "max_tolere",
+        true,
+        "RISQUE",
+        [
+          0.4,
+          1,
+          2
+        ]
+      ],
+      [
+        6,
+        4,
+        "max_tolere",
+        true,
+        "CRITIQUE",
+        [
+          0.4,
+          1,
+          2
+        ]
+      ],
+      [
+        7,
+        4,
+        "max_tolere",
+        true,
+        "LETAL",
+        [
+          0.4,
+          1,
+          2
+        ]
+      ],
+      [
+        89,
+        100,
+        "min_requis",
+        false,
+        "RISQUE",
+        [
+          10,
+          25,
+          50
+        ]
+      ],
+      [
+        111,
+        100,
+        "min_requis",
+        false,
+        "OK",
+        [
+          10,
+          25,
+          50
+        ]
+      ],
+      [
+        74,
+        100,
+        "min_requis",
+        false,
+        "CRITIQUE",
+        [
+          10,
+          25,
+          50
+        ]
+      ]
+    ]
+  },
+  "degres_jours": {
+    "_commentaire": "[t_min, t_max, t_moy, t_base, t_plafond, méthode, degrés-jours attendus]. SIMPLE = t_moy - base ; PLAFOND = min(t_moy, plafond) - base ; MIN_MAX = (t_min + min(t_max, plafond)) / 2 - base.",
+    "lignes": [
+      [
+        5,
+        15,
+        10,
+        0,
+        null,
+        "SIMPLE",
+        10
+      ],
+      [
+        2,
+        8,
+        5,
+        6,
+        null,
+        "SIMPLE",
+        0
+      ],
+      [
+        10,
+        40,
+        25,
+        6,
+        null,
+        "SIMPLE",
+        19
+      ],
+      [
+        20,
+        36,
+        28,
+        0,
+        25,
+        "PLAFOND",
+        25
+      ],
+      [
+        20,
+        36,
+        28,
+        0,
+        null,
+        "PLAFOND",
+        28
+      ],
+      [
+        2,
+        8,
+        5,
+        6,
+        30,
+        "PLAFOND",
+        0
+      ],
+      [
+        10,
+        40,
+        25,
+        6,
+        30,
+        "MIN_MAX",
+        14
+      ],
+      [
+        10,
+        20,
+        15,
+        6,
+        30,
+        "MIN_MAX",
+        9
+      ],
+      [
+        2,
+        8,
+        5,
+        6,
+        30,
+        "MIN_MAX",
+        0
+      ],
+      [
+        10,
+        40,
+        25,
+        6,
+        null,
+        "MIN_MAX",
+        19
+      ]
+    ]
+  },
+  "fenetre": {
+    "_commentaire": "Dates de semis testées tous les 7 jours (jour de l'année), tolérance 10 points. Deux blocs au-dessus de 80 séparés par 60 : on ne les fusionne pas, on prend le plus long.",
+    "scores": [
+      [
+        100,
+        40
+      ],
+      [
+        107,
+        70
+      ],
+      [
+        114,
+        82
+      ],
+      [
+        121,
+        85
+      ],
+      [
+        128,
+        84
+      ],
+      [
+        135,
+        60
+      ],
+      [
+        142,
+        83
+      ],
+      [
+        149,
+        90
+      ],
+      [
+        156,
+        88
+      ],
+      [
+        163,
+        85
+      ]
+    ],
+    "attendu": {
+      "debut": 142,
+      "fin": 163,
+      "date_semis_max": 149,
+      "meilleur_score": 90
+    }
+  },
+  "verdict": {
+    "_commentaire": "[meilleur score, part de cycles évaluables en %, verdict attendu, complétude de la simulation sur l'horizon en % (optionnel, 100 par défaut)]. Bornes : 80 inclus, 50 inclus, 70 % inclus, 93 % inclus. Les lignes avec 90,5 % reprennent EC_Earth3P_HR sur 2041-2050 (décision D2).",
+    "lignes": [
+      [
+        80.0,
+        100,
+        "VIABLE"
+      ],
+      [
+        79.9,
+        100,
+        "A_RISQUE"
+      ],
+      [
+        50.0,
+        100,
+        "A_RISQUE"
+      ],
+      [
+        49.9,
+        100,
+        "NON_VIABLE"
+      ],
+      [
+        95.0,
+        69.9,
+        "NON_EVALUABLE"
+      ],
+      [
+        95.0,
+        70.0,
+        "VIABLE"
+      ],
+      [
+        95.0,
+        100,
+        "NON_EVALUABLE",
+        90.5
+      ],
+      [
+        95.0,
+        100,
+        "NON_EVALUABLE",
+        92.9
+      ],
+      [
+        95.0,
+        100,
+        "VIABLE",
+        93.0
+      ],
+      [
+        95.0,
+        100,
+        "VIABLE",
+        100
+      ]
+    ]
+  }
+}
