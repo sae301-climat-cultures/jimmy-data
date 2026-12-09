@@ -15,7 +15,7 @@ Légende : ✅ fait · 🟡 codé, pas encore validé sur des données réelles 
 | 4 | Moteur phénologique et précalcul | `sae301-flora-data` (`flora_data/moteur.py`, `precalcul.py`) | ✅ | Précalcul France fait le 04/12 (7 modèles, 6 399 points, 6 périodes) ; référentiel candidat 16 règles, toutes `est_test` |
 | 5 | Application web | `sae301-climat-cultures` / `dev` | ✅ MVP | 5 pages, comptes et favoris ; base France chargée en local (3,9 Go) |
 | 6 | Conteneurs et hébergement | les deux dépôts | 🟡 | Décision E1 : base en local, déploiement reporté |
-| 7 | Organisation du code entre les PC et l'équipe | Forgejo / GitHub | ✅ / 🔴 | GitHub de l'équipe seulement sur demande (D20) ; `feat/pipeline-donnees-reelles` à fusionner dans `main` |
+| 7 | Organisation du code entre les PC et l'équipe | Forgejo / GitHub | ✅ / 🔴 | GitHub de l'équipe seulement sur demande (D20) ; `feat/pipeline-donnees-reelles` fusionnée dans `main` le 09/12 |
 
 Chemin critique du MVP : **1 → 2 → 3 → 4 → 5**. Le plan 6 peut avancer en parallèle.
 
@@ -214,7 +214,7 @@ Routine sur chaque PC : `git pull` en arrivant, `git push` avant de partir.
 | 7.1 | Dépôt data sur Forgejo, relié sur l'A16 et le PC fixe | ✅ |
 | 7.2 | Branches de l'application sur Forgejo, pour le PC fixe | voir le message de suivi |
 | 7.3 | Pousser les branches J2 sur GitHub et ouvrir les PR vers `dev` (ordre du plan 3.2) quand l'équipe est prête | 🔴 seulement sur demande (D20) ; GitHub resté au 20/11 |
-| 7.5 | Fusionner `feat/pipeline-donnees-reelles` dans `main` (dépôt data) | 🔴 |
+| 7.5 | Fusionner `feat/pipeline-donnees-reelles` dans `main` (dépôt data) | ✅ le 09/12 (`65304a4`, poussé sur Forgejo) |
 | 7.4 | Ne jamais mettre de données (`data/`, `*.parquet`, `*.nc`) ni de `.env` dans Git (déjà dans `.gitignore`) | ✅ |
 
 ---
