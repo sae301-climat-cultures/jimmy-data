@@ -14,7 +14,7 @@ Légende : ✅ fait · 🟡 codé, pas encore validé sur des données réelles 
 | 3 | Base de données et rattachement | `sae301-climat-cultures` / `dev` | ✅ | Fusion dans `dev` faite le 04/12 (D20) ; contrat figé `contrat-v1` (A4) ; v1.1 proposée, pas validée |
 | 4 | Moteur phénologique et précalcul | `sae301-flora-data` (`flora_data/moteur.py`, `precalcul.py`) | ✅ | Précalcul France fait le 04/12 (7 modèles, 6 399 points, 6 périodes) ; référentiel candidat 16 règles, toutes `est_test` |
 | 5 | Application web | `sae301-climat-cultures` / `dev` | ✅ MVP | 5 pages, comptes et favoris ; base France chargée en local (3,9 Go) |
-| 6 | Conteneurs et hébergement | les deux dépôts | 🟡 | Décision E1 : base en local, déploiement reporté |
+| 6 | Conteneurs et hébergement | les deux dépôts | 🟡 | E1 rectifiée le 10/12 : application et base sur AlwaysData, seule l'API FLORA-Data en local |
 | 7 | Organisation du code entre les PC et l'équipe | Forgejo / GitHub | ✅ / 🔴 | GitHub de l'équipe seulement sur demande (D20) ; `feat/pipeline-donnees-reelles` fusionnée dans `main` le 09/12 |
 
 Chemin critique du MVP : **1 → 2 → 3 → 4 → 5**. Le plan 6 peut avancer en parallèle.
@@ -164,14 +164,14 @@ Objectif : stories 4.1 à 4.5 et T.1. Le moteur est un paquet Python pur qui lit
 
 | Étape | Action | Pôle | État |
 |---|---|---|---|
-| 4.1 | Référentiel blé tendre d'hiver, maïs grain et tournesol, sourcé et relu (T10, T11) | DATA | ✅ candidat : 16 règles relues par Lord (03-04/12, `verifie_par`), toutes `est_test = true` ; blé resourcé sans AgriClim (`331bd62`) |
-| 4.2 | Jeu de tests du moteur, résultats attendus écrits avant le code (T20) | DATA | ✅ `flora_data/tests/jeu_test_moteur/` (`d4b443d`) |
-| 4.3 | Moteur : cumul des degrés-jours, passage des stades, règles par stade, niveaux gradués (noteConception §3 à §5) | DATA (+DEV) | ✅ `flora_data/moteur.py`, vectorisé, identique à l'oracle T20 (`ca5e2a4`) ; A7 corrigé (`a00e86c`) |
+| 4.1 | Référentiel blé tendre d'hiver, maïs grain et tournesol, sourcé et relu (T10, T11) | DATA | ✅ candidat : 16 règles relues par Lord (03-04/12, `verifie_par`), toutes `est_test = true` ; blé resourcé sans AgriClim (`0d639c8`) |
+| 4.2 | Jeu de tests du moteur, résultats attendus écrits avant le code (T20) | DATA | ✅ `flora_data/tests/jeu_test_moteur/` (`ffbb06a`) |
+| 4.3 | Moteur : cumul des degrés-jours, passage des stades, règles par stade, niveaux gradués (noteConception §3 à §5) | DATA (+DEV) | ✅ `flora_data/moteur.py`, vectorisé, identique à l'oracle T20 (`c2c0a08`) ; A7 corrigé (`41e2d72`) |
 | 4.4 | Score, fenêtre de semis, verdict, synthèse entre modèles (4.3, 4.4) | DATA | ✅ vote par horizon (D2), verdict par commune dans `mv_verdict_commune` |
 | 4.5 | Gestion des données manquantes avec les seuils 93 % / 86 % (noteConception §6), en s'appuyant sur E3 | DATA | ✅ conventions A7, A8, A11 testées |
 | 4.6 | `precalcul.py` : séries → moteur → faits (CSV à clés naturelles) → `sql/20_charger_faits.sql` | DEV | ✅ France le 04/12 : 14 min, 0 erreur ; chargement ~30 min, base 3,9 Go, `fact_stade` 17,5 M lignes |
 | 4.7 | Brancher le moteur sur `/evaluation` et `/cycle` de FLORA-Data (stories 1.7 et 4.6, après MVP) | DEV | 🔴 après MVP |
-| 4.8 | Bilan hydrique FAO-56 et agrégat `satisfaction_eau` (règle d'eau du tournesol) | DATA | ✅ `flora_data/bilan_hydrique.py` (`c18bc9f`) ; pas de seuil d'eau trouvé pour le blé et le maïs |
+| 4.8 | Bilan hydrique FAO-56 et agrégat `satisfaction_eau` (règle d'eau du tournesol) | DATA | ✅ `flora_data/bilan_hydrique.py` (`32fee71`) ; pas de seuil d'eau trouvé pour le blé et le maïs |
 
 Décision prise (C4, D16) : le moteur et le précalcul vivent dans **`sae301-flora-data`** ; l'application ne lit que les faits en base.
 
@@ -187,7 +187,7 @@ Ordre du backlog : fiche culture → carte → détail.
 | 5.4 | 1.3, 1.5, T.1 | Détail commune : verdict, accord entre modèles, fourchette, fenêtre de semis, stade bloquant, badge de fiabilité | ✅ couches 1 et 2, réserve utile inconnue et distance au point signalées (C7) |
 | 5.5 | 3.4 | Comparaison à la référence (`evolution_reference`) | ✅ requête `evolution_reference` sur la fiche commune |
 | 5.6 | 6.7 | Choix de la source (Open-Meteo / NEX / DRIAS) et du scénario dans l'interface | 🔴 après MVP (D5 : Open-Meteo seul au MVP) |
-| 5.7 | — | Comptes et favoris selon `rgpd.md` (D19, E4) | ✅ fusionné dans `dev` (`9eada43`) ; envoi d'e-mail non branché |
+| 5.7 | — | Comptes et favoris selon `rgpd.md` (D19, E4) | ✅ fusionné dans `dev` (`696aaf1`) ; envoi d'e-mail non branché |
 
 Les pages lisent les faits réels de la base France (D18 : accueil, département, commune, culture, sources).
 
@@ -197,7 +197,7 @@ Les pages lisent les faits réels de la base France (D18 : accueil, département
 |---|---|---|
 | 6.1 | `docker compose up` des deux dépôts sur l'A16 (db + web d'un côté, flora-data de l'autre) | 🔴 |
 | 6.2 | Vérifier que l'application joint FLORA-Data sur `FLORA_DATA_URL` (`host.docker.internal:8200`) | 🔴 |
-| 6.3 | **Décision d'équipe** sur l'hébergement : serveur de l'IUT, VM, ou PC de l'équipe pendant les démos. L'offre gratuite d'AlwaysData ne peut porter que l'application et les faits précalculés | ✅ décision E1 (04/12) : base France (3,9 Go) **en local**, serveur sur place, plus AlwaysData |
+| 6.3 | **Décision d'équipe** sur l'hébergement : serveur de l'IUT, VM, ou PC de l'équipe pendant les démos. L'offre gratuite d'AlwaysData ne peut porter que l'application et les faits précalculés | ✅ décision E1, **rectifiée le 10/12** : application et base (précalcul, seuils) sur AlwaysData ; seule l'API FLORA-Data reste en local |
 | 6.4 | Selon la décision : déploiement de l'application (T17) ; FLORA-Data reste local si besoin | 🔴 reporté (E1) |
 
 ## Plan 7 — Organisation du code entre les PC et l'équipe
@@ -214,7 +214,7 @@ Routine sur chaque PC : `git pull` en arrivant, `git push` avant de partir.
 | 7.1 | Dépôt data sur Forgejo, relié sur l'A16 et le PC fixe | ✅ |
 | 7.2 | Branches de l'application sur Forgejo, pour le PC fixe | voir le message de suivi |
 | 7.3 | Pousser les branches J2 sur GitHub et ouvrir les PR vers `dev` (ordre du plan 3.2) quand l'équipe est prête | 🔴 seulement sur demande (D20) ; GitHub resté au 20/11 |
-| 7.5 | Fusionner `feat/pipeline-donnees-reelles` dans `main` (dépôt data) | ✅ le 09/12 (`65304a4`, poussé sur Forgejo) |
+| 7.5 | Fusionner `feat/pipeline-donnees-reelles` dans `main` (dépôt data) | ✅ le 09/12 (`00817b9`, poussé sur Forgejo) |
 | 7.4 | Ne jamais mettre de données (`data/`, `*.parquet`, `*.nc`) ni de `.env` dans Git (déjà dans `.gitignore`) | ✅ |
 
 ---
@@ -224,7 +224,7 @@ Routine sur chaque PC : `git pull` en arrivant, `git push` avant de partir.
 | Sujet | Qui | Bloque |
 |---|---|---|
 | ~~Compte DRIAS~~ | Ethan | Fait le 27/11/2026 |
-| ~~Hébergement~~ | Équipe | Décidé le 04/12 (E1 : local) ; déploiement reporté |
+| ~~Hébergement~~ | Équipe | E1 rectifiée le 10/12 : AlwaysData (application, base : précalcul et seuils) ; seule l'API FLORA-Data en local |
 | ~~Emplacement du moteur~~ | Équipe | Décidé (C4 : `sae301-flora-data`) |
 | ~~Validation du contrat~~ / v1.1 | DEV + DATA | `contrat-v1` figé (A4) ; v1.1 (`satisfaction_eau`) à valider |
 | ~~Référentiel blé / maïs~~ | DATA | Candidat relu (16 règles, `est_test`) ; seuils d'eau du blé et du maïs introuvables |

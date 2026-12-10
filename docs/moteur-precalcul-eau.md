@@ -23,7 +23,7 @@ Après chaque régénération, copier `F:/flora-data/reference/referentiel/candi
   - score = 100 × Π(1 − poids × pénalité), avec RISQUE 0,30 et CRITIQUE 0,70.
 - Agrégats : `nb_jours`, `max_consecutifs`, `cumul`, `duree_cycle`, `satisfaction_eau`.
 
-### `satisfaction_eau` (04/12, `c18bc9f`)
+### `satisfaction_eau` (04/12, `32fee71`)
 
 Pour chaque cycle, le moteur calcule ETR/ETM sur le stade, en millièmes, avec le bilan FAO-56 de `flora_data/bilan_hydrique.py` :
 
@@ -52,7 +52,7 @@ Contrôle (modèle CMCC_CM2_VHR4, semis au 20 avril) :
 | Auch (P_43.60_0.60) | 113 mm | 1,00 / 0,77 | 0,99 / 0,78 | 0 |
 | Melun (P_48.50_2.60) | 118 mm | 0,97 / 0,77 | 0,94 / 0,77 | 0 |
 
-## Blé resourcé (décision B5, E3, `331bd62`)
+## Blé resourcé (décision B5, E3, `0d639c8`)
 
 Trois stades au lieu de quatre (sources ouvertes, liens testés le 04/12) :
 
@@ -72,6 +72,6 @@ Le stade « 2 nœuds » n'a pas de source primaire : il est fusionné dans la mo
 
 ## Calage du maïs, étape eau, rejoué avec Schauberger RAW (04/12/2026)
 
-- **Pourquoi :** les sorties de `explorer_calage_mais_eau` dataient du 01/12, avant le passage à RAW (03/12, `6d498a2`). Le choix « poids eau ≥ chaleur » (R6) reposait donc sur l'ancien fichier, qui retirait les pires années.
+- **Pourquoi :** les sorties de `explorer_calage_mais_eau` dataient du 01/12, avant le passage à RAW (03/12, `64077e3`). Le choix « poids eau ≥ chaleur » (R6) reposait donc sur l'ancien fichier, qui retirait les pires années.
 - **Commande :** `python -m flora_data.outils.explorer_calage_mais_eau --donnees F:/flora-data --lib <dossier scikit-learn>`. scikit-learn est installé à part (`pip install --target`), hors requirements. Durée : environ 12 min.
 - **Résultat :** voir `points-ouverts.md` R6. L'eau reste meilleure que la chaleur pour prédire les pertes de maïs (+0,11 d'AUC, intervalle loin de 0), comme avant. Le contrôle irrigué / non irrigué n'est pas net. Aucun poids n'est changé.
