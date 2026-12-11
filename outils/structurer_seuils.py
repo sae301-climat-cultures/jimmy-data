@@ -78,10 +78,11 @@ MOTS = [
     ("DEBOURREMENT", r"pointe.?verte|debourrement|jeunes pousses|coton"),
     ("MONTAISON", r"epi.?1.?cm|epi1cm|2.?n(oe|œ)uds|2noeuds|montaison|derniere feuille|c2_d2"),
     ("EPIAISON", r"epiaison"),
+    ("MATURITE", r"maturite des tubercules"),
     ("REMPLISSAGE", r"tubercule|remplissage|silique|grain pateux|soies|maturation|baie"),
     ("FLORAISON", r"florai|bouton|pollen|pollinisation|fecondation|florale|f1_g1|fleur"),
     ("MATURITE", r"sucres|maturite|recolte|grain (a )?3\d|35 %|% ms|fin de cycle|fin de saison|^fin\b|\bfin \(|_end|ensilage"),
-    ("SEMIS", r"semis|germination"),
+    ("SEMIS", r"semis|germination|plantation"),
     ("LEVEE", r"levee"),
     ("HIVER", r"hiver|automne|repos|rest\b|dormant|dormance|endurci|vernalis|rusticite|froid|induction|types hiver"),
     ("VEGETATIF", r"feuille|plantule|rosette|tallage|croissance|vegetati|jeune|photosynthese|initial|_ini\b|early growth|racines"),
@@ -113,6 +114,7 @@ def phases(stade: str, parametre: str, indicateur: str) -> tuple[str, str]:
         return "CYCLE", ""
     if indicateur == "T_BASE" and re.search(r"zero de vegetation|periode vegetative", plat(stade)):
         return "CYCLE", ""
+    stade = re.sub(r"\(depuis[^)]*\)", "", stade)   # « (depuis la levée) » dit d'où l'on compte, pas la phase
     s = plat(stade)
     morceaux = None
     if "→" in s:

@@ -4,31 +4,31 @@ Ce dossier contient deux documents, qui ont chacun leur rôle :
 
 | Document | Rôle | Fichiers |
 |---|---|---|
-| **Agrégat de recherche** | **Pour le rendu.** Toutes les valeurs trouvées pendant la SAÉ (J1 et J2), **chacune avec sa source** : organisme, titre, URL, citation, date de consultation. C'est le fichier qu'on complète quand on trouve une nouvelle valeur | `seuils_toutes_cultures.xlsx` (onglets « A lire », « Tous les seuils », puis un par culture) et `seuils_toutes_cultures.csv` (397 lignes) |
+| **Agrégat de recherche** | **Pour le rendu.** Toutes les valeurs trouvées pendant la SAÉ (J1 et J2), **chacune avec sa source** : organisme, titre, URL, citation, date de consultation. C'est le fichier qu'on complète quand on trouve une nouvelle valeur | `seuils_toutes_cultures.xlsx` (onglets « A lire », « Tous les seuils », puis un par culture) et `seuils_toutes_cultures.csv` (409 lignes) |
 | **Référentiel structuré** | **Ce qu'on utilise concrètement.** Tiré de l'agrégat par `outils/structurer_seuils.py`, avec des codes fermés et une ligne par valeur chiffrée. On ne le modifie jamais à la main | `referentiel/referentiel_seuils.xlsx`, et les CSV `seuils`, `sources`, `notes`, `listes` |
 
 | Fichier du référentiel | Contenu |
 |---|---|
-| `referentiel/seuils.csv` | 315 seuils chiffrés et sourcés |
-| `referentiel/sources.csv` | 137 documents, une ligne par document |
+| `referentiel/seuils.csv` | 327 seuils chiffrés et sourcés |
+| `referentiel/sources.csv` | 143 documents, une ligne par document |
 | `referentiel/notes.csv` | 82 informations sans seuil utilisable, à ne pas calculer |
 | `referentiel/listes.csv` | Les valeurs permises de chaque colonne codée |
 
-**Vérification.** Les 372 lignes d'origine ont été vérifiées par Lord le 11/12/2026 (`verifie_par`). Les 25 lignes ajoutées le même jour (`origine = J2-recherche-11-12`) sont marquées `À RELIRE` : elles doivent être relues avant de servir.
+**Vérification.** Les 372 lignes d'origine ont été vérifiées par Lord le 11/12/2026 (`verifie_par`). Les 37 lignes ajoutées le même jour (`origine = J2-recherche-11-12`) sont marquées `À RELIRE` : elles doivent être relues avant de servir.
 
 **Application.** Elle n'utilise aucun de ces fichiers directement. Les règles qu'elle applique sont dans `sae301-climat-cultures/sql/04_referentiel_candidat.sql` ; la colonne `utilise_application = oui` marque les 40 seuils qui en viennent.
 
 ## Comment c'est organisé
 
 ```
-seuils_toutes_cultures.csv (397 lignes : l'agrégat de recherche)
+seuils_toutes_cultures.csv (409 lignes : l'agrégat de recherche)
         │  outils/structurer_seuils.py
-        ├── seuils.csv   315 valeurs chiffrées et sourcées ──┐
+        ├── seuils.csv   327 valeurs chiffrées et sourcées ──┐
         ├── notes.csv     82 sans valeur ou sans source      ├── id_source → sources.csv
-        └── listes.csv   codes permis                        ┘   (137 documents)
+        └── listes.csv   codes permis                        ┘   (143 documents)
 ```
 
-Les 397 lignes de l'agrégat sont toutes reprises : 315 dans `seuils.csv`, 82 dans `notes.csv`. Chaque ligne garde son numéro dans le tableau d'origine (`ligne_v2`), son paramètre et son stade d'origine. On peut donc toujours retrouver la ligne de départ.
+Les 409 lignes de l'agrégat sont toutes reprises : 327 dans `seuils.csv`, 82 dans `notes.csv`. Chaque ligne garde son numéro dans le tableau d'origine (`ligne_v2`), son paramètre et son stade d'origine. On peut donc toujours retrouver la ligne de départ.
 
 ### Lire une ligne de `seuils.csv`
 
@@ -86,18 +86,18 @@ Les valeurs de l'amorçage du prof restent dans les notes. Pour le soja, la bett
 
 ## Sources trouvées pour le soja, la betterave et la pomme de terre (11/12/2026)
 
-Jusqu'au 10/12, ces trois cultures n'avaient que les valeurs de l'amorçage du prof, sans source. 25 valeurs sourcées ont été ajoutées à l'agrégat (`origine = J2-recherche-11-12`, `verifie_par = À RELIRE`) :
+Jusqu'au 10/12, ces trois cultures n'avaient que les valeurs de l'amorçage du prof, sans source. 37 valeurs sourcées ont été ajoutées à l'agrégat (`origine = J2-recherche-11-12`, `verifie_par = À RELIRE`) :
 
 | Amorçage | Betterave | Pomme de terre | Soja |
 |---|---|---|---|
 | Besoin en eau | 650 → **550 à 750 mm** (FAO) | 600 → **500 à 700 mm** (FAO) | 550 → **450 à 700 mm** (FAO) |
 | Gel | −4 → **−5 °C** sur jeunes plantes (KWS, Réussir) ; pertes de 1 à 25 % entre −2 et −5 °C, plus fortes sous −5,5 °C (ITB, via Terre-net) | −2 → **−1 à −2 °C** (OMAFRA, Ontario) | 0 → **−2,8 °C** toléré peu de temps après la levée (RAP Québec, 2021) |
 | Chaleur | 30 → **30 °C** en fin de cycle : baisse du sucre (FAO) | 28 → **30 °C** : arrêt de croissance (Manitoba Agriculture, FAO) | 35 → **35 °C** : croissance ralentie (FAO) |
-| Température de base | 3 → *non trouvée* ; germination efficace à 7-10 °C (FAO) | 7 → **7 °C** (Manitoba Agriculture) | 10 → **10 °C** (FAO) **contre 6 °C** (Terres Inovia) : contradictoire |
+| Température de base | 3 → **0 °C** (Lemaire et al. 2008, avec l'ITB) ; 1 °C pour l'apparition des feuilles (Milford 1985) ; 10 °C dans la convention américaine (Nebraska) : contradictoire ; germination efficace à 7-10 °C (FAO) | 7 → **7 °C** (Manitoba Agriculture) | 10 → **10 °C** (FAO) **contre 6 °C** (Terres Inovia) : contradictoire |
 | Optimum | 18-22 → **20-25 °C** le jour en fin de cycle (FAO) | 15-20 → **18-20 °C** en moyenne journalière (FAO) ; 21 °C (Manitoba) | 20-30 → croissance ralentie sous **18 °C** (FAO) |
-| Degrés-jours à maturité | 2400 → *non trouvé* | 1500 → *non trouvé* | 1500 → **1 300 à 1 400** pour les variétés très précoces, base non précisée (Terres Inovia, via Réussir) |
+| Degrés-jours à maturité | 2400 → semis-levée **120 à 150 °C·j** et levée-récolte **2 400 à 2 800 °C·j**, base 0 (Larousse agricole, Lemaire et al.) ; 1 278 à 1 611 °C·j en base 10 (Nebraska) | 1500 → levée-maturité **1 833 à 2 167 °C·j** en base 7,2 (Nebraska, converti des °F) ; 850 à 1 000 P-days (Manitoba, autre unité) | 1500 → **1 300 à 1 400** pour les variétés très précoces, base non précisée (Terres Inovia, via Réussir) |
 
-Les pages de la FAO (« Crop information ») ont été retirées du site fao.org. Elles ont été lues sur archive.org, et l'URL de l'archive est dans la colonne `url`. Les degrés-jours de la betterave et de la pomme de terre, et la température de base de la betterave, restent à trouver : la piste est l'ITB pour la betterave et Arvalis pour la pomme de terre (leurs sites refusent la lecture automatique).
+Les pages de la FAO (« Crop information ») ont été retirées du site fao.org. Elles ont été lues sur archive.org, et l'URL de l'archive est dans la colonne `url`. Les degrés-jours dépendent de la base choisie : une valeur n'est comparable qu'à une autre de même base (colonnes `base_dj` et `plafond_dj` du référentiel). Les valeurs du Nebraska sont publiées en °F·j et ont été converties (÷ 1,8). Il manque encore une source française récente (ITB, Arvalis), dont les sites refusent la lecture automatique.
 
 ## Ce qui a changé de la v1 (09/12) à la v2 (11/12)
 
