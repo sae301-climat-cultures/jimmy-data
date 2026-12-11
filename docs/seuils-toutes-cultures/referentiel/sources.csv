@@ -1,0 +1,144 @@
+﻿id_source;organisme;titre;url;type_source;date_consultation
+S001;;"INRAE Clermont-Ferrand (UMR 1095), « Étude d'une longue série de données météo » : épiaison à 1620 dj depuis le semis (Étoile de Choisy, 2012), floraison = épiaison + 145 dj, maturité = épiaison + 780 dj ; ARVALIS, « Blé tendre : le stade épi 1 cm approche » (2022) : « Les besoins varient de 650°C à 1250°C (base 0°C) » ; ARVALIS, « Céréales à paille et canicule » : « La maturité physiologique est atteinte vers 780°Cj après l'épiaison »";https://umr1095.clermont.hub.inrae.fr/content/download/5480/71978?version=1;PRIMAIRE;2026-12-04
+S002;;"INRAE Clermont-Ferrand (UMR 1095), « Étude d'une longue série de données météo » : épiaison à 1620 dj depuis le semis (Étoile de Choisy, 2012), floraison = épiaison + 145 dj, maturité = épiaison + 780 dj ; ARVALIS, « Blé tendre : le stade épi 1 cm approche » (2022) : « Les besoins varient de 650°C à 1250°C (base 0°C) » ; ARVALIS, « Céréales à paille et canicule » : « La maturité physiologique est atteinte vers 780°Cj après l'épiaison ». Supposé : épi 1 cm au milieu de la fourchette ARVALIS 650-1250 (950) ; épiaison 1620 depuis le semis = valeur d'Étoile de Choisy (la plus haute somme observée à Clermont), sans le frein de vernalisation et de photopériode que la source ajoute ; maturité = épiaison + 780 (ARVALIS, plage 700-850) ; stade 2 nœuds non sourcé, donc fusionné dans la montaison ; durée maximale ; plage de semis « octobre-novembre » (relevé J1)";https://umr1095.clermont.hub.inrae.fr/content/download/5480/71978?version=1;PRIMAIRE;2026-12-04
+S003;;;https://www.ocl-journal.org/fr/articles/ocl/pdf/2008/05/ocl2008155p332.pdf;PRIMAIRE;2026-12-04
+S004;;;https://doi.org/10.57745/FDPIXY;PRIMAIRE;2026-12-03
+S005;;;https://www.arvalis.fr/infos-techniques/ble-tendre-le-stade-epi-1-cm-approche;PRIMAIRE;2026-12-03
+S006;Chambre d'agriculture du Tarn (rédaction ARVALIS);Message n°17 — Irrigation, Ouest Occitanie (avr. 2020);https://tarn.chambre-agriculture.fr/fileadmin/user_upload/Occitanie/074_Inst-Tarn/1-PRODUCTIONS_TECHNIQUES/Cultures/Grandes_cultures/Bulletins_VigiCultures_C%C3%A9r%C3%A9ales/Message17_Irrigation_Avril2020.pdf;PRIMAIRE;2026-10-10
+S007;FAO Land & Water;Crop information — Wheat;https://www.fao.org/land-water/databases-and-software/crop-information/wheat/en/;PRIMAIRE;2026-10-10
+S008;Gate et al. (ARVALIS) — revue OCL 15(5);Impacts du changement climatique sur la croissance et le développement du blé en France (2008);https://www.ocl-journal.org/fr/articles/ocl/pdf/2008/05/ocl2008155p332.pdf;PRIMAIRE;2026-10-10
+S009;ARVALIS;Froid courant montaison : quels risques pour les céréales à paille ? (25/04/2024);https://www.arvalis.fr/infos-techniques/froid-courant-montaison-risques-pour-cereales-paille;PRIMAIRE;2026-10-10
+S010;ARVALIS;Froid sur céréales : faut-il craindre des dégâts ? (02/05/2024);https://www.arvalis.fr/infos-techniques/froid-sur-cereales-faut-il-craindre-des-degats;PRIMAIRE;2026-10-10
+S011;INRAE — UMR GDEC Clermont;Synthèse phénologie/chaleur blé, base Climatik 1924-2024 (titre et auteurs non visibles);https://umr1095.clermont.hub.inrae.fr/content/download/5480/71978?version=1;PRIMAIRE;2026-10-10
+S012;ARVALIS;Identifier des variétés de blé qui résistent mieux aux aléas climatiques de fin de cycle (26/01/2023);https://www.arvalis.fr/recherche-innovation/nos-travaux-de-recherche/identifier-des-varietes-de-ble-qui-resistent-mieux;PRIMAIRE;2026-10-10
+S013;Chambres d'agriculture Pays de la Loire & Bretagne;Catalogue d'indicateurs AgriClim (nov. 2022), p. 37-40;https://pays-de-la-loire.chambres-agriculture.fr/fileadmin/user_upload/National/FAL_commun/publications/Pays_de_la_Loire/2022/2022_Catalogue_Indicateur_AgriClim_novembre_2022.pdf;PRIMAIRE;2026-10-10
+S014;ARVALIS;Blé tendre : le stade épi 1 cm approche (17/03/2022);https://www.arvalis.fr/infos-techniques/ble-tendre-le-stade-epi-1-cm-approche;PRIMAIRE;2026-10-10
+S015;FAO ECOCROP;Triticum aestivum — data sheet (id 2114);https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2114;PRIMAIRE;2026-10-10
+S016;ARVALIS;L'endurcissement détermine la tolérance au gel des céréales (08/02/2018);https://www.arvalis.fr/infos-techniques/lendurcissement-determine-la-tolerance-au-gel-des-cereales;PRIMAIRE;2026-10-10
+S017;ARVALIS;Gel : quel risque pour les blés qui entament leur montaison ? (16/02/2023);https://www.arvalis.fr/infos-techniques/gel-quel-risque-pour-les-bles-qui-entament-leur-montaison;PRIMAIRE;2026-10-10
+S018;FAO;FAO-56, chap. 6 — Table 11 et Table 12;https://www.fao.org/3/x0490e/x0490e0b.htm;PRIMAIRE;2026-10-10
+S019;Météo-France / Solagro — Climadiag Agriculture;Climadiag Agriculture — 5 questions (2024);https://solagro.org/images/imagesCK/files/presse/2024_ClimadiagAgriculture_5_questions.pdf;PRIMAIRE;2026-10-10
+S020;Météo-France / Solagro — Climadiag Agriculture;Indicateurs;https://climadiag-agriculture.fr/indicateurs;PRIMAIRE;2026-10-10
+S021;ORACLE Centre-Val de Loire (Chambre régionale d'agriculture);État des lieux sur le changement climatique et ses incidences agricoles en CVL (mars 2019);https://www.centre-val-de-loire.developpement-durable.gouv.fr/IMG/pdf/oracle_version_intermediaire.pdf;PRIMAIRE;2026-10-10
+S022;ORACLE Bretagne;Changement climatique et culture du blé tendre d'hiver : quelles tendances ? (2021);https://bretagne-environnement.fr/sites/default/files/imports/ORACLE-Fiche-Ble-2021.pdf;PRIMAIRE;2026-10-10
+S023;Chambres d'agriculture Auvergne-Rhône-Alpes;L'impact du changement climatique sur la culture du blé (juil. 2022);https://aura.chambres-agriculture.fr/fileadmin/user_upload/Auvergne-Rhone-Alpes/110_Inst-Auvergne-Rhone-Alpes/Agro-Environnement/Climat-air-energie/Fiche_ble.pdf;PRIMAIRE;2026-10-10
+S024;ARVALIS;Quelles conséquences des températures élevées sur le remplissage des grains ? (15/06/2017);https://www.arvalis.fr/infos-techniques/quelles-consequences-des-temperatures-elevees-sur-le-remplissage-des-grains;PRIMAIRE;2026-10-10
+S025;ARVALIS;La vernalisation : un passage au froid nécessaire pour fleurir (18/12/2019);https://www.arvalis.fr/infos-techniques/la-vernalisation-un-passage-oblige-pour-fleurir;PRIMAIRE;2026-10-10
+S026;Réussir (presse agricole);Céréales : un hiver doux, quels impacts pour les céréales ? (10/02/2016);https://www.reussir.fr/agriculture-massif-central/cereales-un-hiver-doux-quels-impacts-pour-les-cereales;SECONDAIRE;2026-10-10
+S027;Académie d'Agriculture de France (Leterme P.);Le développement des plantes vu par les agronomes, fiche 01.01.Q01 (avr. 2022);https://academie-agriculture.fr/sites/default/files/publications/encyclopedie/final_01.01.q01_developpement_plantes.pdf;PRIMAIRE;2026-10-10
+S028;Réussir Grandes cultures, citant ARVALIS;Neige et céréales d'hiver : les points de vigilance après le coup de froid (07/01/2026);https://www.reussir.fr/grandes-cultures/cereales-dhiver-les-points-surveiller-apres-le-coup-de-froid;SECONDAIRE;2026-10-10
+S029;SEMAE;Implantation et développement;https://www.semae-pedagogie.org/sujet/implantation-et-developpement/;SECONDAIRE;2026-11-30
+S030;DRAAF Normandie;BSV Colza n°08-22;https://draaf.normandie.agriculture.gouv.fr/IMG/pdf/BSV_Colza_no08-06avril.pdf;SECONDAIRE;2026-11-30
+S031;Yara France;L'agronomie du colza;https://www.yara.fr/fertilisation/solutions-pour-cultures/colza/agronomie-colza/;SECONDAIRE;2026-11-30
+S032;Terres Inovia;L'agronomie du colza;https://www.terresinovia.fr/fr/informations-techniques/colza/lirrigation-du-colza-en-periode-de-floraison;SECONDAIRE;2026-12-11
+S033;Terres Inovia (sur Terre-net);Fortes gelées : faire un bilan à la parcelle pour le colza;https://www.terre-net.fr/terres-inovia/article/135713/fortes-gelees-faire-un-bilan-a-la-parcelle-pour-le-colza;SECONDAIRE;2026-11-30
+S034;APASEC;Épisode de gel, quelles conséquences pour le colza ?;https://apasec.net/articles/15/04/2021/episode-de-gel-quelles-consequences-pour-le-colza-55366/;SECONDAIRE;2026-11-30
+S035;;;https://doi.org/10.35690/978-2-7592-3679-4;PRIMAIRE;2026-12-03
+S036;;;https://www.arvalis.fr/infos-techniques/canicule-et-mais-la-meteo-de-mi-juillet-va-etre-determinante;PRIMAIRE;2026-12-03
+S037;;Lorgeou (ARVALIS), Perspectives Agricoles n° 309, février 2005, p. 66 et suivantes;https://www.perspectives-agricoles.com/sites/default/files/imported_files/309_624182783890695089.pdf;PRIMAIRE;2026-12-03
+S038;;"Lorgeou (ARVALIS), Perspectives Agricoles n° 309, février 2005, p. 66 et suivantes. Supposé : milieux de fourchettes (semis-floraison 790 à 1070 : 930 ; semis-32 % d'eau du grain 1600 à 2100 : 1850) ; floraison élargie à ±150 degrés-jours ; durée maximale ; plage de semis ; degrés-jours (Tmin + min(Tmax, 30)) / 2 - 6, que la méthode MIN_MAX de dim_culture.methode_dj décrit";https://www.perspectives-agricoles.com/sites/default/files/imported_files/309_624182783890695089.pdf;PRIMAIRE;2026-12-03
+S039;;;https://fiches.arvalis-infos.fr/fiche_accident/fiches_accidents.php?mode=fa&type_cul=3&type_acc=5&id_acc=154;PRIMAIRE;2026-12-03
+S040;;;https://agry.purdue.edu/ext/corn/news/timeless/FrostFreezeImmatureCorn.html;;
+S041;ARVALIS;Comment les stress hydriques et thermiques bouleversent les plantes ?;https://www.arvalis.fr/infos-techniques/comment-les-stress-hydriques-et-thermiques-bouleversent-les-plantes;PRIMAIRE;2026-11-30
+S042;ARVALIS;Canicule et maïs : la météo de mi-juillet va être déterminante;https://www.arvalis.fr/infos-techniques/canicule-et-mais-la-meteo-de-mi-juillet-va-etre-determinante;PRIMAIRE;2026-11-30
+S043;ARVALIS;Maïs : dans quelles situations irriguer ?;https://www.arvalis.fr/infos-techniques/mais-dans-quelles-situations-irriguer;PRIMAIRE;2026-11-30
+S044;ARVALIS;Le maïs grain, une alternative aux cultures d'hiver non semées;https://www.arvalis.fr/infos-techniques/le-mais-grain-une-alternative-aux-cultures-dhiver-non-semees;PRIMAIRE;2026-11-30
+S045;ARVALIS;Floraison du maïs : c'est pour quand ?;https://www.arvalis.fr/infos-techniques/floraison-du-mais-cest-pour-quand;PRIMAIRE;2026-11-30
+S046;ARVALIS;Floraison du maïs : c'est pour quand ?;https://www.arvalis.fr/infos-techniques/mais-fourrage-evaluer-les-consequences-du-stress-hydrique-lapproche-de-la;PRIMAIRE;2026-12-11
+S047;FAO;Irrigation Water Management, Training manual n°3, ch. 2, tableau 5;https://www.fao.org/4/s2022e/s2022e02.htm;PRIMAIRE;2026-10-10
+S048;FAO Land & Water;Crop information — Maize;https://www.fao.org/land-water/databases-and-software/crop-information/maize/en/;PRIMAIRE;2026-10-10
+S049;ARVALIS;Maïs : les fortes températures peuvent perturber la fécondation (28/07/2022);https://www.arvalis.fr/infos-techniques/mais-quels-impacts-des-fortes-temperatures-et-du-manque-deau;PRIMAIRE;2026-10-10
+S050;Chambres d'agriculture;Document du 23/08/2019;https://opera-connaissances.chambres-agriculture.fr/doc_num.php?explnum_id=150494;PRIMAIRE;2026-10-10
+S051;Chambre d'agriculture de Bretagne;Maïs : des dates de floraison plus habituelles (26/07/2019);https://opera-connaissances.chambres-agriculture.fr/doc_num.php?explnum_id=150493;PRIMAIRE;2026-10-10
+S052;ARVALIS (Lorgeou & Martin), PDF hébergé par la Chambre d'agriculture 47;Précocité des variétés de maïs grain, Perspectives Agricoles n°309 (2005);https://lot-et-garonne.chambre-agriculture.fr/fileadmin/user_upload/Nouvelle-Aquitaine/102_Inst-Lot-et-Garonne/Documents/47_-_ACTUALITE/2020/GRANDESCULTURES/liste_DJ_varietes_Mais_FAO.pdf;PRIMAIRE;2026-10-10
+S053;ARVALIS;Les prévisions du stade floraison du maïs 2022 en Champagne-Ardenne (07/07/2022);https://www.arvalis.fr/infos-techniques/floraison-du-mais-cest-pour-quand;PRIMAIRE;2026-10-10
+S054;Chambres d'agriculture des Hauts-de-France;JT Bio n°6 (04/05/2023);https://hautsdefrance.chambre-agriculture.fr/fileadmin/user_upload/National/FAL_commun/publications/Hauts-de-France/JT_Bio_N-6-23.pdf;PRIMAIRE;2026-10-10
+S055;ARVALIS;Fiche accident « Gel en fin de cycle, avant maturité physio »;https://fiches.arvalis-infos.fr/fiche_accident/fiches_accidents.php?mode=fa&type_cul=3&type_acc=5&id_acc=327;PRIMAIRE;2026-10-10
+S056;ARVALIS;Fiche accident « Gel, de la levée à 8-10 feuilles »;https://fiches.arvalis-infos.fr/fiche_accident/fiches_accidents.php?mode=fa&type_cul=3&type_acc=5&id_acc=154;PRIMAIRE;2026-10-10
+S057;Chambre d'agriculture de la Dordogne;Coefficients culturaux (Kc);https://dordogne.chambres-agriculture.fr/fileadmin/user_upload/294_chambre_agriculture_de_la_dordogne/Documents/Gestion_de_l_eau/TableauCoefficientsCulturauxKc.pdf;PRIMAIRE;2026-10-10
+S058;Chambres d'agriculture Pays de la Loire & Bretagne;Catalogue d'indicateurs AgriClim (nov. 2022);https://pays-de-la-loire.chambres-agriculture.fr/fileadmin/user_upload/National/FAL_commun/publications/Pays_de_la_Loire/2022/2022_Catalogue_Indicateur_AgriClim_novembre_2022.pdf;PRIMAIRE;2026-10-10
+S059;ARVALIS;Stress hydrique et thermique : les mécanismes en jeu chez une plante de maïs (07/09/2023);https://www.arvalis.fr/infos-techniques/comment-les-stress-hydriques-et-thermiques-bouleversent-les-plantes;PRIMAIRE;2026-10-10
+S060;ARVALIS;Conséquence de la canicule sur les maïs 2026 en Poitou-Charentes (02/07/2026);https://www.arvalis.fr/infos-techniques/canicule-et-mais-la-meteo-de-mi-juillet-va-etre-determinante;PRIMAIRE;2026-10-10
+S061;Liu M. et al. — Plant Communications 4(6);From the floret to the canopy: High temperature tolerance during flowering (2023);https://pmc.ncbi.nlm.nih.gov/articles/PMC10721465;PRIMAIRE;2026-10-10
+S062;ARVALIS;Le maïs grain, une alternative aux cultures d'hiver non semées (27/02/2020);https://www.arvalis.fr/infos-techniques/le-mais-grain-une-alternative-aux-cultures-dhiver-non-semees;PRIMAIRE;2026-10-10
+S063;FAO ECOCROP;Zea mays — data sheet (id 2175);https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=2175;PRIMAIRE;2026-10-10
+S064;ARVALIS;Semis de maïs : attendre le réchauffement du sol (02/04/2020);https://www.arvalis-infos.fr/semis-de-ma-s-attendre-le-rechauffement-du-sol-@/view-32147-arvarticle.html;PRIMAIRE;2026-10-10
+S065;FAO;Crop information — Maize;https://www.fao.org/land-water/databases-and-software/crop-information/maize/en/;PRIMAIRE;2026-12-11
+S066;ARVALIS;Précocité des variétés de maïs grain, Perspectives Agricoles n°309;https://lot-et-garonne.chambre-agriculture.fr/fileadmin/user_upload/Nouvelle-Aquitaine/102_Inst-Lot-et-Garonne/Documents/47_-_ACTUALITE/2020/GRANDESCULTURES/liste_DJ_varietes_Mais_FAO.pdf;PRIMAIRE;2026-12-11
+S067;Engelen et al. 2023 — Plants 12(8):1714;Unités de froid et induction florale;https://pmc.ncbi.nlm.nih.gov/articles/PMC10143890;PRIMAIRE;2026-10-10
+S068;Aybar, De Melo-Abreu et al. 2015 — Spanish J. Agric. Res. 13(1);Modèle de froid;https://sjar.revistas.csic.es/index.php/sjar/article/download/6375/2236?inline=1;PRIMAIRE;2026-10-10
+S069;France Olive, pôle agronomie (J. Balajas);Journée de l'oléiculture… itinéraire technique, SITEVI;https://franceolive.fr/wp-content/uploads/2025/12/Julien-Balajas-Presentation-SITEVI-.pdf;PRIMAIRE;2026-10-10
+S070;France Olive (H. Lasserre);Gel sur oliviers (22/04/2021);https://franceolive.fr/wp-content/uploads/2021/04/Communique_sur_le_gel_sur_olivier_22_avril_2021.pdf;PRIMAIRE;2026-10-10
+S071;FAO ECOCROP;Olea europaea — data sheet (id 1553);https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1553;PRIMAIRE;2026-10-10
+S072;Dépliant « Science Botanique » (crédits AFIDOL, éditeur non explicite);Science Botanique;https://huiles-et-olives.fr/wp-content/uploads/depliants/Science_Botanique.pdf;SECONDAIRE;2026-10-10
+S073;FAO;FAO-56, chap. 6, tableaux 11 et 12;https://www.fao.org/4/x0490e/x0490e0b.htm;PRIMAIRE;2026-10-10
+S074;France Olive;Les besoins en eau de l'olivier;https://www.franceolive.fr/categorie/agronomie/les-besoins-en-eau-de-l-olivier;PRIMAIRE;2026-10-10
+S075;Dareioti, Manolikaki, Koubouris 2023 — Acta Horticulturae 1372;Stress thermique en floraison;https://ishs.org/ishs-article/1372_32/;PRIMAIRE;2026-10-10
+S076;Vuletin Selak, Goreta Ban, Perica 2016;Température et germination du pollen;https://www.bib.irb.hr/828044;PRIMAIRE;2026-10-10
+S077;FAO ECOCROP;Hordeum vulgare — data sheet + crop view (id 1232);https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1232;PRIMAIRE;2026-10-10
+S078;Terre-net, article ARVALIS (J.-C. Deswarte);Comment les céréales réagissent au gel ? (25/11/2025);https://www.terre-net.fr/gel/article/175389/comment-les-cereales-reagissent-au-gel-;SECONDAIRE;2026-10-10
+S079;OMAFRA (Ontario), relayé par Top Crop Manager;Using Growing Degree Days to track cereal growth (09/04/2024);https://www.topcropmanager.com/omafra-using-growing-degree-days-to-track-cereal-growth/;SECONDAIRE;2026-10-10
+S080;;;https://arxiv.org/pdf/1705.06447;SECONDAIRE;2026-12-03
+S081;;"Casadebaig et al. (2017), arXiv 1701.00987, tableau 2 : TDF1 765-907 (moyenne 836) et TDM3 1538-1831 (moyenne 1673), depuis la levée, en °C.j, observés sur 89 variétés phénotypées depuis 2008 ; mêmes bornes chez Picheny et al. (2015), tableau 1, p. 4 ; base 4,8 : Mangin et al., arXiv 1705.06447, p. 5";https://arxiv.org/pdf/1701.00987;SECONDAIRE;2026-12-04
+S082;;"Casadebaig et al. (2017), arXiv 1701.00987, tableau 2 : TDF1 765-907 (moyenne 836) et TDM3 1538-1831 (moyenne 1673), depuis la levée, en °C.j, observés sur 89 variétés phénotypées depuis 2008 ; mêmes bornes chez Picheny et al. (2015), tableau 1, p. 4 ; base 4,8 : Mangin et al., arXiv 1705.06447, p. 5. Supposé : levée à 90 degrés-jours ; moyennes des 89 variétés (836 ; 1673 = 836 + 837) ; durée maximale ; plage de semis (relevé J1)";https://arxiv.org/pdf/1701.00987;SECONDAIRE;2026-12-04
+S083;;;https://www.terre-net.fr/tournesol/article/900370/coup-de-chaud-sur-les-tournesols-a-l-approche-de-la-floraison;SECONDAIRE;2026-12-04
+S084;;;https://github.com/SticsRPacks/SticsRTests;;
+S085;;;https://extension.sdstate.edu/sites/default/files/2021-08/P-00205-13.pdf;PRIMAIRE;2026-12-04
+S086;Mangin, Casadebaig et al. (INRAE);Genetic control of plasticity of oil yield for combined abiotic stresses;https://arxiv.org/pdf/1705.06447;PRIMAIRE;2026-11-30
+S087;AgroParisTech, SIAFEE;Tournesol - Développement;https://siafee.fr/phytotechnie/tournesol/tour_devlpt.htm;SECONDAIRE;2026-11-30
+S088;Picheny, Trépos, Poublan, Casadebaig;Sunflower phenotype optimization under climatic uncertainties;https://arxiv.org/pdf/1509.05697;PRIMAIRE;2026-11-30
+S089;Perspectives Agricoles (auteurs Terres Inovia);Adaptation du tournesol à de nouveaux bassins;https://www.perspectives-agricoles.com/recherche-agronomie/adaptation-du-tournesol-de-nouveaux-bassins-agir-sur-la-variete-et-les-dates-de;SECONDAIRE;2026-11-30
+S090;Académie d'Agriculture de France;Question sur… le tournesol;https://www.agri-mutuel.com/wp-content/uploads/2023/06/FINAL-01.02.Q06-Tournesol.pdf;SECONDAIRE;2026-11-30
+S091;University of Nebraska-Lincoln, CropWatch;Sunflower Frost;https://cropwatch.unl.edu/sunflower-frost/;SECONDAIRE;2026-11-30
+S092;Académie d'Agriculture de France (P. Leterme);Fiche « Le tournesol », 01.02.Q06 (mai 2023);https://www.agri-mutuel.com/wp-content/uploads/2023/06/FINAL-01.02.Q06-Tournesol.pdf;SECONDAIRE;2026-10-10
+S093;FAO Land & Water;Crop information — Sunflower (version /ru/, texte en anglais);https://www.fao.org/land-water/databases-and-software/crop-information/sunflower/ru/;PRIMAIRE;2026-10-10
+S094;Terres Inovia;Les clés de la conduite du tournesol en double culture (dérobé);https://www.terresinovia.fr/fr/informations-techniques/tournesol/les-cles-de-la-conduite-du-tournesol-en-double-culture-derobe;PRIMAIRE;2026-12-11
+S095;SPW Wallonie / CRA-W;Itinéraire cultural du Tournesol en Wallonie (juillet 2026);https://agriculture.wallonie.be/files/accueil/Recherche%20et%20d%c3%a9veloppement/Secheresse/r%c3%a9silience%20grande%20culture/conduite-culturale-du-tournesol-en-wallonie-1.pdf;PRIMAIRE;2026-10-10
+S096;Picheny, Trépos, Poublan, Casadebaig (INRA Toulouse);Sunflower phenotype optimization under climatic uncertainties using crop models;https://arxiv.org/pdf/1509.05697;PRIMAIRE;2026-10-10
+S097;AgroParisTech SIAFEE;Tournesol - Développement;https://siafee.fr/phytotechnie/tournesol/tour_devlpt.htm;CALCUL;2026-12-11
+S098;FAO ECOCROP;Helianthus annuus — View crop (id 1191);https://ecocrop.apps.fao.org/ecocrop/srv/en/cropView?id=1191;PRIMAIRE;2026-10-10
+S099;Univ. of Nebraska CropWatch (B. Booker);Sunflower Frost (19/09/2008);https://cropwatch.unl.edu/sunflower-frost/;SECONDAIRE;2026-10-10
+S100;FAO ECOCROP;Helianthus annuus — data sheet (id 1191);https://ecocrop.apps.fao.org/ecocrop/srv/en/dataSheet?id=1191;PRIMAIRE;2026-10-10
+S101;GrowNotes Sunflower North §14 (cite l'Australian Oilseeds Federation);Environment (fév. 2017);https://farmknowledge.info/sites/default/files/resource/GrowNote-Sunflower-North-14-Environment.pdf;SECONDAIRE;2026-10-10
+S102;Terres Inovia (A. Baillet, B. Delhaye);Coup de chaud sur les tournesols à l'approche de la floraison (25/06/2026);https://www.terresinovia.fr/fr/actualites/coup-de-chaud-sur-les-tournesols-lapproche-de-la-floraison;PRIMAIRE;2026-10-10
+S103;Terres Inovia;Guide de culture Tournesol 2026, p. 17;https://www.terresinovia.fr/sites/default/files/2026-02/guide_culture_tournesol_2026_terres_inovia.pdf;PRIMAIRE;2026-10-10
+S104;Terres Inovia;Les clés de la conduite du tournesol en double culture (2019, MAJ 16/12/2025);https://www.terresinovia.fr/-/les-cles-de-la-conduite-du-tournesol-en-double-culture-derobe;PRIMAIRE;2026-10-10
+S105;Pereyra-Irujo & Aguirrezábal — Agric. For. Meteorol. 143 (post-print);Sunflower (2007);https://arxiv.org/pdf/1707.00555;PRIMAIRE;2026-10-10
+S106;Mangin, Casadebaig et al. (INRA) — Plant, Cell & Environment (post-print);DOI 10.1111/pce.12961;https://arxiv.org/pdf/1705.06447;PRIMAIRE;2026-10-10
+S107;CIHEAM, Options Méditerranéennes A60 (Messaoudi & El Fellah);Meknès (2004);https://ressources.ciheam.org/ressources/om/pdf/a60/04600065.pdf;PRIMAIRE;2026-10-10
+S108;INRA Pech Rouge (Ojeda & Saurin);L'irrigation de précision de la vigne (17/06/2014);https://ciag.hub.inrae.fr/content/download/5322/41330?version=1;PRIMAIRE;2026-10-10
+S109;MAPAQ (Québec), RAP Vigne 2019 (tableau attribué à l'Université Brock);Gel et températures critiques;https://agrireseau.net/references/38/RAP%20VIGNE/2019/GEL%20ET%20TEMP%C3%89RATURES%20CRITIQUES.pdf;PRIMAIRE;2026-10-10
+S110;MAPAQ, RAP (cite Reynier, Manuel de viticulture, 2003);Avertissement VIGNE n°01 (28/04/2006);https://www.agrireseau.net/Rap/documents/a01vig06.pdf;PRIMAIRE;2026-10-10
+S111;Réussir Vigne;Gel de la vigne, comment lutter ? (20/03/2023);https://www.reussir.fr/vigne/comment-lutter-contre-le-gel-de-la-vigne-7-choses-savoir-absolument;SECONDAIRE;2026-10-10
+S112;Texas A&M AgriLife Extension (Helwi & Scheiner);Grapevine Cold Hardiness;https://aggie-horticulture.tamu.edu/wp-content/uploads/sites/13/2018/06/Grapevine-Cold-Hardiness.pdf;PRIMAIRE;2026-10-10
+S113;Oregon State Univ. Extension (Copp, Skinkis, Moyer);EM 9432 — Protecting grapevines from winter injury (07/2024);https://extension.oregonstate.edu/catalog/pub/pnw-603-protecting-grapevines-winter-injury;PRIMAIRE;2026-10-10
+S114;Petitjean et al. 2023 — Climatologie 21;Maturité Chardonnay/Chenin, Bretagne & Pays de la Loire;https://climatology.edpsciences.org/articles/climat/pdf/2023/02/climat20232102.pdf;PRIMAIRE;2026-10-10
+S115;Alba, Gentilesco, Tarricone (CREA) — OENO One;Indices bioclimatiques des Pouilles;https://oeno-one.eu/article/view/4733;PRIMAIRE;2026-10-10
+S116;HLNUG (agence environnementale de Hesse);Fiche indicateur « 7 Huglin-Index »;https://www.hlnug.de/fileadmin/dokumente/nachhaltigkeit/Klimafolgenindikatoren/Erstanlegung_2016/7_Huglin_Index.pdf;PRIMAIRE;2026-10-10
+S117;Tonietto & Carbonneau — Agric. For. Meteorol. (dépôt Embrapa);Classification climatique multicritère (2004);https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1008614/1/1s2.0S0168192304000115main.pdf;PRIMAIRE;2026-10-10
+S118;OIV;Résolution OIV-VITI 423-2012 (zonage vitivinicole);https://www.oiv.int/node/3271/download/pdf;PRIMAIRE;2026-10-10
+S119;Tonietto & Carbonneau;Système de Classification Climatique Multicritères (CCM) Géoviticole (version FR);https://ives-openscience.eu/wp-content/uploads/2022/02/Systeme_Classification_Climatique_Tonietto.pdf;PRIMAIRE;2026-10-10
+S120;L. Bourguignon (academievin.org);Communication Berlin 2015;https://academievin.org/wp-content/uploads/2016/05/BOURGUIGNON-Lydia_Berlin-2015_temp%C3%A9rature1.pdf;SECONDAIRE;2026-10-10
+S121;Chambre régionale d'agriculture Nouvelle-Aquitaine;BSV Vigne Charentes n°03 (18/04/2023, modèle IFV);https://draaf.nouvelle-aquitaine.agriculture.gouv.fr/IMG/pdf/bsv_na_vigne_charentes_03.pdf;PRIMAIRE;2026-10-10
+S122;Chambre régionale d'agriculture PACA;BSV viti n°7 (28/04/2026);https://draaf.paca.agriculture.gouv.fr/IMG/pdf/bsvviti_20260428_n7.pdf;PRIMAIRE;2026-10-10
+S123;Gouot-Davoust et al. — IVES Technical Reviews;Coping with heatwaves…;https://ives-technicalreviews.eu/article/view/9820;PRIMAIRE;2026-10-10
+S124;Hochberg et al. 2015 — Int. J. Mol. Sci.;Shiraz & Cabernet-Sauvignon à 25 et 35 °C;https://pmc.ncbi.nlm.nih.gov/articles/PMC4632749;PRIMAIRE;2026-10-10
+S125;Zorer et al. 2011 (Univ. Padoue);Zorer et al. 2011;https://research.unipd.it/retrieve/e14fb267-aa68-3de1-e053-1705fe0ac030/Zorer_et_al_2011.pdf;PRIMAIRE;2026-10-10
+S126;Illinois State Water Survey (aucune source citée);Fiche exigences Vitis vinifera;https://isws.illinois.edu/data/altcrops/cropreq.asp?crop=959;PRIMAIRE;2026-10-10
+S127;MAPAQ (Québec), citant Reynier;Avertissement VIGNE n°01 (28/04/2006);https://www.agrireseau.net/Rap/documents/a01vig06.pdf;PRIMAIRE;2026-12-11
+S128;FAO (Land & Water, Crop information);Crop information — Sugarbeet;https://web.archive.org/web/20250120070607/https://www.fao.org/land-water/databases-and-software/crop-information/sugarbeet/en/;PRIMAIRE;2026-12-11
+S129;KWS UK;Habitat Demands for Sugarbeet;https://www.kws.com/gb/en/consulting/sowing/habitat-demands/sugarbeet;SECONDAIRE;2026-12-11
+S130;Réussir Grandes cultures;Gel : betteraves, céréales, colzas... quelles conséquences pour les cultures ? (09/04/2021);https://www.reussir.fr/gel-betteraves-cereales-colzas-quelles-consequences-pour-les-cultures;SECONDAIRE;2026-12-11
+S131;Terre-net (citant l'ITB);Quel premier bilan de l'épisode de froid pour les betteraves ? (08/04/2022);https://www.terre-net.fr/betterave/article/207364/quel-premier-bilan-de-l-episode-de-froid-pour-les-betteraves-;SECONDAIRE;2026-12-11
+S132;FAO (Land & Water, Crop information);Crop information — Potato;https://web.archive.org/web/20241219161356/https://www.fao.org/land-water/databases-and-software/crop-information/potato/en/;PRIMAIRE;2026-12-11
+S133;Manitoba Agriculture;Climatic Information for Potatoes in Manitoba;https://gov.mb.ca/agriculture/weather/print,climatic-information-for-potatoes-in-mb.html;PRIMAIRE;2026-12-11
+S134;Ministère de l'Agriculture de l'Ontario (OMAFRA);Méthodes de protection des cultures contre le gel;https://www.ontario.ca/fr/page/methodes-de-protection-des-cultures-contre-le-gel;PRIMAIRE;2026-12-11
+S135;FAO (Land & Water, Crop information);Crop information — Soybean;https://web.archive.org/web/20250117044750/https://www.fao.org/land-water/databases-and-software/crop-information/soybean/en/;PRIMAIRE;2026-12-11
+S136;Réussir Grandes cultures (citant Terres Inovia);Soja : pourquoi on peut désormais le cultiver (presque) partout en France (27/10/2021);https://www.reussir.fr/grandes-cultures/soja-pourquoi-peut-desormais-le-cultiver-presque-partout-en-france;SECONDAIRE;2026-12-11
+S137;RAP Grandes cultures (Québec), document relayé par la DRAAF Grand Est;Temps froid et gel printanier : effets sur les cultures (n° 1, 7 mai 2021);https://draaf.grand-est.agriculture.gouv.fr/IMG/pdf/document_froid-cultures.pdf;PRIMAIRE;2026-12-11
+S138;Lemaire, Maupas (ITB), Cournède, de Reffye;A morphogenetic crop model for sugar-beet (Beta vulgaris L.), ISCMDS 2008;https://arxiv.org/pdf/0811.0581;PRIMAIRE;2026-12-11
+S139;Lemaire et al. 2008, citant Milford, Pocock et Riley (1985, Annals of Applied Biology);A morphogenetic crop model for sugar-beet (Beta vulgaris L.), ISCMDS 2008;https://arxiv.org/pdf/0811.0581;SECONDAIRE;2026-12-11
+S140;HPRCC, Université du Nebraska (réseau AWDN);Crop Coefficients for: Sugar beets;https://hprcc.unl.edu/archive/data/AWDN/crop_sugarbeet.txt;PRIMAIRE;2026-12-11
+S141;Larousse agricole (archives);Betterave;https://www.larousse.fr/archives/agricole/page/73;SECONDAIRE;2026-12-11
+S142;HPRCC, Université du Nebraska (réseau AWDN);Crop Coefficients for: Potato;https://hprcc.unl.edu/archive/data/AWDN/crop_potato.txt;PRIMAIRE;2026-12-11
+S143;Manitoba Agriculture;Heat Units for Potato Production in Manitoba;https://gov.mb.ca/agriculture/weather/heat-units-for-potato-production-in-mb.html;PRIMAIRE;2026-12-11

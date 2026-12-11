@@ -1,0 +1,54 @@
+﻿liste;code;description
+indicateur;COEF_CULTURAL_KC;Coefficient cultural FAO (ETc = Kc × ET0), par phase
+indicateur;INDICE_VITICOLE;Indice bioclimatique de la vigne (Huglin, Winkler, GST, fraîcheur des nuits, sécheresse de Riou)
+indicateur;RISQUE_MALADIE;Température favorable à une maladie
+indicateur;DATE_SEMIS;Période ou bornes de semis
+indicateur;DATE_RECOLTE;Période de récolte
+indicateur;T_SOL_SEMIS;Température du sol minimale pour semer
+indicateur;BESOIN_FROID;Besoin en froid hivernal (unités de froid, températures efficaces)
+indicateur;T_VERNALISATION;Températures efficaces pour la vernalisation
+indicateur;JOURS_VERNALISATION;Nombre de jours vernalisants nécessaires
+indicateur;DUREE_MAX_CYCLE;Durée maximale du cycle avant échec
+indicateur;FROID;Froid non gélif (au-dessus de 0 °C) qui perturbe un stade sensible, ex. la méiose des céréales
+indicateur;GEL;Température minimale qui cause des dégâts de gel
+indicateur;T_BASE;Zéro de végétation : base du calcul des degrés-jours
+indicateur;T_PLAFOND;Température au-delà de laquelle les degrés-jours n'augmentent plus
+indicateur;T_OPTIMALE_MIN;Bas de la plage de température optimale
+indicateur;T_OPTIMALE_MAX;Haut de la plage de température optimale
+indicateur;T_OPTIMALE;Température optimale (valeur ou plage)
+indicateur;CHALEUR;Température maximale qui cause un stress ou des dégâts de chaleur
+indicateur;DEGRES_JOURS;Cumul de degrés-jours pour passer d'une phase à une autre
+indicateur;BESOIN_EAU;Besoin ou consommation en eau
+indicateur;DEFICIT_EAU;Déficit ou satisfaction des besoins en eau, et stades sensibles
+phase;SEMIS;Semis, germination
+phase;LEVEE;Levée
+phase;VEGETATIF;Croissance végétative : feuilles, rosette, tallage, jeunes plantes
+phase;HIVER;Automne-hiver : repos, dormance, endurcissement, vernalisation, besoin en froid
+phase;DEBOURREMENT;Reprise des pérennes : pointe verte, débourrement, jeunes pousses
+phase;MONTAISON;Montaison : épi 1 cm, 2 nœuds, dernière feuille (céréales), C2-D2 (colza)
+phase;MEIOSE;Méiose pollinique (céréales), autour de la fin de montaison
+phase;EPIAISON;Épiaison (céréales)
+phase;FLORAISON;Boutons, floraison, pollinisation, fécondation
+phase;REMPLISSAGE;Après floraison : remplissage du grain, siliques, maturation des baies
+phase;MATURITE;Maturité, fin de cycle, récolte
+phase;CYCLE;Tout le cycle, la saison ou l'année
+statut;CONCORDANTE;Plusieurs sources donnent la même valeur
+statut;SOURCE_UNIQUE;Une seule source trouvée
+statut;CONTRADICTOIRE;Des sources donnent des valeurs différentes : voir la fourchette et la citation
+statut;ESTIMATION;Valeur calculée (à partir de sources ou des données climatiques), pas publiée telle quelle : la méthode est dans la citation
+nature_bornes;VALEUR_SEULE;Une valeur, pas de fourchette publiée
+nature_bornes;FOURCHETTE_SOURCEE;valeur_min et valeur_max viennent de la source
+nature_bornes;FOURCHETTE_STADE_PROCHE;Fourchette publiée pour un stade ou un contexte proche : voir justification_bornes
+variable_meteo;t_min;température minimale du jour (Tn)
+variable_meteo;t_max;température maximale du jour (Tx)
+variable_meteo;t_moy;température moyenne du jour
+variable_meteo;t_sol;température du sol
+variable_meteo;t_baie;température de la baie (vigne)
+variable_meteo;t_horaire;température horaire (modèles de froid)
+mesure;ABRI;température sous abri (station météo)
+mesure;CHAMP;température au niveau de la culture
+niveau;LETAL;mort de la plante ou de l'organe
+raison (notes);QUALITATIF;Information utile mais sans seuil chiffré
+raison (notes);NON_SOURCEE;Aucune source (jeu d'amorçage du prof) : ne pas utiliser dans un calcul
+raison (notes);NON_TROUVEE;Valeur cherchée mais pas trouvée
+raison (notes);SANS_SOURCE;Valeur chiffrée sans document source (surtout la fiche résumé par culture du J1) : à rattacher à une source avant tout usage
