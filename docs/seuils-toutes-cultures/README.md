@@ -1,31 +1,34 @@
-# Seuils de toutes les cultures : référentiel structuré (v2 du 11/12/2026)
+# Seuils de toutes les cultures (mis à jour le 11/12/2026)
 
-Ce dossier rassemble tous les seuils de cultures relevés pendant la SAÉ 3.01 (J1 et J2), pour 10 cultures. Il contient deux choses :
+Ce dossier contient deux documents, qui ont chacun leur rôle :
 
-| Fichier | Contenu | À utiliser pour |
+| Document | Rôle | Fichiers |
 |---|---|---|
-| `referentiel/referentiel_seuils.xlsx` | Les 4 tableaux ci-dessous, en onglets avec filtres | **Lire et chercher** : c'est le fichier à ouvrir |
-| `referentiel/seuils.csv` | 290 seuils chiffrés, une ligne par valeur | Préparer des règles pour le moteur |
-| `referentiel/sources.csv` | 127 documents, une ligne par document | Retrouver une source |
-| `referentiel/notes.csv` | 82 informations sans seuil utilisable | Mémoire de recherche, à ne pas calculer |
-| `referentiel/listes.csv` | Les valeurs permises de chaque colonne codée | Comprendre un code |
-| `seuils_toutes_cultures.csv` | Le tableau de recherche v2 d'origine : 372 lignes, 21 colonnes, tel quel | Archive : c'est la matière première |
+| **Agrégat de recherche** | **Pour le rendu.** Toutes les valeurs trouvées pendant la SAÉ (J1 et J2), **chacune avec sa source** : organisme, titre, URL, citation, date de consultation. C'est le fichier qu'on complète quand on trouve une nouvelle valeur | `seuils_toutes_cultures.xlsx` (onglets « A lire », « Tous les seuils », puis un par culture) et `seuils_toutes_cultures.csv` (397 lignes) |
+| **Référentiel structuré** | **Ce qu'on utilise concrètement.** Tiré de l'agrégat par `outils/structurer_seuils.py`, avec des codes fermés et une ligne par valeur chiffrée. On ne le modifie jamais à la main | `referentiel/referentiel_seuils.xlsx`, et les CSV `seuils`, `sources`, `notes`, `listes` |
 
-Tout a été vérifié par Lord le 11/12/2026 (`verifie_par`, `date_verif`).
+| Fichier du référentiel | Contenu |
+|---|---|
+| `referentiel/seuils.csv` | 315 seuils chiffrés et sourcés |
+| `referentiel/sources.csv` | 137 documents, une ligne par document |
+| `referentiel/notes.csv` | 82 informations sans seuil utilisable, à ne pas calculer |
+| `referentiel/listes.csv` | Les valeurs permises de chaque colonne codée |
 
-L'application n'utilise **aucun** de ces fichiers directement. Les règles qu'elle applique sont dans `sae301-climat-cultures/sql/04_referentiel_candidat.sql`. La colonne `utilise_application = oui` marque les 40 seuils qui en viennent.
+**Vérification.** Les 372 lignes d'origine ont été vérifiées par Lord le 11/12/2026 (`verifie_par`). Les 25 lignes ajoutées le même jour (`origine = J2-recherche-11-12`) sont marquées `À RELIRE` : elles doivent être relues avant de servir.
+
+**Application.** Elle n'utilise aucun de ces fichiers directement. Les règles qu'elle applique sont dans `sae301-climat-cultures/sql/04_referentiel_candidat.sql` ; la colonne `utilise_application = oui` marque les 40 seuils qui en viennent.
 
 ## Comment c'est organisé
 
 ```
-seuils_toutes_cultures.csv (372 lignes, recherche brute)
+seuils_toutes_cultures.csv (397 lignes : l'agrégat de recherche)
         │  outils/structurer_seuils.py
-        ├── seuils.csv   290 valeurs chiffrées et sourcées ──┐
-        ├── notes.csv     82 sans valeur ou sans source      ├── id_source → sources.csv (127 documents)
-        └── listes.csv   codes permis                        ┘
+        ├── seuils.csv   315 valeurs chiffrées et sourcées ──┐
+        ├── notes.csv     82 sans valeur ou sans source      ├── id_source → sources.csv
+        └── listes.csv   codes permis                        ┘   (137 documents)
 ```
 
-Les 372 lignes du tableau de recherche sont toutes reprises : 290 dans `seuils.csv`, 82 dans `notes.csv`. Chaque ligne garde son numéro dans le tableau d'origine (`ligne_v2`), son paramètre et son stade d'origine. On peut donc toujours retrouver la ligne de départ.
+Les 397 lignes de l'agrégat sont toutes reprises : 315 dans `seuils.csv`, 82 dans `notes.csv`. Chaque ligne garde son numéro dans le tableau d'origine (`ligne_v2`), son paramètre et son stade d'origine. On peut donc toujours retrouver la ligne de départ.
 
 ### Lire une ligne de `seuils.csv`
 
@@ -37,7 +40,7 @@ Une ligne se lit comme une phrase :
 |---|---|
 | `id_seuil` | Identifiant stable : code culture + numéro (`BLE-001`) |
 | `culture_code`, `culture` | La culture (10 codes : BLE, ORGE, MAIS, COLZA, TOURNESOL, SOJA, BETTERAVE, POMME_DE_TERRE, VIGNE, OLIVIER) |
-| `indicateur` | **Quoi** : ce que mesure le seuil, parmi 21 codes (liste ci-dessous). Remplace les 138 noms de paramètres d'origine |
+| `indicateur` | **Quoi** : ce que mesure le seuil, parmi 22 codes (liste ci-dessous). Remplace les 138 noms de paramètres d'origine |
 | `variable_meteo` | Sur quelle donnée journalière on compare : `t_min`, `t_max`, `t_moy`, `t_sol`… (vide si ce n'est pas une température) |
 | `phase`, `phase_fin` | **Quand** : la phase du cycle, parmi 12 codes. Remplace les 202 libellés de stade d'origine. `phase_fin` n'est rempli que pour un intervalle (ex. degrés-jours de `SEMIS` à `FLORAISON`) |
 | `niveau` | `LETAL` si la valeur tue la plante ou l'organe ; vide sinon |
@@ -55,11 +58,11 @@ Une ligne se lit comme une phrase :
 
 ### Les codes
 
-**Indicateurs (21)**
+**Indicateurs (22)**
 
 | Famille | Codes |
 |---|---|
-| Températures de stress | `GEL`, `CHALEUR` |
+| Températures de stress | `GEL`, `FROID` (froid non gélif, ex. +2 à +4 °C à la méiose des céréales), `CHALEUR` |
 | Températures de développement | `T_BASE`, `T_PLAFOND`, `T_OPTIMALE`, `T_OPTIMALE_MIN`, `T_OPTIMALE_MAX`, `T_SOL_SEMIS` |
 | Développement | `DEGRES_JOURS`, `JOURS_VERNALISATION`, `T_VERNALISATION`, `BESOIN_FROID`, `DUREE_MAX_CYCLE` |
 | Eau | `BESOIN_EAU`, `DEFICIT_EAU`, `COEF_CULTURAL_KC` |
@@ -79,7 +82,22 @@ La description de chaque code est dans `listes.csv` et dans l'onglet `listes` du
 | `QUALITATIF` | 16 | Information utile mais sans seuil chiffré (périodes de semis, stades sensibles à l'eau) |
 | `NON_TROUVEE` | 6 | Valeur cherchée mais pas trouvée |
 
-Conséquence : **le soja, la betterave et la pomme de terre n'ont encore aucun seuil sourcé.** Toutes leurs valeurs sont dans les notes.
+Les valeurs de l'amorçage du prof restent dans les notes. Pour le soja, la betterave et la pomme de terre, des sources ont été trouvées le 11/12/2026 (section suivante).
+
+## Sources trouvées pour le soja, la betterave et la pomme de terre (11/12/2026)
+
+Jusqu'au 10/12, ces trois cultures n'avaient que les valeurs de l'amorçage du prof, sans source. 25 valeurs sourcées ont été ajoutées à l'agrégat (`origine = J2-recherche-11-12`, `verifie_par = À RELIRE`) :
+
+| Amorçage | Betterave | Pomme de terre | Soja |
+|---|---|---|---|
+| Besoin en eau | 650 → **550 à 750 mm** (FAO) | 600 → **500 à 700 mm** (FAO) | 550 → **450 à 700 mm** (FAO) |
+| Gel | −4 → **−5 °C** sur jeunes plantes (KWS, Réussir) ; pertes de 1 à 25 % entre −2 et −5 °C, plus fortes sous −5,5 °C (ITB, via Terre-net) | −2 → **−1 à −2 °C** (OMAFRA, Ontario) | 0 → **−2,8 °C** toléré peu de temps après la levée (RAP Québec, 2021) |
+| Chaleur | 30 → **30 °C** en fin de cycle : baisse du sucre (FAO) | 28 → **30 °C** : arrêt de croissance (Manitoba Agriculture, FAO) | 35 → **35 °C** : croissance ralentie (FAO) |
+| Température de base | 3 → *non trouvée* ; germination efficace à 7-10 °C (FAO) | 7 → **7 °C** (Manitoba Agriculture) | 10 → **10 °C** (FAO) **contre 6 °C** (Terres Inovia) : contradictoire |
+| Optimum | 18-22 → **20-25 °C** le jour en fin de cycle (FAO) | 15-20 → **18-20 °C** en moyenne journalière (FAO) ; 21 °C (Manitoba) | 20-30 → croissance ralentie sous **18 °C** (FAO) |
+| Degrés-jours à maturité | 2400 → *non trouvé* | 1500 → *non trouvé* | 1500 → **1 300 à 1 400** pour les variétés très précoces, base non précisée (Terres Inovia, via Réussir) |
+
+Les pages de la FAO (« Crop information ») ont été retirées du site fao.org. Elles ont été lues sur archive.org, et l'URL de l'archive est dans la colonne `url`. Les degrés-jours de la betterave et de la pomme de terre, et la température de base de la betterave, restent à trouver : la piste est l'ITB pour la betterave et Arvalis pour la pomme de terre (leurs sites refusent la lecture automatique).
 
 ## Ce qui a changé de la v1 (09/12) à la v2 (11/12)
 
@@ -109,9 +127,11 @@ Dans le référentiel structuré, la colonne `Justification bornes` n'est repris
 Depuis la racine du dépôt, avec le venv :
 
 ```
-python outils/structurer_seuils.py <tableau de recherche v2.csv> docs/seuils-toutes-cultures
+python outils/structurer_seuils.py docs/seuils-toutes-cultures/seuils_toutes_cultures.csv docs/seuils-toutes-cultures
 ```
 
-Le script contient toutes les règles de classement : quel paramètre donne quel indicateur, quel libellé donne quelle phase. Pour corriger un classement, on change la règle dans le script, puis on régénère. On ne modifie pas les CSV à la main.
+Pour ajouter une valeur : une ligne dans `seuils_toutes_cultures.csv`, avec sa source complète, puis on régénère. Le script refait l'Excel de l'agrégat et tout le référentiel.
+
+Le script contient toutes les règles de classement : quel paramètre donne quel indicateur, quel libellé donne quelle phase. Pour corriger un classement, on change la règle dans le script, puis on régénère. On ne modifie jamais à la main les fichiers du dossier `referentiel/`.
 
 L'ancien tableau v1 et son Excel à un onglet par culture restent dans l'historique git (commit `e8bc29f`). `outils/fusion_seuils.py` est l'outil qui avait fusionné les fichiers du J1 et du J2 en ce tableau.

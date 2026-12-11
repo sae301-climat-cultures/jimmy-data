@@ -1,6 +1,9 @@
-"""Structure le tableau de recherche des seuils (seuils_toutes_cultures_v2.csv) en un référentiel lisible.
+"""Structure l'agrégat de recherche des seuils (seuils_toutes_cultures.csv) en un référentiel utilisable.
 
-    python outils/structurer_seuils.py <seuils_toutes_cultures_v2.csv> <dossier de sortie>
+    python outils/structurer_seuils.py docs/seuils-toutes-cultures/seuils_toutes_cultures.csv docs/seuils-toutes-cultures
+
+L'agrégat de recherche est le fichier qu'on complète (une ligne par valeur trouvée, avec sa source) : c'est le
+document du rendu. Le référentiel structuré en est tiré ; on ne le modifie jamais à la main.
 
 Sorties (séparateur ;, UTF-8 avec BOM pour Excel) :
   seuils_toutes_cultures.csv      le tableau de recherche (v2), verifie_par complété (Lord, 11/12/2026)
@@ -38,8 +41,10 @@ INDICATEURS = [
      "Températures efficaces pour la vernalisation"),
     (r"vernalisation", "JOURS_VERNALISATION", "", "Nombre de jours vernalisants nécessaires"),
     (r"cycle_long|duree_max_cycle", "DUREE_MAX_CYCLE", "", "Durée maximale du cycle avant échec"),
+    (r"froid_meiose", "FROID", "t_min",
+     "Froid non gélif (au-dessus de 0 °C) qui perturbe un stade sensible, ex. la méiose des céréales"),
     (r"gel_sensibilite", "GEL", "t_min", "Température minimale qui cause des dégâts de gel"),
-    (r"^gel|froid_meiose", "GEL", "t_min", "Température minimale qui cause des dégâts de gel"),
+    (r"^gel", "GEL", "t_min", "Température minimale qui cause des dégâts de gel"),
     (r"^t_base|croissance_t_min", "T_BASE", "t_moy", "Zéro de végétation : base du calcul des degrés-jours"),
     (r"plafond", "T_PLAFOND", "t_moy", "Température au-delà de laquelle les degrés-jours n'augmentent plus"),
     (r"t_opt(imale)?_min", "T_OPTIMALE_MIN", "t_moy", "Bas de la plage de température optimale"),
@@ -73,7 +78,7 @@ MOTS = [
     ("DEBOURREMENT", r"pointe.?verte|debourrement|jeunes pousses|coton"),
     ("MONTAISON", r"epi.?1.?cm|epi1cm|2.?n(oe|œ)uds|2noeuds|montaison|derniere feuille|c2_d2"),
     ("EPIAISON", r"epiaison"),
-    ("REMPLISSAGE", r"remplissage|silique|grain pateux|soies|maturation|baie"),
+    ("REMPLISSAGE", r"tubercule|remplissage|silique|grain pateux|soies|maturation|baie"),
     ("FLORAISON", r"florai|bouton|pollen|pollinisation|fecondation|florale|f1_g1|fleur"),
     ("MATURITE", r"sucres|maturite|recolte|grain (a )?3\d|35 %|% ms|fin de cycle|fin de saison|^fin\b|\bfin \(|_end|ensilage"),
     ("SEMIS", r"semis|germination"),
@@ -218,6 +223,33 @@ def ecrire(chemin: Path, lignes: list[dict], colonnes: list[str]) -> None:
         w.writerows(lignes)
 
 
+def agregat_excel(lignes: list[dict], colonnes: list[str], chemin: Path) -> None:
+    """Agrégat de recherche pour le rendu : un onglet À lire, tous les seuils, puis un onglet par culture."""
+    import pandas as pd
+    df = pd.DataFrame(lignes, columns=colonnes)
+    lire = pd.DataFrame({"À lire": [
+        "Agrégat de recherche des seuils de cultures, SAÉ 3.01 FLORA2050 (J1 + J2).",
+        "Une ligne = une valeur trouvée, avec sa source (organisme, titre, url, citation, date de consultation).",
+        "origine : d'où vient la ligne (J1-seuils, J1-fiche-culture, J1-amorcage-non-source, J2-valeurs-sourcees, "
+        "J2-retenu-application, J2-recherche-11-12).",
+        "statut : accord entre sources tel que relevé ; verifie_par : qui a relu (« À RELIRE » = pas encore relu).",
+        "Les valeurs « J1-amorcage-non-source » viennent du jeu d'amorçage du prof : non sourcées, jamais utilisées.",
+        "Le référentiel utilisé concrètement est tiré de ce tableau : referentiel/referentiel_seuils.xlsx.",
+        f"{len(df)} lignes, {df['culture'].nunique()} cultures, {df['url'].replace('', None).nunique()} URL distinctes."]})
+    with pd.ExcelWriter(chemin, engine="openpyxl") as x:
+        lire.to_excel(x, sheet_name="A lire", index=False)
+        x.sheets["A lire"].column_dimensions["A"].width = 120
+        onglets = [("Tous les seuils", df)] + [(c[:31], df[df["culture"] == c]) for c in sorted(df["culture"].unique())]
+        for nom, d in onglets:
+            nom = nom.replace("'", " ").replace("(", "").replace(")", "")[:31]
+            d.to_excel(x, sheet_name=nom, index=False)
+            f = x.sheets[nom]
+            f.freeze_panes = "D2"
+            f.auto_filter.ref = f.dimensions
+            for col in f.columns:
+                f.column_dimensions[col[0].column_letter].width = min(40, max(9, *(len(str(c.value or "")) for c in col[:60])))
+
+
 def main() -> None:
     entree, sortie = Path(sys.argv[1]), Path(sys.argv[2])
     with open(entree, encoding="utf-8-sig", newline="") as f:
@@ -226,6 +258,11 @@ def main() -> None:
     # 1. Tableau de recherche : verifie_par complété, rien d'autre ne change.
     complet = [dict(r, verifie_par=r["verifie_par"] or VERIFIE_PAR) for r in brut]
     ecrire(sortie / "seuils_toutes_cultures.csv", complet, list(brut[0]))
+
+    try:
+        agregat_excel(complet, list(brut[0]), sortie / "seuils_toutes_cultures.xlsx")
+    except ImportError:
+        pass
 
     # 2. Sources
     sources, id_src = [], {}
@@ -267,7 +304,7 @@ def main() -> None:
             continue
         ph, ph_fin = phases(r["stade"], r["parametre"], ind)
         norme, base, plafond, var, mesure, reste = unite(r["unite"], ind, var)
-        if ind not in ("GEL", "CHALEUR", "T_BASE", "T_PLAFOND", "T_OPTIMALE", "T_OPTIMALE_MIN", "T_OPTIMALE_MAX",
+        if ind not in ("GEL", "FROID", "CHALEUR", "T_BASE", "T_PLAFOND", "T_OPTIMALE", "T_OPTIMALE_MIN", "T_OPTIMALE_MAX",
                        "T_SOL_SEMIS", "T_VERNALISATION", "RISQUE_MALADIE", "BESOIN_FROID"):
             var = ""
         niveau = "LETAL" if re.search(r"letal|killing|mort", plat(r["parametre"] + " " + r["stade"])) else ""
