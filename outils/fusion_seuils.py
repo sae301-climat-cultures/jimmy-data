@@ -4,10 +4,10 @@ Sources :
   J1-seuils      SAE301-J1/livrables/data/source_seuil-v1.csv           (un seuil sourcé par ligne)
   J1-fiche       SAE301-J1/livrables/data/referentiel-cultures-v1.csv   (une ligne par culture, dépliée)
   J1-amorcage    SAE301-J1/livrables/data/amorcage-hors-socle.csv       (valeurs du prof, NON sourcées)
-  J2-sources     flora-data docs/referentiel/valeurs_par_stade_sourcees.csv
+  J2-sources     jimmy-data docs/referentiel/valeurs_par_stade_sourcees.csv
   J2-retenu      climat-cultures sql/04_referentiel_candidat.sql        (ce que l'application utilise)
 
-Usage (depuis la racine de flora-data) :
+Usage (depuis la racine de jimmy-data) :
   python outils/fusion_seuils.py --j1 F:/sae301/SAE301-J1/livrables/data \
       --app F:/sae301/Depot/sae301-climat-cultures [--sortie docs/seuils-toutes-cultures]
 """
@@ -86,7 +86,7 @@ for r in pd.read_csv(J2CSV, sep=";", dtype=str, keep_default_na=False).to_dict("
            valeur_max=r["valeur_max"], unite=r["unite"], conditions=r["conditions"], statut=r["mode_lecture"],
            organisme=r["organisme"], titre_source=r["titre"], url=r["source_url"], type_source=r["source_type"],
            citation=r["citation"], date_consultation=r["date_consultation"], verifie_par=r["verifie_par"],
-           origine="J2-valeurs-sourcees", fichier_origine="flora-data valeurs_par_stade_sourcees.csv")
+           origine="J2-valeurs-sourcees", fichier_origine="jimmy-data valeurs_par_stade_sourcees.csv")
 
 
 # --- J2 : référentiel retenu (SQL)
@@ -191,7 +191,7 @@ resume["total"] = resume.sum(axis=1)
 lisez = pd.DataFrame({"Lisez-moi": [
     "Tous les seuils de cultures trouvés pendant la SAÉ 3.01, fusionnés le 09/12/2026. Une ligne = une valeur.",
     "origine J2-retenu-application : ce que l'application utilise (sql/04_referentiel_candidat.sql, 16 règles, toutes est_test).",
-    "origine J2-valeurs-sourcees : valeurs par stade relevées au J2 (flora-data, docs/referentiel/valeurs_par_stade_sourcees.csv).",
+    "origine J2-valeurs-sourcees : valeurs par stade relevées au J2 (jimmy-data, docs/referentiel/valeurs_par_stade_sourcees.csv).",
     "origine J1-seuils : seuils sourcés du J1 (source_seuil-v1.csv).",
     "origine J1-fiche-culture : fiche par culture du J1 (referentiel-cultures-v1.csv), une ligne par colonne remplie.",
     "origine J1-amorcage-non-source : valeurs d'amorçage du prof pour colza, soja, betterave, pomme de terre. NON SOURCÉES : ne pas utiliser dans un calcul.",

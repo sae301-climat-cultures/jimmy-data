@@ -1,11 +1,11 @@
 # Transmission à DATA : bilan de qualité des séries climatiques (plan 2.6)
 
-Du pôle DEV (FLORA-Data) au pôle DATA, le 28/11/2026. Le contrat (§5) prévoit que DATA décide de
+Du pôle DEV (Jimmy-Data) au pôle DATA, le 28/11/2026. Le contrat (§5) prévoit que DATA décide de
 l'exploitabilité à partir du bilan E3. Voici ce bilan et les **trois décisions** qui vous reviennent.
 
 ## Ce qui est livré
 
-| Fichier (dans `FLORA_DATA_HOTE`, ici `F:/flora-data`) | Contenu |
+| Fichier (dans `JIMMY_DATA_HOTE`, ici `F:/jimmy-data`) | Contenu |
 |---|---|
 | `export/bilan_completude.csv` | E3, 281 073 lignes : point × simulation × période de `dim_horizon`, 19 simulations |
 | `export/comparaison_sources_1991_2020.csv` | Moyennes 1991-2020 de chaque modèle sur les 507 communes du 77, et écarts à DRIAS |

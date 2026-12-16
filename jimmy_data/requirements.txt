@@ -1,0 +1,11 @@
+# Service Jimmy-Data (API locale + adaptateurs de données)
+flask>=3.1,<4
+gunicorn>=23
+requests>=2.32,<3
+numpy>=2,<3
+pandas>=2.2,<4
+pyarrow>=17
+xarray>=2025.1
+netCDF4>=1.7
+openpyxl>=3.1
+rasterio>=1.4

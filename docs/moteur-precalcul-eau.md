@@ -6,14 +6,14 @@ Le côté data du J2 : ce qui tourne, avec quelles hypothèses, et comment le re
 
 | But | Commande (depuis la racine du dépôt) | Durée au 04/12 |
 |---|---|---|
-| Tests | `.venv/Scripts/python.exe -m pytest -q flora_data/tests` | 1 min 30, 289 passés |
-| Régénérer le référentiel candidat | `.venv/Scripts/python.exe -m flora_data.outils.preparer_referentiel --donnees F:/flora-data` | 1 à 2 min |
-| Précalcul France | `.venv/Scripts/python.exe -m flora_data.precalcul --donnees F:/flora-data` (options `--modeles`, `--points`, `--processus`) | 14 min (7 modèles × 6 399 points) |
-| Script de chargement psql | `.venv/Scripts/python.exe -m flora_data.outils.charger_faits --sql <app>/sql/20_charger_faits.sql --faits <export> --sortie charger.sql` | environ 30 min de chargement |
+| Tests | `.venv/Scripts/python.exe -m pytest -q jimmy_data/tests` | 1 min 30, 289 passés |
+| Régénérer le référentiel candidat | `.venv/Scripts/python.exe -m jimmy_data.outils.preparer_referentiel --donnees F:/jimmy-data` | 1 à 2 min |
+| Précalcul France | `.venv/Scripts/python.exe -m jimmy_data.precalcul --donnees F:/jimmy-data` (options `--modeles`, `--points`, `--processus`) | 14 min (7 modèles × 6 399 points) |
+| Script de chargement psql | `.venv/Scripts/python.exe -m jimmy_data.outils.charger_faits --sql <app>/sql/20_charger_faits.sql --faits <export> --sortie charger.sql` | environ 30 min de chargement |
 
-Après chaque régénération, copier `F:/flora-data/reference/referentiel/candidat/referentiel_candidat.sql` dans `sql/04_referentiel_candidat.sql` du dépôt application.
+Après chaque régénération, copier `F:/jimmy-data/reference/referentiel/candidat/referentiel_candidat.sql` dans `sql/04_referentiel_candidat.sql` du dépôt application.
 
-## Moteur (`flora_data/moteur.py`)
+## Moteur (`jimmy_data/moteur.py`)
 
 - `simuler(serie, culture, semis, params, poids=None, eau=None)` simule tous les semis demandés d'un seul coup.
 - Les fins de stade viennent du cumul des degrés-jours, trouvées par recherche dichotomique.
@@ -25,7 +25,7 @@ Après chaque régénération, copier `F:/flora-data/reference/referentiel/candi
 
 ### `satisfaction_eau` (04/12, `32fee71`)
 
-Pour chaque cycle, le moteur calcule ETR/ETM sur le stade, en millièmes, avec le bilan FAO-56 de `flora_data/bilan_hydrique.py` :
+Pour chaque cycle, le moteur calcule ETR/ETM sur le stade, en millièmes, avec le bilan FAO-56 de `jimmy_data/bilan_hydrique.py` :
 
 - **ETo :** formule de Hargreaves (FAO-56 éq. 52) et Ra selon la latitude du point. C'est la seule formule possible avec t_min, t_max et t_moy.
 - **Coefficients de la culture :** Kc constant par stade (`Culture.kc`) et p (`Culture.p_eau`), lus dans `preparer_referentiel.EAU`.
@@ -73,5 +73,5 @@ Le stade « 2 nœuds » n'a pas de source primaire : il est fusionné dans la mo
 ## Calage du maïs, étape eau, rejoué avec Schauberger RAW (04/12/2026)
 
 - **Pourquoi :** les sorties de `explorer_calage_mais_eau` dataient du 01/12, avant le passage à RAW (03/12, `64077e3`). Le choix « poids eau ≥ chaleur » (R6) reposait donc sur l'ancien fichier, qui retirait les pires années.
-- **Commande :** `python -m flora_data.outils.explorer_calage_mais_eau --donnees F:/flora-data --lib <dossier scikit-learn>`. scikit-learn est installé à part (`pip install --target`), hors requirements. Durée : environ 12 min.
+- **Commande :** `python -m jimmy_data.outils.explorer_calage_mais_eau --donnees F:/jimmy-data --lib <dossier scikit-learn>`. scikit-learn est installé à part (`pip install --target`), hors requirements. Durée : environ 12 min.
 - **Résultat :** voir `points-ouverts.md` R6. L'eau reste meilleure que la chaleur pour prédire les pertes de maïs (+0,11 d'AUC, intervalle loin de 0), comme avant. Le contrôle irrigué / non irrigué n'est pas net. Aucun poids n'est changé.

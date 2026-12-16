@@ -153,7 +153,7 @@ Obtenues :
 - **SAFRAN-ISBA 1990-2025** : déjà dans `brut/safran/`.
 - Base de seuils d'Aubry : `brut/modeles/litterature_aubry/`.
 
-Préparé le 01/12/2026 (`python -m flora_data.outils.preparer_calage`, tests dans `test_calage.py`), dans
+Préparé le 01/12/2026 (`python -m jimmy_data.outils.preparer_calage`, tests dans `test_calage.py`), dans
 `reference/calage/` :
 - `climat_departement_quotidien.parquet` : 96 départements × 1990-2025 (1 262 304 lignes, aucune valeur absente),
   `t_min`, `t_max`, `t_moy`, `precip`, moyenne des mailles SAFRAN des communes. **Limite** : la moyenne d'un
@@ -486,13 +486,13 @@ rendements. (b) Tester une cible continue. (c) Refaire avec le blé. (d) Tester 
 - « Chaleur seule » du §8 (3 variables de jours chauds) vaut 0,57 sur le long ; « par stade » du §7 (avec pluie et
   gel) vaut 0,62 : les deux ne se comparent qu'entre jeux de même composition.
 
-**Reproduire** (depuis `Depot/sae301-flora-data`, avec `FLORA_DATA_DIR=F:/flora-data` et scikit-learn disponible ;
+**Reproduire** (depuis `Depot/jimmy-data`, avec `JIMMY_DATA_DIR=F:/jimmy-data` et scikit-learn disponible ;
 passer `--lib` si installé à part)
-1. `python -m flora_data.outils.preparer_calage` (rendements et climat de température) ;
-2. `python -m flora_data.outils.preparer_calage_eau` (eau, environ 1 min 30) ;
-3. `python -m flora_data.outils.explorer_calage_mais` (§6, environ 10 min) ;
-4. `python -m flora_data.outils.explorer_calage_mais_annee` (§7, environ 5 min) ;
-5. `python -m flora_data.outils.explorer_calage_mais_eau` (§8, environ 8 min).
+1. `python -m jimmy_data.outils.preparer_calage` (rendements et climat de température) ;
+2. `python -m jimmy_data.outils.preparer_calage_eau` (eau, environ 1 min 30) ;
+3. `python -m jimmy_data.outils.explorer_calage_mais` (§6, environ 10 min) ;
+4. `python -m jimmy_data.outils.explorer_calage_mais_annee` (§7, environ 5 min) ;
+5. `python -m jimmy_data.outils.explorer_calage_mais_eau` (§8, environ 8 min).
 
 Sorties : `reference/calage/calage_mais_*.csv` et `.parquet`, `eau_departement_quotidien.parquet`.
 Outils ajoutés et non commités : `preparer_calage_eau.py`, `explorer_calage_mais_annee.py`,
