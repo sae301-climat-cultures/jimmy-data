@@ -4,7 +4,9 @@ Extraction des séries climatiques de FLORA2050, contrôle qualité et API local
 adaptateur, qui importe les données dans un stockage Parquet commun au format E1 du contrat.
 Un contrôle qualité commun produit le bilan E3, et l'API sert les séries et les bilans.
 
-**Dépôt séparé de l'application web** (`sae301-climat-cultures`, sur GitHub) et **local uniquement**.
+**Dépôt séparé de l'application web** (`sae301-climat-cultures`). Dépôt GitHub : `sae301-climat-cultures/jimmy-data`.
+
+**Nom.** L'API s'appelait FLORA-Data jusqu'au 16/12/2026. Tout est renommé : paquet Python `jimmy_data` (`python -m jimmy_data.…`), variables `JIMMY_DATA_*` (dans un ancien `.env`, renommer `FLORA_DATA_HOTE` en `JIMMY_DATA_HOTE`), dossier de données `jimmy-data`.
 Les deux dépôts ne communiquent que par le **contrat d'interface**
 (`sae301-climat-cultures/docs/conception/contratInterface.md`, formats E1 à E3) et par l'API ci-dessous.
 Si un format change, on modifie d'abord le contrat, puis les deux dépôts.
@@ -25,23 +27,23 @@ Règle R8 : une simulation = source × modèle × scénario. Elles ne sont jamai
 
 | Chemin | Rôle |
 |---|---|
-| `flora_data/stockage.py` | Stockage Parquet : séries, catalogue des points, métadonnées, bilans |
-| `flora_data/qualite.py` | **Contrôle qualité commun** : bilan E3 de n'importe quelle série |
-| `flora_data/periodes.py` | Périodes de lecture, copie de `dim_horizon` |
-| `flora_data/rattachement.py` | Rattachement commune × source → point (E2) |
-| `flora_data/export.py` | Écriture des CSV E1, E2 et E3 |
-| `flora_data/adaptateurs/` | Une source → séries E1 dans le stockage |
-| `flora_data/outils/` | Lignes de commande (import, rattachement, bilan) |
-| `flora_data/api.py` | API locale |
+| `jimmy_data/stockage.py` | Stockage Parquet : séries, catalogue des points, métadonnées, bilans |
+| `jimmy_data/qualite.py` | **Contrôle qualité commun** : bilan E3 de n'importe quelle série |
+| `jimmy_data/periodes.py` | Périodes de lecture, copie de `dim_horizon` |
+| `jimmy_data/rattachement.py` | Rattachement commune × source → point (E2) |
+| `jimmy_data/export.py` | Écriture des CSV E1, E2 et E3 |
+| `jimmy_data/adaptateurs/` | Une source → séries E1 dans le stockage |
+| `jimmy_data/outils/` | Lignes de commande (import, rattachement, bilan) |
+| `jimmy_data/api.py` | API locale |
 | `docs/seuils-toutes-cultures/` | Tableau de tous les seuils de cultures relevés (J1 + J2), régénéré par `outils/fusion_seuils.py` |
 
 ## Démarrer (PC de développement ou serveur, avec Docker)
 
-1. Copier `.env.example` en `.env`, puis régler `FLORA_DATA_HOTE` sur un disque avec de la place,
-   par exemple `D:/flora-data`. Il faut jusqu'à ~300 Go pour la France.
+1. Copier `.env.example` en `.env`, puis régler `JIMMY_DATA_HOTE` sur un disque avec de la place,
+   par exemple `D:/jimmy-data`. Il faut jusqu'à ~300 Go pour la France.
 2. `docker compose up -d --build` lance l'API sur http://127.0.0.1:8200/sante.
 
-Toutes les données vont dans `FLORA_DATA_HOTE` (`/data` dans les conteneurs), jamais dans Git :
+Toutes les données vont dans `JIMMY_DATA_HOTE` (`/data` dans les conteneurs), jamais dans Git :
 
 ```
 series/<source>/<scenario>/<modele>/<id_point>.parquet   séries normalisées (E1), lues par l'API
@@ -61,7 +63,7 @@ Dans les commandes ci-dessous, `outils` est le conteneur ponctuel : `docker comp
 
 **NEX-GDDP-CMIP6.** Premier essai, volontairement petit : un modèle, un scénario, deux ans, la Seine-et-Marne.
 ```
-python -m flora_data.outils.telecharger_nex --modeles MRI-ESM2-0 --scenarios ssp245 --debut 2049 --fin 2050 --zone 77
+python -m jimmy_data.outils.telecharger_nex --modeles MRI-ESM2-0 --scenarios ssp245 --debut 2049 --fin 2050 --zone 77
 ```
 Une fois le volume et la durée mesurés : `--zone france --debut 1990 --fin 2100`, avec plusieurs modèles et les deux scénarios.
 `--paralleles N` (4 par défaut) règle le nombre de découpes téléchargées en même temps.
@@ -69,15 +71,15 @@ Une fois le volume et la durée mesurés : `--zone france --debut 1990 --fin 210
 **DRIAS-2020.** Commander sur le portail les données quotidiennes corrigées (tasmin, tasmax, tas et prtot
 en « Adjust »), en NetCDF, historique et RCP. Déposer les fichiers dans `brut/drias/`, puis :
 ```
-python -m flora_data.outils.importer_drias --zone 77
+python -m jimmy_data.outils.importer_drias --zone 77
 ```
 Si le modèle ou le scénario n'est ni dans les attributs du fichier ni dans son nom : `--modele` et `--scenario`.
 
 **Open-Meteo.**
 ```
-python -m flora_data.outils.verifier_couverture
-python -m flora_data.outils.rattacher_communes --source OPEN_METEO --dept 77
-python -m flora_data.outils.telecharger_openmeteo
+python -m jimmy_data.outils.verifier_couverture
+python -m jimmy_data.outils.rattacher_communes --source OPEN_METEO --dept 77
+python -m jimmy_data.outils.telecharger_openmeteo
 ```
 France entière (avec la clé API) : `rattacher_communes --dept france --paralleles 8 --sortie /data/reference/OPEN_METEO/france`,
 puis `telecharger_openmeteo --reference /data/reference/OPEN_METEO/france/point_grille.csv --sans-csv --paralleles 6`
@@ -85,33 +87,33 @@ puis `telecharger_openmeteo --reference /data/reference/OPEN_METEO/france/point_
 
 **Ensuite, pour chaque source :**
 ```
-python -m flora_data.outils.rattacher_communes --source NEX_GDDP --dept 77    (ou DRIAS)
-python -m flora_data.outils.bilan --paralleles 12                            (toutes les simulations)
-python -m flora_data.outils.comparer_sources                                  (écarts entre sources, 1991-2020)
-python -m flora_data.outils.bilan --source OPEN_METEO --reference /data/reference/OPEN_METEO/france/point_grille.csv
+python -m jimmy_data.outils.rattacher_communes --source NEX_GDDP --dept 77    (ou DRIAS)
+python -m jimmy_data.outils.bilan --paralleles 12                            (toutes les simulations)
+python -m jimmy_data.outils.comparer_sources                                  (écarts entre sources, 1991-2020)
+python -m jimmy_data.outils.bilan --source OPEN_METEO --reference /data/reference/OPEN_METEO/france/point_grille.csv
                                                                               (signale les points sans série)
 ```
 
 **Données de référence pour l'application** (après les imports et le rattachement France) :
 ```
-python -m flora_data.outils.exporter_contours     reference/contours/communes_<dept>.geojson (ODbL, IGN Admin Express)
-python -m flora_data.outils.exporter_catalogue    reference/modeles.csv (simulations : institut, résolution, dates)
-python -m flora_data.outils.exporter_sols         reference/sol/ : réserve utile par commune et par point
-python -m flora_data.outils.exporter_rendements   reference/rendements/ : rendements départementaux Agreste
-python -m flora_data.outils.extraire_stics        reference/referentiel/ : seuils par phase des fichiers STICS dans
+python -m jimmy_data.outils.exporter_contours     reference/contours/communes_<dept>.geojson (ODbL, IGN Admin Express)
+python -m jimmy_data.outils.exporter_catalogue    reference/modeles.csv (simulations : institut, résolution, dates)
+python -m jimmy_data.outils.exporter_sols         reference/sol/ : réserve utile par commune et par point
+python -m jimmy_data.outils.exporter_rendements   reference/rendements/ : rendements départementaux Agreste
+python -m jimmy_data.outils.extraire_stics        reference/referentiel/ : seuils par phase des fichiers STICS dans
                                                   brut/modeles/ (blé : doi:10.57745/FDPIXY ; maïs, colza, tournesol :
                                                   dépôts SticsRPacks, voir docs/verification-referentiel-cultures.md)
-python -m flora_data.outils.explorer_jours_toleres  jours de stress par stade sur le passé et lien avec les rendements
+python -m jimmy_data.outils.explorer_jours_toleres  jours de stress par stade sur le passé et lien avec les rendements
                                                   (exploration pour la calibration, après SAFRAN et rendements)
-python -m flora_data.outils.preparer_referentiel    reference/referentiel/candidat/ : référentiel candidat au format des
+python -m jimmy_data.outils.preparer_referentiel    reference/referentiel/candidat/ : référentiel candidat au format des
                                                   tables (SQL), lignes de test, maïs et 9 règles relus
 ```
 
 **Climat observé (calibration)**, dans un stockage séparé `observations/` :
 ```
-python -m flora_data.outils.importer_safran --debut 1990 --fin 2025
-FLORA_DATA_DIR=/data/observations python -m flora_data.outils.bilan --paralleles 12
-FLORA_DATA_DIR=/data/observations python -m flora_data.outils.rattacher_communes --source SAFRAN --dept france
+python -m jimmy_data.outils.importer_safran --debut 1990 --fin 2025
+JIMMY_DATA_DIR=/data/observations python -m jimmy_data.outils.bilan --paralleles 12
+JIMMY_DATA_DIR=/data/observations python -m jimmy_data.outils.rattacher_communes --source SAFRAN --dept france
     --communes /data/reference/NEX_GDDP/france/commune_point.csv --sortie /data/reference/SAFRAN/france
 ```
 Fichiers à placer au préalable dans `brut/` (aucun compte) :
@@ -152,7 +154,7 @@ L'outil `bilan` affiche la répartition par simulation.
 | `GET /evaluation`, `GET /cycle` | 501 tant que le moteur phénologique n'est pas intégré |
 
 Les paramètres sont vérifiés contre le catalogue réel. Le débit est limité par adresse IP
-(`FLORA_DATA_DEBIT`, 120 requêtes/min par défaut). L'API est en lecture seule.
+(`JIMMY_DATA_DEBIT`, 120 requêtes/min par défaut). L'API est en lecture seule.
 
 **Clé d'accès.** Si `JIMMY_DATA_CLE` est définie, toutes les routes sauf `/sante` demandent la clé,
 dans l'en-tête `X-Cle-API` (ou le paramètre `apikey`, comme chez Open-Meteo). Sans elle, l'API
@@ -178,7 +180,7 @@ La route lit les CSV écrits par `precalcul.py` (`export/precalcul/<source>/<sce
 et les rend tels quels. Quand les précalculs seront chargés en base (projet complet), il suffira de
 régler `JIMMY_DATA_FAITS=base` et `JIMMY_DATA_FAITS_DSN` (PostgreSQL, schéma `JIMMY_DATA_FAITS_SCHEMA`,
 `precalcul` par défaut) : une table par type de fait, avec les colonnes des CSV plus `source` et
-`scenario`. La route et le client ne changent pas (`flora_data/faits.py`, test
+`scenario`. La route et le client ne changent pas (`jimmy_data/faits.py`, test
 `test_faits_en_base_rend_la_meme_chose_que_les_fichiers`).
 
 ## Tests

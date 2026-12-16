@@ -1,22 +1,22 @@
-# FLORA-Data : extraction des séries climatiques et API locale, séparée de l'application web.
+# Jimmy-Data : extraction des séries climatiques et API locale, séparée de l'application web.
 #   docker compose up -d --build                                    API sur http://127.0.0.1:8200
-#   docker compose run --rm outils python -m flora_data.outils.telecharger_nex --modeles MRI-ESM2-0 --scenarios ssp245 --debut 2049 --fin 2050 --zone 77
-#   docker compose run --rm outils python -m flora_data.outils.importer_drias --zone 77
-#   docker compose run --rm outils python -m flora_data.outils.bilan
+#   docker compose run --rm outils python -m jimmy_data.outils.telecharger_nex --modeles MRI-ESM2-0 --scenarios ssp245 --debut 2049 --fin 2050 --zone 77
+#   docker compose run --rm outils python -m jimmy_data.outils.importer_drias --zone 77
+#   docker compose run --rm outils python -m jimmy_data.outils.bilan
 # Toutes les commandes : README.md. Variables lues dans .env (jamais commité) : voir .env.example.
 
-name: flora-data
+name: jimmy-data
 
 services:
-  flora-data:
+  jimmy-data:
     build: .
     environment:
-      FLORA_DATA_DEBIT: ${FLORA_DATA_DEBIT:-120}
+      JIMMY_DATA_DEBIT: ${JIMMY_DATA_DEBIT:-120}
       JIMMY_DATA_CLE: ${JIMMY_DATA_CLE:-}
       JIMMY_DATA_FAITS: ${JIMMY_DATA_FAITS:-fichiers}
       JIMMY_DATA_FAITS_DSN: ${JIMMY_DATA_FAITS_DSN:-}
     volumes:
-      - ${FLORA_DATA_HOTE:-./data}:/data:ro   # l'API ne fait que lire
+      - ${JIMMY_DATA_HOTE:-./data}:/data:ro   # l'API ne fait que lire
     ports:
       - "127.0.0.1:8200:8200"                 # accessible depuis le PC seulement, pas depuis le réseau
 
@@ -27,5 +27,5 @@ services:
     environment:
       OPENMETEO_API_KEY: ${OPENMETEO_API_KEY:-}
     volumes:
-      - ${FLORA_DATA_HOTE:-./data}:/data
-    command: ["python", "-m", "flora_data.outils.telecharger_nex", "--help"]
+      - ${JIMMY_DATA_HOTE:-./data}:/data
+    command: ["python", "-m", "jimmy_data.outils.telecharger_nex", "--help"]
