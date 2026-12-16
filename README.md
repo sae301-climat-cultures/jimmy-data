@@ -1,4 +1,4 @@
-# FLORA-Data
+# Jimmy-Data (ex-FLORA-Data)
 
 Extraction des séries climatiques de FLORA2050, contrôle qualité et API locale. Chaque source a son
 adaptateur, qui importe les données dans un stockage Parquet commun au format E1 du contrat.
@@ -145,10 +145,41 @@ L'outil `bilan` affiche la répartition par simulation.
 | `GET /points?source=NEX_GDDP` | Points de grille de la source |
 | `GET /series?source=NEX_GDDP&modele=MRI-ESM2-0&scenario=SSP245&id_point=P_48.625_2.625&debut=2041-01-01&fin=2050-12-31` | Série au format E1, en CSV (`&format=json` pour du JSON) |
 | `GET /bilans?source=NEX_GDDP&modele=MRI-ESM2-0&scenario=SSP245[&id_point=…][&periode=2041-2050]` | Bilan E3, en CSV ou JSON |
+| `GET /communes?source=OPEN_METEO&departement=77` | Rattachement commune → point (E2), en CSV ou JSON |
+| `GET /v1/climate?latitude=48.54&longitude=2.66&start_date=2049-01-01&end_date=2049-12-31&models=MRI_AGCM3_2_S&daily=temperature_2m_min,precipitation_sum` | **Comme l'API Climate d'Open-Meteo**, mais servi depuis nos séries (voir plus bas) |
+| `GET /faits` | Simulations précalculées : source, scénario, tables, modèles |
+| `GET /faits/fact_indicateur?source=OPEN_METEO&scenario=HIGHRESMIP&departement=77[&culture=…][&modele=…][&horizon=2041-2050]` | Résultats précalculés d'une table (`fact_indicateur`, `fact_semis`, `fact_stade`, `fact_resume_climat`, `completude`), en CSV (en-tête `X-Lignes`) ou JSON. `departement` ou `id_point` est obligatoire |
 | `GET /evaluation`, `GET /cycle` | 501 tant que le moteur phénologique n'est pas intégré |
 
 Les paramètres sont vérifiés contre le catalogue réel. Le débit est limité par adresse IP
 (`FLORA_DATA_DEBIT`, 120 requêtes/min par défaut). L'API est en lecture seule.
+
+**Clé d'accès.** Si `JIMMY_DATA_CLE` est définie, toutes les routes sauf `/sante` demandent la clé,
+dans l'en-tête `X-Cle-API` (ou le paramètre `apikey`, comme chez Open-Meteo). Sans elle, l'API
+reste ouverte : c'est le cas sur le poste, où elle n'écoute que 127.0.0.1.
+
+### `/v1/climate` : un client Open-Meteo branché sur nos fichiers
+
+Un client écrit pour `https://climate-api.open-meteo.com/v1/climate` marche en changeant seulement
+l'adresse : mêmes paramètres, même réponse (`daily.time` et une liste par variable, suffixée par
+le modèle quand plusieurs modèles sont demandés), mêmes erreurs (`{"error": true, "reason": …}`,
+HTTP 400). Aucun appel ne part vers Open-Meteo, donc il n'y a aucun quota.
+
+- Variables : `temperature_2m_min`, `temperature_2m_max`, `temperature_2m_mean`, `precipitation_sum`.
+- Point : celui de notre grille le plus proche qui a une série (15 km au plus). La réponse ajoute
+  `id_point`, `distance_km`, `source` et `scenario`.
+- En plus d'Open-Meteo : `source` (`OPEN_METEO` par défaut, `DRIAS`, `NEX_GDDP`) et `scenario`
+  (obligatoire pour DRIAS : `RCP45` ou `RCP85`).
+- `timezone`, `cell_selection` et `disable_bias_correction` sont acceptés, sans effet.
+
+### `/faits` : fichiers aujourd'hui, base demain
+
+La route lit les CSV écrits par `precalcul.py` (`export/precalcul/<source>/<scenario>/<table>/<modele>.csv`)
+et les rend tels quels. Quand les précalculs seront chargés en base (projet complet), il suffira de
+régler `JIMMY_DATA_FAITS=base` et `JIMMY_DATA_FAITS_DSN` (PostgreSQL, schéma `JIMMY_DATA_FAITS_SCHEMA`,
+`precalcul` par défaut) : une table par type de fait, avec les colonnes des CSV plus `source` et
+`scenario`. La route et le client ne changent pas (`flora_data/faits.py`, test
+`test_faits_en_base_rend_la_meme_chose_que_les_fichiers`).
 
 ## Tests
 

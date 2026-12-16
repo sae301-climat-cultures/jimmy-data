@@ -12,6 +12,9 @@ services:
     build: .
     environment:
       FLORA_DATA_DEBIT: ${FLORA_DATA_DEBIT:-120}
+      JIMMY_DATA_CLE: ${JIMMY_DATA_CLE:-}
+      JIMMY_DATA_FAITS: ${JIMMY_DATA_FAITS:-fichiers}
+      JIMMY_DATA_FAITS_DSN: ${JIMMY_DATA_FAITS_DSN:-}
     volumes:
       - ${FLORA_DATA_HOTE:-./data}:/data:ro   # l'API ne fait que lire
     ports:
