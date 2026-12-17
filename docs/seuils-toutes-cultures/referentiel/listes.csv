@@ -9,6 +9,7 @@ indicateur;BESOIN_FROID;Besoin en froid hivernal (unités de froid, température
 indicateur;T_VERNALISATION;Températures efficaces pour la vernalisation
 indicateur;JOURS_VERNALISATION;Nombre de jours vernalisants nécessaires
 indicateur;DUREE_MAX_CYCLE;Durée maximale du cycle avant échec
+indicateur;DUREE_CYCLE;Durée publiée ou observée du cycle (ce n'est pas un maximum)
 indicateur;FROID;Froid non gélif (au-dessus de 0 °C) qui perturbe un stade sensible, ex. la méiose des céréales
 indicateur;GEL;Température minimale qui cause des dégâts de gel
 indicateur;T_BASE;Zéro de végétation : base du calcul des degrés-jours

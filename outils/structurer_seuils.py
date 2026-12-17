@@ -41,6 +41,7 @@ INDICATEURS = [
      "Températures efficaces pour la vernalisation"),
     (r"vernalisation", "JOURS_VERNALISATION", "", "Nombre de jours vernalisants nécessaires"),
     (r"cycle_long|duree_max_cycle", "DUREE_MAX_CYCLE", "", "Durée maximale du cycle avant échec"),
+    (r"^duree_cycle", "DUREE_CYCLE", "", "Durée publiée ou observée du cycle (ce n'est pas un maximum)"),
     (r"froid_meiose", "FROID", "t_min",
      "Froid non gélif (au-dessus de 0 °C) qui perturbe un stade sensible, ex. la méiose des céréales"),
     (r"gel_sensibilite", "GEL", "t_min", "Température minimale qui cause des dégâts de gel"),
@@ -76,7 +77,7 @@ MOTS = [
     ("MEIOSE", r"meiose"),
     ("HIVER", r"induction"),
     ("DEBOURREMENT", r"pointe.?verte|debourrement|jeunes pousses|coton"),
-    ("MONTAISON", r"epi.?1.?cm|epi1cm|2.?n(oe|œ)uds|2noeuds|montaison|derniere feuille|c2_d2"),
+    ("MONTAISON", r"epi.?1.?cm|epi1cm|1.?n(oe|œ)ud|2.?n(oe|œ)uds|2noeuds|montaison|derniere feuille|c2_d2"),
     ("EPIAISON", r"epiaison"),
     ("MATURITE", r"maturite des tubercules"),
     ("REMPLISSAGE", r"tubercule|remplissage|silique|grain pateux|soies|maturation|baie"),
@@ -127,6 +128,8 @@ def phases(stade: str, parametre: str, indicateur: str) -> tuple[str, str]:
         d, f = phase_de(morceaux[0]), phase_de(morceaux[1])
         if d not in ("", "CYCLE") and f not in ("", "CYCLE") and d != f:
             return d, f
+        if d == f and d not in ("", "CYCLE") and indicateur == "DEGRES_JOURS":
+            return d, ""                       # intervalle à l'intérieur d'une même phase
     p = phase_de(stade) if stade.strip() else ""
     if p in ("", "CYCLE"):  # le paramètre donne parfois la phase (gel_floraison, gdd_semis_levee…)
         m = re.match(r"^gdd_([a-z0-9]+)_([a-z0-9]+)", parametre)
@@ -134,6 +137,8 @@ def phases(stade: str, parametre: str, indicateur: str) -> tuple[str, str]:
             return phase_de(m.group(1)), phase_de(m.group(2))
         q = phase_de(parametre.replace("_", " "))
         p = q if q not in ("", "CYCLE") else (p or "CYCLE")
+    if parametre == "degres_jours_passage" or plat(stade) == "f1_g1":
+        return p, ""                           # durée de la phase elle-même, pas un cumul depuis le semis
     if indicateur == "DEGRES_JOURS" and p not in ("CYCLE", "SEMIS"):
         return "SEMIS", p                      # cumul depuis le semis jusqu'à la phase nommée
     if indicateur == "DEGRES_JOURS" and p == "CYCLE":
@@ -233,7 +238,7 @@ def agregat_excel(lignes: list[dict], colonnes: list[str], chemin: Path) -> None
         "Agrégat de recherche des seuils de cultures, SAÉ 3.01 FLORA2050 (J1 + J2).",
         "Une ligne = une valeur trouvée, avec sa source (organisme, titre, url, citation, date de consultation).",
         "origine : d'où vient la ligne (J1-seuils, J1-fiche-culture, J1-amorcage-non-source, J2-valeurs-sourcees, "
-        "J2-retenu-application, J2-recherche-11-12).",
+        "J2-retenu-application, J2-recherche-11-12, J2-recherche-14-12).",
         "statut : accord entre sources tel que relevé ; verifie_par : qui a relu (« À RELIRE » = pas encore relu).",
         "Les valeurs « J1-amorcage-non-source » viennent du jeu d'amorçage du prof : non sourcées, jamais utilisées.",
         "Le référentiel utilisé concrètement est tiré de ce tableau : referentiel/referentiel_seuils.xlsx.",
@@ -287,7 +292,8 @@ def main() -> None:
         ind, var = indicateur_de(r["parametre"])
         chiffre = nombre(r["valeur"]) or nombre(r["valeur_min"]) or nombre(r["valeur_max"])
         commun = {"culture_code": code_c, "culture": r["culture"], "id_source": src, "citation": r["citation"],
-                  "verifie_par": r["verifie_par"] or VERIFIE_PAR, "date_verif": DATE_VERIF,
+                  "verifie_par": r["verifie_par"] or VERIFIE_PAR,
+                  "date_verif": "" if "RELIRE" in r["verifie_par"] else DATE_VERIF,
                   "parametre_origine": r["parametre"], "stade_origine": r["stade"], "origine": r["origine"],
                   "ligne_v2": i}
         app = r["origine"] == "J2-retenu-application"
@@ -309,6 +315,9 @@ def main() -> None:
         if ind not in ("GEL", "FROID", "CHALEUR", "T_BASE", "T_PLAFOND", "T_OPTIMALE", "T_OPTIMALE_MIN", "T_OPTIMALE_MAX",
                        "T_SOL_SEMIS", "T_VERNALISATION", "RISQUE_MALADIE", "BESOIN_FROID"):
             var = ""
+        m = re.match(r"(t_min|t_max|t_moy) [<>]", r["conditions"])   # règle de l'application : variable écrite
+        if m and var:
+            var = m.group(1)
         niveau = "LETAL" if re.search(r"letal|killing|mort", plat(r["parametre"] + " " + r["stade"])) else ""
         fourchette = bool(r["valeur_min"] or r["valeur_max"])
         nature = ("VALEUR_SEULE" if not fourchette else

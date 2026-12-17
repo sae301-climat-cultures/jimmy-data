@@ -1,34 +1,34 @@
-# Seuils de toutes les cultures (mis à jour le 11/12/2026)
+# Seuils de toutes les cultures (mis à jour le 14/12/2026)
 
 Ce dossier contient deux documents, qui ont chacun leur rôle :
 
 | Document | Rôle | Fichiers |
 |---|---|---|
-| **Agrégat de recherche** | **Pour le rendu.** Toutes les valeurs trouvées pendant la SAÉ (J1 et J2), **chacune avec sa source** : organisme, titre, URL, citation, date de consultation. C'est le fichier qu'on complète quand on trouve une nouvelle valeur | `seuils_toutes_cultures.xlsx` (onglets « A lire », « Tous les seuils », puis un par culture) et `seuils_toutes_cultures.csv` (409 lignes) |
+| **Agrégat de recherche** | **Pour le rendu.** Toutes les valeurs trouvées pendant la SAÉ (J1 et J2), **chacune avec sa source** : organisme, titre, URL, citation, date de consultation. C'est le fichier qu'on complète quand on trouve une nouvelle valeur | `seuils_toutes_cultures.xlsx` (onglets « A lire », « Tous les seuils », puis un par culture) et `seuils_toutes_cultures.csv` (496 lignes) |
 | **Référentiel structuré** | **Ce qu'on utilise concrètement.** Tiré de l'agrégat par `outils/structurer_seuils.py`, avec des codes fermés et une ligne par valeur chiffrée. On ne le modifie jamais à la main | `referentiel/referentiel_seuils.xlsx`, et les CSV `seuils`, `sources`, `notes`, `listes` |
 
 | Fichier du référentiel | Contenu |
 |---|---|
-| `referentiel/seuils.csv` | 327 seuils chiffrés et sourcés |
-| `referentiel/sources.csv` | 143 documents, une ligne par document |
+| `referentiel/seuils.csv` | 414 seuils chiffrés et sourcés |
+| `referentiel/sources.csv` | 169 documents, une ligne par document |
 | `referentiel/notes.csv` | 82 informations sans seuil utilisable, à ne pas calculer |
 | `referentiel/listes.csv` | Les valeurs permises de chaque colonne codée |
 
-**Vérification.** Les 372 lignes d'origine ont été vérifiées par Lord le 11/12/2026 (`verifie_par`). Les 37 lignes ajoutées le même jour (`origine = J2-recherche-11-12`) sont marquées `À RELIRE` : elles doivent être relues avant de servir.
+**Vérification.** Les 372 lignes d'origine ont été vérifiées par Lord le 11/12/2026 (`verifie_par`). Les 37 lignes ajoutées le même jour (`origine = J2-recherche-11-12`) sont marquées `À RELIRE` : elles doivent être relues avant de servir. Les 87 lignes ajoutées le 14/12/2026 (`origine = J2-recherche-14-12` : semis, durée du cycle, base, plafond et degrés-jours de l'orge, du colza, du soja, de la betterave et de la pomme de terre) sont aussi `À RELIRE`.
 
 **Application.** Elle n'utilise aucun de ces fichiers directement. Les règles qu'elle applique sont dans `sae301-climat-cultures/sql/04_referentiel_candidat.sql` ; la colonne `utilise_application = oui` marque les 40 seuils qui en viennent.
 
 ## Comment c'est organisé
 
 ```
-seuils_toutes_cultures.csv (409 lignes : l'agrégat de recherche)
+seuils_toutes_cultures.csv (496 lignes : l'agrégat de recherche)
         │  outils/structurer_seuils.py
-        ├── seuils.csv   327 valeurs chiffrées et sourcées ──┐
+        ├── seuils.csv   414 valeurs chiffrées et sourcées ──┐
         ├── notes.csv     82 sans valeur ou sans source      ├── id_source → sources.csv
-        └── listes.csv   codes permis                        ┘   (143 documents)
+        └── listes.csv   codes permis                        ┘   (169 documents)
 ```
 
-Les 409 lignes de l'agrégat sont toutes reprises : 327 dans `seuils.csv`, 82 dans `notes.csv`. Chaque ligne garde son numéro dans le tableau d'origine (`ligne_v2`), son paramètre et son stade d'origine. On peut donc toujours retrouver la ligne de départ.
+Les 496 lignes de l'agrégat sont toutes reprises : 414 dans `seuils.csv`, 82 dans `notes.csv`. Chaque ligne garde son numéro dans le tableau d'origine (`ligne_v2`), son paramètre et son stade d'origine. On peut donc toujours retrouver la ligne de départ.
 
 ### Lire une ligne de `seuils.csv`
 
@@ -40,7 +40,7 @@ Une ligne se lit comme une phrase :
 |---|---|
 | `id_seuil` | Identifiant stable : code culture + numéro (`BLE-001`) |
 | `culture_code`, `culture` | La culture (10 codes : BLE, ORGE, MAIS, COLZA, TOURNESOL, SOJA, BETTERAVE, POMME_DE_TERRE, VIGNE, OLIVIER) |
-| `indicateur` | **Quoi** : ce que mesure le seuil, parmi 22 codes (liste ci-dessous). Remplace les 138 noms de paramètres d'origine |
+| `indicateur` | **Quoi** : ce que mesure le seuil, parmi 23 codes (liste ci-dessous). Remplace les 138 noms de paramètres d'origine |
 | `variable_meteo` | Sur quelle donnée journalière on compare : `t_min`, `t_max`, `t_moy`, `t_sol`… (vide si ce n'est pas une température) |
 | `phase`, `phase_fin` | **Quand** : la phase du cycle, parmi 12 codes. Remplace les 202 libellés de stade d'origine. `phase_fin` n'est rempli que pour un intervalle (ex. degrés-jours de `SEMIS` à `FLORAISON`) |
 | `niveau` | `LETAL` si la valeur tue la plante ou l'organe ; vide sinon |
@@ -58,13 +58,13 @@ Une ligne se lit comme une phrase :
 
 ### Les codes
 
-**Indicateurs (22)**
+**Indicateurs (23)**
 
 | Famille | Codes |
 |---|---|
 | Températures de stress | `GEL`, `FROID` (froid non gélif, ex. +2 à +4 °C à la méiose des céréales), `CHALEUR` |
 | Températures de développement | `T_BASE`, `T_PLAFOND`, `T_OPTIMALE`, `T_OPTIMALE_MIN`, `T_OPTIMALE_MAX`, `T_SOL_SEMIS` |
-| Développement | `DEGRES_JOURS`, `JOURS_VERNALISATION`, `T_VERNALISATION`, `BESOIN_FROID`, `DUREE_MAX_CYCLE` |
+| Développement | `DEGRES_JOURS`, `JOURS_VERNALISATION`, `T_VERNALISATION`, `BESOIN_FROID`, `DUREE_CYCLE` (durée publiée ou observée, pas un maximum), `DUREE_MAX_CYCLE` |
 | Eau | `BESOIN_EAU`, `DEFICIT_EAU`, `COEF_CULTURAL_KC` |
 | Calendrier | `DATE_SEMIS`, `DATE_RECOLTE` |
 | Autres | `INDICE_VITICOLE` (Huglin, Winkler, GST…), `RISQUE_MALADIE` |
