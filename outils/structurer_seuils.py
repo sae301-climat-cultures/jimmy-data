@@ -10,6 +10,8 @@ Sorties (séparateur ;, UTF-8 avec BOM pour Excel) :
   referentiel/sources.csv         une ligne par document
   referentiel/seuils.csv          une ligne par valeur chiffrée, vocabulaire fermé
   referentiel/notes.csv           le qualitatif, le non sourcé, le non trouvé
+  referentiel/seuils_retenus.csv  une ligne par seuil, la valeur retenue : le fichier d'import dans la base
+                                  (choix lus dans referentiel/choix_seuils.csv, écrit à la main)
   referentiel/referentiel_seuils.xlsx   les trois tableaux + les listes de valeurs permises
 Les règles de classement sont ci-dessous : les relire avant de changer un libellé.
 """
@@ -41,6 +43,7 @@ INDICATEURS = [
      "Températures efficaces pour la vernalisation"),
     (r"vernalisation", "JOURS_VERNALISATION", "", "Nombre de jours vernalisants nécessaires"),
     (r"cycle_long|duree_max_cycle", "DUREE_MAX_CYCLE", "", "Durée maximale du cycle avant échec"),
+    (r"^duree_cycle", "DUREE_CYCLE", "", "Durée publiée ou observée du cycle (ce n'est pas un maximum)"),
     (r"froid_meiose", "FROID", "t_min",
      "Froid non gélif (au-dessus de 0 °C) qui perturbe un stade sensible, ex. la méiose des céréales"),
     (r"gel_sensibilite", "GEL", "t_min", "Température minimale qui cause des dégâts de gel"),
@@ -76,7 +79,7 @@ MOTS = [
     ("MEIOSE", r"meiose"),
     ("HIVER", r"induction"),
     ("DEBOURREMENT", r"pointe.?verte|debourrement|jeunes pousses|coton"),
-    ("MONTAISON", r"epi.?1.?cm|epi1cm|2.?n(oe|œ)uds|2noeuds|montaison|derniere feuille|c2_d2"),
+    ("MONTAISON", r"epi.?1.?cm|epi1cm|1.?n(oe|œ)ud|2.?n(oe|œ)uds|2noeuds|montaison|derniere feuille|c2_d2"),
     ("EPIAISON", r"epiaison"),
     ("MATURITE", r"maturite des tubercules"),
     ("REMPLISSAGE", r"tubercule|remplissage|silique|grain pateux|soies|maturation|baie"),
@@ -127,6 +130,8 @@ def phases(stade: str, parametre: str, indicateur: str) -> tuple[str, str]:
         d, f = phase_de(morceaux[0]), phase_de(morceaux[1])
         if d not in ("", "CYCLE") and f not in ("", "CYCLE") and d != f:
             return d, f
+        if d == f and d not in ("", "CYCLE") and indicateur == "DEGRES_JOURS":
+            return d, ""                       # intervalle à l'intérieur d'une même phase
     p = phase_de(stade) if stade.strip() else ""
     if p in ("", "CYCLE"):  # le paramètre donne parfois la phase (gel_floraison, gdd_semis_levee…)
         m = re.match(r"^gdd_([a-z0-9]+)_([a-z0-9]+)", parametre)
@@ -134,6 +139,8 @@ def phases(stade: str, parametre: str, indicateur: str) -> tuple[str, str]:
             return phase_de(m.group(1)), phase_de(m.group(2))
         q = phase_de(parametre.replace("_", " "))
         p = q if q not in ("", "CYCLE") else (p or "CYCLE")
+    if parametre == "degres_jours_passage" or plat(stade) == "f1_g1":
+        return p, ""                           # durée de la phase elle-même, pas un cumul depuis le semis
     if indicateur == "DEGRES_JOURS" and p not in ("CYCLE", "SEMIS"):
         return "SEMIS", p                      # cumul depuis le semis jusqu'à la phase nommée
     if indicateur == "DEGRES_JOURS" and p == "CYCLE":
@@ -233,7 +240,7 @@ def agregat_excel(lignes: list[dict], colonnes: list[str], chemin: Path) -> None
         "Agrégat de recherche des seuils de cultures, SAÉ 3.01 FLORA2050 (J1 + J2).",
         "Une ligne = une valeur trouvée, avec sa source (organisme, titre, url, citation, date de consultation).",
         "origine : d'où vient la ligne (J1-seuils, J1-fiche-culture, J1-amorcage-non-source, J2-valeurs-sourcees, "
-        "J2-retenu-application, J2-recherche-11-12).",
+        "J2-retenu-application, J2-recherche-11-12, J2-recherche-14-12).",
         "statut : accord entre sources tel que relevé ; verifie_par : qui a relu (« À RELIRE » = pas encore relu).",
         "Les valeurs « J1-amorcage-non-source » viennent du jeu d'amorçage du prof : non sourcées, jamais utilisées.",
         "Le référentiel utilisé concrètement est tiré de ce tableau : referentiel/referentiel_seuils.xlsx.",
@@ -250,6 +257,89 @@ def agregat_excel(lignes: list[dict], colonnes: list[str], chemin: Path) -> None
             f.auto_filter.ref = f.dimensions
             for col in f.columns:
                 f.column_dimensions[col[0].column_letter].width = min(40, max(9, *(len(str(c.value or "")) for c in col[:60])))
+
+
+# --- Choix d'une valeur par seuil (décidé le 17/12/2026) ---------------------------------------------------------------
+# Un seuil = une culture × un indicateur × une phase (× une variante quand les sources parlent de choses différentes :
+# blé endurci ou non, dégâts graves, variété…). Quand plusieurs lignes décrivent le même seuil, referentiel/choix_seuils.csv
+# dit laquelle est retenue et pourquoi (ordre : valeur de l'application, source primaire française, valeur propre au
+# stade, la plus récente). Les autres lignes restent dans seuils.csv, marquées « non ».
+PLAGES = {"DATE_SEMIS", "DEGRES_JOURS", "T_VERNALISATION", "T_OPTIMALE", "JOURS_VERNALISATION", "BESOIN_FROID",
+          "INDICE_VITICOLE"}   # seuils qui sont par nature une fenêtre : on garde min et max
+DEGATS_FROID, DEGATS_CHAUD = {"GEL", "FROID"}, {"CHALEUR"}
+
+
+def code_seuil(s: dict, variante: str) -> str:
+    phase = s["phase"] + (f"-{s['phase_fin']}" if s["phase_fin"] else "")
+    return ".".join(x for x in (s["culture_code"], s["indicateur"], phase, s["niveau"], variante) if x)
+
+
+def valeur_unique(s: dict) -> tuple[str, str]:
+    """Une seule valeur pour un seuil qui n'est pas une fenêtre, et comment on l'a obtenue."""
+    if nombre(s["valeur"]):
+        return s["valeur"], ""
+    bornes = [float(v) for v in (s["valeur_min"], s["valeur_max"]) if nombre(v)]
+    texte = lambda x: f"{x:g}"
+    if len(bornes) == 1:
+        return texte(bornes[0]), ""
+    if s["indicateur"] in DEGATS_FROID:
+        return texte(max(bornes)), f"borne la plus chaude de {texte(min(bornes))} à {texte(max(bornes))} (début des dégâts)"
+    if s["indicateur"] in DEGATS_CHAUD:
+        return texte(min(bornes)), f"borne la plus basse de {texte(min(bornes))} à {texte(max(bornes))} (début des dégâts)"
+    return texte(sum(bornes) / 2), f"milieu de la fourchette {texte(min(bornes))} à {texte(max(bornes))}"
+
+
+def choisir(seuils: list[dict], chemin_choix: Path) -> list[dict]:
+    choix = {}
+    if chemin_choix.exists():
+        with open(chemin_choix, encoding="utf-8-sig", newline="") as f:
+            choix = {r["id_seuil"]: r for r in csv.DictReader(f, delimiter=";")}
+    inconnus = set(choix) - {s["id_seuil"] for s in seuils}
+    if inconnus:
+        sys.exit(f"choix_seuils.csv cite des lignes absentes de seuils.csv : {sorted(inconnus)}")
+    groupes: dict[str, list[dict]] = {}
+    for s in seuils:
+        c = choix.get(s["id_seuil"], {})
+        s["seuil"] = code_seuil(s, c.get("variante", ""))
+        s["retenu"], s["raison_choix"] = c.get("choix", ""), c.get("raison", "")
+        groupes.setdefault(s["seuil"], []).append(s)
+    retenus = []
+    for code, lignes in groupes.items():
+        if len(lignes) == 1 and not lignes[0]["retenu"]:
+            lignes[0]["retenu"], lignes[0]["raison_choix"] = "oui", "Seule valeur trouvée"
+        oui = [l for l in lignes if l["retenu"] == "oui"]
+        bmin = [l for l in lignes if l["retenu"] == "min"]
+        bmax = [l for l in lignes if l["retenu"] == "max"]
+        if not (len(oui) == 1 and not bmin and not bmax) and not (not oui and len(bmin) == 1 and len(bmax) == 1):
+            sys.exit(f"Seuil {code} : il faut une ligne « oui » (ou une « min » et une « max ») dans choix_seuils.csv, "
+                     f"lignes {[l['id_seuil'] for l in lignes]}")
+        s = oui[0] if oui else bmin[0]
+        forme = "PLAGE" if s["indicateur"] in PLAGES else "VALEUR"
+        valeur, vmin, vmax, calcul = s["valeur"], s["valeur_min"], s["valeur_max"], ""
+        if not oui:   # fenêtre faite de deux lignes : début et fin
+            valeur, vmin, vmax = "", bmin[0]["valeur"], bmax[0]["valeur"]
+        elif forme == "VALEUR":
+            (valeur, calcul), vmin, vmax = valeur_unique(s), "", ""
+        retenues = oui or bmin + bmax
+        raison = " ; ".join(dict.fromkeys(l["raison_choix"] for l in retenues))
+        relire = len(lignes) > 1 or any("RELIRE" in l["verifie_par"] for l in retenues)
+        retenus.append({
+            "seuil": code, "culture_code": s["culture_code"], "culture": s["culture"], "indicateur": s["indicateur"],
+            "variable_meteo": s["variable_meteo"], "phase": s["phase"], "phase_fin": s["phase_fin"], "niveau": s["niveau"],
+            "forme": forme, "valeur": valeur, "valeur_min": vmin, "valeur_max": vmax, "unite": s["unite"],
+            "base_dj": s["base_dj"], "plafond_dj": s["plafond_dj"], "mesure": s["mesure"], "conditions": s["conditions"],
+            "id_seuil_retenu": " ".join(l["id_seuil"] for l in retenues),
+            "id_source": " ".join(dict.fromkeys(l["id_source"] for l in retenues if l["id_source"])),
+            "lignes_ecartees": " ".join(l["id_seuil"] for l in lignes if l["retenu"] == "non"),
+            "raison_choix": raison + (f" ; valeur : {calcul}" if calcul and "on retient" not in raison else ""),
+            "utilise_application": "oui" if any(l["utilise_application"] == "oui" for l in retenues) else "non",
+            "relecture": "À RELIRE" if relire else f"vérifié ({s['verifie_par']}, {s['date_verif']})"})
+    return sorted(retenus, key=lambda r: r["seuil"])
+
+
+C_RETENUS = ["seuil", "culture_code", "culture", "indicateur", "variable_meteo", "phase", "phase_fin", "niveau", "forme",
+             "valeur", "valeur_min", "valeur_max", "unite", "base_dj", "plafond_dj", "mesure", "conditions",
+             "id_seuil_retenu", "id_source", "lignes_ecartees", "raison_choix", "utilise_application", "relecture"]
 
 
 def main() -> None:
@@ -287,7 +377,8 @@ def main() -> None:
         ind, var = indicateur_de(r["parametre"])
         chiffre = nombre(r["valeur"]) or nombre(r["valeur_min"]) or nombre(r["valeur_max"])
         commun = {"culture_code": code_c, "culture": r["culture"], "id_source": src, "citation": r["citation"],
-                  "verifie_par": r["verifie_par"] or VERIFIE_PAR, "date_verif": DATE_VERIF,
+                  "verifie_par": r["verifie_par"] or VERIFIE_PAR,
+                  "date_verif": "" if "RELIRE" in r["verifie_par"] else DATE_VERIF,
                   "parametre_origine": r["parametre"], "stade_origine": r["stade"], "origine": r["origine"],
                   "ligne_v2": i}
         app = r["origine"] == "J2-retenu-application"
@@ -309,6 +400,9 @@ def main() -> None:
         if ind not in ("GEL", "FROID", "CHALEUR", "T_BASE", "T_PLAFOND", "T_OPTIMALE", "T_OPTIMALE_MIN", "T_OPTIMALE_MAX",
                        "T_SOL_SEMIS", "T_VERNALISATION", "RISQUE_MALADIE", "BESOIN_FROID"):
             var = ""
+        m = re.match(r"(t_min|t_max|t_moy) [<>]", r["conditions"])   # règle de l'application : variable écrite
+        if m and var:
+            var = m.group(1)
         niveau = "LETAL" if re.search(r"letal|killing|mort", plat(r["parametre"] + " " + r["stade"])) else ""
         fourchette = bool(r["valeur_min"] or r["valeur_max"])
         nature = ("VALEUR_SEULE" if not fourchette else
@@ -330,11 +424,14 @@ def main() -> None:
     c_seuils = ["id_seuil", "culture_code", "culture", "indicateur", "variable_meteo", "phase", "phase_fin", "niveau",
                 "valeur", "valeur_min", "valeur_max", "unite", "unite_origine", "base_dj", "plafond_dj", "mesure", "conditions", "statut",
                 "nature_bornes", "justification_bornes", "id_source", "citation", "verifie_par", "date_verif",
-                "utilise_application", "parametre_origine", "stade_origine", "origine", "ligne_v2"]
+                "utilise_application", "parametre_origine", "stade_origine", "origine", "ligne_v2",
+                "seuil", "retenu", "raison_choix"]
     c_notes = ["id_note", "culture_code", "culture", "sujet", "phase", "texte", "raison", "statut_origine", "id_source",
                "citation", "verifie_par", "date_verif", "parametre_origine", "stade_origine", "origine", "ligne_v2"]
     c_src = ["id_source", "organisme", "titre", "url", "type_source", "date_consultation"]
+    retenus = choisir(seuils, ref / "choix_seuils.csv")
     ecrire(ref / "seuils.csv", seuils, c_seuils)
+    ecrire(ref / "seuils_retenus.csv", retenus, C_RETENUS)
     ecrire(ref / "notes.csv", notes, c_notes)
     ecrire(ref / "sources.csv", sources, c_src)
 
@@ -369,7 +466,7 @@ def main() -> None:
     try:
         import pandas as pd
         with pd.ExcelWriter(ref / "referentiel_seuils.xlsx", engine="openpyxl") as x:
-            for nom in ("seuils", "sources", "notes", "listes"):
+            for nom in ("seuils_retenus", "seuils", "sources", "notes", "listes"):
                 df = pd.read_csv(ref / f"{nom}.csv", sep=";", dtype=str, keep_default_na=False, encoding="utf-8-sig")
                 df.to_excel(x, sheet_name=nom, index=False)
                 feuille = x.sheets[nom]
@@ -380,7 +477,7 @@ def main() -> None:
                         45, max(10, *(len(str(c.value or "")) for c in col[:60])))
     except ImportError:
         print("pandas/openpyxl absents : pas de fichier Excel")
-    print(f"{len(seuils)} seuils, {len(notes)} notes, {len(sources)} sources")
+    print(f"{len(seuils)} lignes de seuils, {len(retenus)} seuils retenus, {len(notes)} notes, {len(sources)} sources")
     print(dict(compte))
 
 

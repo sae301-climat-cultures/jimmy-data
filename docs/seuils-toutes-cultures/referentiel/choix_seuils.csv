@@ -1,0 +1,281 @@
+﻿id_seuil;variante;choix;raison
+BLE-002;EPI_1CM;oui;Valeur déjà utilisée par l'application (INRAE Clermont, milieu de la fourchette ARVALIS 650-1250)
+BLE-025;EPI_1CM;non;Même fourchette ARVALIS que la valeur retenue, sans valeur centrale
+BLE-026;EPI_1CM;non;AgriClim, modèle régional Ouest : le blé est resourcé sans AgriClim (point B5)
+BLE-024;DEUX_NOEUDS;oui;"Seule valeur pour le stade 2 nœuds (AgriClim) ; stade fusionné dans l'application, gardé pour mémoire"
+BLE-004;;oui;"Valeur déjà utilisée par l'application ; deux autres sources concordantes (780)"
+BLE-022;;non;Concordante avec la valeur retenue
+BLE-023;;non;Concordante avec la valeur retenue
+BLE-012;;min;Début de la fenêtre de semis déjà utilisé par l'application (INRAE Clermont)
+BLE-011;;max;Fin de la fenêtre de semis déjà utilisée par l'application (INRAE Clermont)
+BLE-013;;oui;"Valeur déjà utilisée par l'application ; trois autres sources concordantes (0 °C)"
+BLE-054;;non;Concordante avec la valeur retenue
+BLE-055;;non;Concordante avec la valeur retenue
+BLE-056;;non;Concordante avec la valeur retenue
+BLE-014;;oui;"Valeur déjà utilisée par l'application ; AgriClim concordant (25 °C)"
+BLE-044;;non;Concordante avec la valeur retenue
+BLE-015;;oui;Source française primaire (bulletin irrigation Ouest Occitanie), valeur unique
+BLE-016;;non;FAO, source internationale, fourchette plus large (450-650)
+BLE-020;;oui;"ARVALIS 2024, la plus récente ; la source donne 2 °C comme valeur de référence"
+BLE-019;;non;"ARVALIS plus ancien (0-2 °C) ; la fourchette 2024 la remplace"
+BLE-018;;non;Valeur unique plus chaude (4 °C), source moins précise sur le stade
+BLE-028;;oui;INRAE Clermont (1 620), cohérent avec la chaîne de l'application (950 + 670)
+BLE-027;;non;AgriClim, modèle régional Ouest (point B5)
+BLE-037;;oui;ARVALIS, valeur utilisée par l'application (GEL_MONTAISON −4 °C), AgriClim concordant
+BLE-038;;non;Concordante avec la valeur retenue (AgriClim)
+BLE-039;;non;Fourchette observée au champ (−7 à −5), moins prudente que le seuil de référence
+BLE-030;DERNIERE_FEUILLE;oui;Seule valeur pour le stade dernière feuille pointante (ARVALIS)
+BLE-035;ENDURCI;oui;"ARVALIS 2024, la plus récente ; on retient −12 °C, début des dégâts"
+BLE-034;ENDURCI;non;ARVALIS plus ancien, même valeur (−12 °C) que la retenue
+BLE-032;ENDURCI;non;FAO (−20 °C), source internationale, peu adaptée aux variétés françaises
+BLE-036;NON_ENDURCI;oui;Seule valeur pour le blé non endurci (ARVALIS)
+BLE-042;;oui;FAO-56, table de référence, valeur unique
+BLE-043;;non;Fourchette de la fiche FAO, moins précise que la table FAO-56
+BLE-045;;oui;Climadiag Agriculture (2024), concordante avec l'autre source
+BLE-046;;non;Concordante avec la valeur retenue
+BLE-047;;oui;"Source primaire, 5 sources concordantes (25 °C) ; on évite AgriClim (point B5)"
+BLE-048;;non;Concordante (AgriClim)
+BLE-049;;non;Concordante avec la valeur retenue
+BLE-050;;non;Concordante avec la valeur retenue
+BLE-051;;non;Concordante avec la valeur retenue
+BLE-065;PLAGE;oui;Plage de vernalisation efficace (3-10 °C), source primaire, concordante
+BLE-066;PLAGE;non;Concordante avec la valeur retenue
+BLE-067;PLAGE;non;Source secondaire, borne basse différente (0 °C)
+BLE-061;INEFFICACE;oui;Seule valeur : bornes hors desquelles la vernalisation s'arrête
+BLE-062;;oui;Source primaire, concordante avec une source secondaire
+BLE-063;;non;Source secondaire, même fourchette
+BLE-064;ALTERNANCE;oui;Seule valeur pour le froid en alternance (15-20 jours)
+COLZA-026;;oui;Valeur unique (2 330), même chiffre que l'autre ligne, qui n'a qu'une borne
+COLZA-001;;non;Même valeur, notée comme une fourchette incomplète
+COLZA-027;;oui;Bulletin de santé du végétal 2026, source primaire et récente
+COLZA-002;;non;Concordante, source secondaire
+COLZA-011;;oui;"Tolérance observée au champ (−6 à −5 °C) ; on retient −5 °C, début des dégâts ; l'autre valeur est dite « théorique »"
+COLZA-008;;non;Valeur « théorique » selon la source elle-même
+COLZA-012;;oui;Tolérance observée (−5 °C), même logique qu'à la floraison
+COLZA-010;;non;Valeur théorique de la même source
+COLZA-017;;oui;"Choisie pour le 77 : sol profond, climat océanique dégradé (Terres Inovia 2025) ; les autres régions restent dans le référentiel"
+COLZA-013;;non;Autre région : sol superficiel, climat océanique
+COLZA-014;;non;Autre région : sol superficiel, océanique dégradé et semi-continental
+COLZA-015;;non;Autre région : climat méditerranéen
+COLZA-016;;non;Autre région : sol profond, climat océanique
+COLZA-018;;non;Autre région : sol profond, climat semi-continental
+COLZA-028;;oui;Fichier plante STICS (INRAE), source primaire
+COLZA-020;;non;Concordante, source secondaire
+COLZA-024;;oui;Seule valeur semis → début de floraison
+COLZA-025;FIN_FLORAISON;oui;Seule valeur semis → fin de floraison
+COLZA-034;;oui;STICS, variété Goéland : valeur du milieu des trois variétés (940, 1 000, 1 002)
+COLZA-030;;non;STICS, variété Olphi
+COLZA-032;;non;STICS, variété Pollen
+COLZA-035;;oui;"STICS, variété Goéland, comme pour la phase précédente ; les trois variétés donnent 760"
+COLZA-031;;non;STICS, variété Olphi (même valeur)
+COLZA-033;;non;STICS, variété Pollen (même valeur)
+MAIS-002;;oui;"Valeur déjà utilisée par l'application (CHALEUR_FLORAISON 36 °C, ARVALIS) ; 4 sources concordantes"
+MAIS-017;;non;Concordante avec la valeur retenue
+MAIS-018;;non;Concordante avec la valeur retenue
+MAIS-049;;non;Concordante avec la valeur retenue
+MAIS-050;;non;Concordante avec la valeur retenue
+MAIS-051;GRAVE;oui;Dégâts graves à 38 °C, source française primaire de 2026, une autre source concordante
+MAIS-052;GRAVE;non;Concordante, source internationale
+MAIS-016;GRAVE;non;Concordante avec la valeur retenue
+MAIS-020;GRAVE;non;Concordante (38 °C toléré sans dégât irréversible)
+MAIS-007;;oui;Valeur déjà utilisée par l'application (Lorgeou, ARVALIS)
+MAIS-037;;non;Fourchette 80-90, concordante
+MAIS-038;;non;Concordante avec la valeur retenue
+MAIS-012;;min;Début de la fenêtre de semis déjà utilisé par l'application (ARVALIS)
+MAIS-011;;max;Fin de la fenêtre de semis déjà utilisée par l'application (ARVALIS)
+MAIS-013;;oui;"Valeur déjà utilisée par l'application ; trois sources concordantes (6 °C)"
+MAIS-055;;non;Concordante avec la valeur retenue
+MAIS-056;;non;Concordante avec la valeur retenue
+MAIS-057;;non;Concordante avec la valeur retenue
+MAIS-014;;oui;"Valeur déjà utilisée par l'application ; trois sources concordantes (30 °C)"
+MAIS-046;;non;Concordante avec la valeur retenue
+MAIS-047;;non;Concordante avec la valeur retenue
+MAIS-048;;non;Concordante avec la valeur retenue
+MAIS-019;;oui;ARVALIS : ralentissement dès 36 °C, premier effet de la chaleur
+MAIS-053;;non;Stress à 38 °C, effet plus tardif
+MAIS-054;;non;Stress à 37-38 °C, effet plus tardif
+MAIS-031;;oui;"Maïs grain, floraison → maturité (ARVALIS) ; les autres lignes visent le maïs fourrage"
+MAIS-022;;non;Maïs fourrage (récolte à 32 % de matière sèche)
+MAIS-029;;non;Maïs fourrage
+MAIS-030;;non;Maïs fourrage
+MAIS-035;;oui;Perspectives Agricoles n° 309 (ARVALIS), même source que les valeurs de l'application, toutes précocités
+MAIS-034;;non;Une seule date de semis (1er mai), moins générale
+MAIS-023;;non;Maïs fourrage
+MAIS-036;;non;Maïs fourrage
+MAIS-025;;oui;Source française (Poitou-Charentes), cohérente avec T_OPTIMALE_MIN et T_OPTIMALE_MAX retenus (28 et 30 °C)
+MAIS-026;;non;Désaccord signalé avec la ligne retenue
+MAIS-028;;oui;"FAO, fiche maïs ; trois lignes concordantes (500-800 mm), on retient le milieu (650 mm)"
+MAIS-027;;non;Concordante avec la valeur retenue
+MAIS-064;;non;Doublon de la fiche FAO
+MAIS-032;;oui;ARVALIS, toutes précocités (1 600-2 100)
+MAIS-033;;non;Précoces seulement, compris dans la fenêtre retenue
+MAIS-065;;non;Doublon de la valeur retenue
+MAIS-040;;oui;Valeur utilisée par l'application (GEL_AUTOMNE −2 °C, gel des tiges)
+MAIS-039;;non;Période déduite et non sourcée
+MAIS-045;;oui;FAO-56, table de référence
+MAIS-044;;non;Concordante avec la valeur retenue
+MAIS-058;;oui;Source française primaire de 2026
+MAIS-059;;non;Ecocrop (FAO), source internationale
+MAIS-060;;oui;Source française primaire de 2026, cohérente avec la plage optimale 28-30 °C
+MAIS-061;;non;Ecocrop (FAO), source internationale
+OLIVIER-001;ARBEQUINA;oui;Besoin en froid de l'Arbequina, deux sources concordantes
+OLIVIER-002;ARBEQUINA;non;Concordante avec la valeur retenue
+OLIVIER-003;LECCINO_FRANTOIO;oui;Besoin en froid de Leccino et Frantoio
+OLIVIER-004;LECCINO_FRANTOIO;non;Même fourchette que la valeur retenue
+OLIVIER-005;ANNULATION;oui;Seule valeur : températures qui annulent le froid accumulé
+OLIVIER-006;OPTIMUM;oui;Seule valeur : température optimale du modèle de froid
+OLIVIER-007;;oui;Journée de l'oléiculture (SITEVI), source française
+OLIVIER-008;;non;Plage plus large (5-15,5 °C)
+OLIVIER-012;;oui;SITEVI, source française : dégâts dès −8 °C (début des dégâts)
+OLIVIER-010;AERIEN;oui;Destruction des parties aériennes à −12 °C, deux sources concordantes
+OLIVIER-011;AERIEN;non;Concordante avec la valeur retenue
+OLIVIER-015;;oui;"Source primaire de 2021 ; on retient −15 °C, début de la mortalité"
+OLIVIER-016;;non;Valeur plus froide (−17 °C), moins prudente
+OLIVIER-017;;non;Source secondaire
+OLIVIER-025;;oui;FAO-56, table de référence
+OLIVIER-026;;non;Fourchette contradictoire avec la FAO
+OLIVIER-028;;oui;"SITEVI, source française ; on retient le milieu de 400-700 mm (550 mm)"
+OLIVIER-027;;non;Concordante (Ecocrop)
+OLIVIER-030;;oui;"SITEVI, source française ; on retient 32 °C, début de la plage de stress"
+OLIVIER-029;;non;Fourchette plus large (30-35 °C)
+OLIVIER-031;;non;Valeur unique plus haute (35 °C)
+OLIVIER-033;;oui;SITEVI, source française, concordante avec Ecocrop (40 °C)
+OLIVIER-032;;non;Concordante avec la valeur retenue
+ORGE-003;;oui;"ARVALIS 2024, la plus récente ; la source donne 2 °C comme valeur de référence (comme pour le blé)"
+ORGE-002;;non;ARVALIS plus ancien (0-2 °C)
+ORGE-024;;oui;"Fichier plante STICS (INRAE), cohérent avec les autres cultures ; trois sources concordantes (0 °C)"
+ORGE-021;;non;Concordante avec la valeur retenue
+ORGE-011;;non;Source secondaire
+ORGE-016;;oui;ARVALIS, essais en France (fenêtre conseillée)
+ORGE-015;;non;Une seule région (Saône-et-Loire)
+ORGE-017;;non;Une seule région (Pays de la Loire), une seule date
+ORGE-018;;non;Ouvrage ancien (Larousse agricole)
+SOJA-010;;oui;"Choisie pour le 77 : groupe 000, sud de l'Île-de-France (Terres Inovia 2024) ; les autres régions restent dans le référentiel"
+SOJA-009;;non;Autre région (nord de l'Île-de-France, Normandie…)
+SOJA-011;;non;Autre région
+SOJA-012;;non;Autre région
+SOJA-013;;non;Autre région
+SOJA-014;;non;Autre région
+SOJA-015;;non;Autre région
+SOJA-016;;non;Autre région
+SOJA-017;;non;Autre région
+SOJA-018;;non;Autre région
+SOJA-019;;non;Autre région
+SOJA-020;;non;Autre région
+SOJA-021;;non;Autre région
+SOJA-022;;non;Autre région
+SOJA-023;;non;Autre région
+SOJA-024;;non;Autre région
+SOJA-025;;non;Autre région
+SOJA-026;;non;Autre région
+SOJA-027;;non;Autre région
+SOJA-030;;oui;Terres Inovia, base utilisée en France (6 °C)
+SOJA-003;;non;Concordante, source secondaire
+SOJA-002;;non;FAO (10 °C), minimum de croissance, pas le zéro de végétation
+SOJA-033;;non;STICS prototype (5 °C), fichier générique
+SOJA-031;;oui;Terres Inovia, groupe 000 : cohérent avec la fenêtre de semis retenue
+SOJA-008;;non;Base non précisée par la source
+SOJA-032;;non;Très très précoce, Bretagne
+SOJA-035;;oui;STICS, groupe 00 : le plus proche du groupe 000 retenu pour le semis
+SOJA-037;;non;STICS, groupe I (plus tardif)
+SOJA-036;;oui;STICS, groupe 00, comme pour la phase précédente
+SOJA-038;;non;STICS, groupe I (plus tardif)
+SOJA-029;;oui;Essai de 2018, le plus récent des deux (estimation)
+SOJA-028;;non;Essai de 2017
+TOURNESOL-004;;oui;Valeur déjà utilisée par l'application (Casadebaig et al. 2017)
+TOURNESOL-016;;non;Bornes d'optimisation du même modèle
+TOURNESOL-015;;non;Base 6 °C, différente de celle de l'application (4,8 °C)
+TOURNESOL-005;;oui;Valeur déjà utilisée par l'application
+TOURNESOL-035;;non;Fourchette 80-90, proche de la valeur retenue
+TOURNESOL-018;;non;Base 6 °C, différente de celle de l'application
+TOURNESOL-011;;min;Début de la fenêtre de semis déjà utilisé par l'application
+TOURNESOL-010;;max;Fin de la fenêtre de semis déjà utilisée par l'application
+TOURNESOL-012;;oui;Valeur déjà utilisée par l'application (4,8 °C)
+TOURNESOL-051;;non;Concordante avec la valeur retenue
+TOURNESOL-052;;non;Concordante avec la valeur retenue
+TOURNESOL-049;;non;Base 6 °C, autre convention
+TOURNESOL-050;;non;Base 6 °C, autre convention
+TOURNESOL-026;;non;Ligne qui mêle base, optimum et température critique
+TOURNESOL-021;;oui;Base 4,8 °C comme l'application : précoces 1 780, mi-précoces 1 840
+TOURNESOL-019;;non;Précoces seulement, compris dans la fenêtre retenue
+TOURNESOL-020;;non;Mi-précoces seulement, compris dans la fenêtre retenue
+TOURNESOL-014;;non;Base 6 °C, autre convention
+TOURNESOL-031;;non;Base non précisée (double culture)
+TOURNESOL-032;;non;Wallonie, base non précisée
+TOURNESOL-017;;oui;Casadebaig et al., même modèle que les valeurs de l'application
+TOURNESOL-033;;non;Doublon de la valeur retenue
+TOURNESOL-046;;oui;Terres Inovia : ETR/ETM ≥ 70 %, règle déjà utilisée par l'application (EAU_VEGETATIVE)
+TOURNESOL-022;;non;Perte de rendement après 10 jours de déficit : une conséquence, pas un seuil
+TOURNESOL-024;;oui;"Premiers dégâts (pollen) à −1,1 °C ; seule source trouvée (américaine)"
+TOURNESOL-023;;non;Dégâts plus graves (−3,9 °C)
+TOURNESOL-037;;non;Dégâts sur le bouton (−3,9 °C)
+TOURNESOL-036;;oui;"Source primaire ; on retient −6 °C, début des dégâts au stade 2 feuilles"
+TOURNESOL-025;;non;Source secondaire
+TOURNESOL-039;;non;Source secondaire, stade plantule
+TOURNESOL-056;;oui;Guide de culture Terres Inovia 2026, source primaire
+TOURNESOL-027;;non;Concordante, source secondaire
+TOURNESOL-028;;oui;"FAO, source primaire ; on retient le milieu de 600-1 000 mm (800 mm) ; à relire, la fiche française dit 400 mm"
+TOURNESOL-030;;non;Concordante avec la valeur retenue
+TOURNESOL-029;;non;Source secondaire (400 mm)
+TOURNESOL-044;;oui;FAO-56, table de référence
+TOURNESOL-043;;non;Fourchette de la fiche FAO, moins précise
+VIGNE-003;UNE_FEUILLE;oui;Seule valeur au stade 1 feuille étalée
+VIGNE-004;DEUX_FEUILLES;oui;"Seule valeur au stade 2 feuilles étalées ; on retient 0 °C, début des dégâts"
+VIGNE-006;COTON;oui;On retient −3 °C, valeur la plus prudente au stade bourgeon dans le coton
+VIGNE-005;COTON;non;Valeur plus froide (−6 °C), avertissement de 2006
+VIGNE-007;DORMANCE;oui;Seule valeur pour le bourgeon dormant
+VIGNE-012;POINTE_VERTE;oui;Valeur unique et précise (−2,2 °C) au stade pointe verte
+VIGNE-013;POINTE_VERTE;non;Fourchette −4 à −2, concordante
+VIGNE-039;POINTE_VERTE;non;Fourchette −4 à −2, concordante
+VIGNE-010;;oui;"Source primaire ; on retient −15 °C, début de la mortalité"
+VIGNE-009;;non;Concordante, source secondaire
+VIGNE-011;;non;Valeurs plus froides (−25,7 à −21,9 °C), cépages américains
+VIGNE-015;GST;oui;Seule valeur pour l'indice GST
+VIGNE-016;HUGLIN_CEPAGES;oui;Seule valeur : besoins des cépages selon Huglin
+VIGNE-017;HUGLIN_CLASSES;oui;Seule valeur : classes de l'indice de Huglin
+VIGNE-018;HUGLIN_K;oui;Seule valeur : coefficient de longueur du jour
+VIGNE-020;HUGLIN_MIN;oui;Source primaire (fiche indicateur), concordante
+VIGNE-019;HUGLIN_MIN;non;Concordante, source secondaire
+VIGNE-021;FRAICHEUR_NUITS;oui;Seule valeur pour l'indice de fraîcheur des nuits
+VIGNE-022;SECHERESSE;oui;Système CCM Géoviticole, version la plus récente de la classification
+VIGNE-023;SECHERESSE;non;Classification de 2004, plus ancienne
+VIGNE-038;WINKLER_MIN;oui;Zorer et al. 2011, source primaire datée
+VIGNE-037;WINKLER_MIN;non;Valeur basse (850), contexte des Pouilles
+VIGNE-033;;oui;Source primaire, concordante avec AgriClim (10 °C)
+VIGNE-034;;non;Concordante (AgriClim)
+BETTERAVE-007;;oui;Source française (bilan gel), concordante (−5 °C)
+BETTERAVE-006;;non;Concordante, source étrangère
+BETTERAVE-008;;oui;On retient −2 °C, début des pertes (1 à 25 %)
+BETTERAVE-009;GRAVE;oui;Pertes fortes, re-semis parfois nécessaire (−5,5 °C)
+BETTERAVE-022;;oui;Fichier plante STICS (INRAE), source primaire française
+BETTERAVE-010;;non;Modèle morphogénétique (0 °C), autre convention
+BETTERAVE-012;;non;Convention américaine (10 °C)
+BETTERAVE-013;;oui;Source primaire, levée bien définie (80 % de la population)
+BETTERAVE-014;;non;Ordre de grandeur, source secondaire
+BETTERAVE-021;;non;Base non précisée
+BETTERAVE-015;;oui;Base 0 °C explicite (2 400-2 800)
+BETTERAVE-016;;non;Converti d'une base américaine de 10 °C
+BETTERAVE-018;;oui;Tereos 2025, la plus récente
+BETTERAVE-017;;non;Ouvrage ancien (Larousse agricole)
+POMME_DE_TERRE-023;;oui;Fichier plante STICS (INRAE), source primaire française
+POMME_DE_TERRE-007;;non;Manitoba (7 °C), autre convention
+POMME_DE_TERRE-019;;non;Modèle néerlandais (2,2 °C)
+POMME_DE_TERRE-020;;non;Modèle néerlandais (0 °C)
+POMME_DE_TERRE-009;;oui;Fourchette en degrés-jours, convertie de °F (seule source en °C·j)
+POMME_DE_TERRE-011;;non;Unité différente (P-days)
+POMME_DE_TERRE-025;;oui;STICS, variété Bintje, source primaire
+POMME_DE_TERRE-021;;non;Base non précisée
+POMME_DE_TERRE-013;;non;Unité différente (P-days)
+POMME_DE_TERRE-014;;oui;Date de plantation idéale
+POMME_DE_TERRE-015;;non;Plage seulement tolérée
+POMME_DE_TERRE-018;;oui;FAO-56, climat continental, plantation en mai
+POMME_DE_TERRE-016;;non;Variétés demi-précoces à tardives, source secondaire
+POMME_DE_TERRE-017;;non;Variétés précoces, source secondaire
+POMME_DE_TERRE-026;;oui;STICS, variété Bintje, comme pour la phase précédente
+POMME_DE_TERRE-022;;non;Base non précisée
+MAIS-063;;oui;Température du sol, mesurée au bon endroit (10 °C)
+MAIS-062;;non;Même valeur, classée par erreur sur la température de l'air
+OLIVIER-021;INDUCTION_TMAX;oui;Seule valeur : températures maximales qui favorisent l'induction florale
+OLIVIER-022;INDUCTION_TMIN;oui;Seule valeur : températures minimales qui favorisent l'induction florale
+OLIVIER-014;JEUNES_ARBRES;oui;"Seule valeur pour les jeunes arbres ; on retient −6 °C, début des dégâts"
+OLIVIER-020;RACINES;oui;Seule valeur pour le gel des racines (sol)
