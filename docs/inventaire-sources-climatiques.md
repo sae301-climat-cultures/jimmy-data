@@ -173,13 +173,13 @@ disent ce que le serveur fournit en plus.
 
 ## 5. À quoi sert chaque source
 
-Proposition, **à valider en équipe**. Les numéros sont ceux du backlog du J1.
+Décidé le 17/12/2026 : DRIAS reste dans le MVP, avec un sélecteur de source (comme le dit `architecture.md` §0 du dépôt de l'application). Le reste du tableau est une proposition pour le palier 2. Les numéros sont ceux du backlog du J1.
 
 | Fonctionnalité | Palier | Source | Pourquoi celle-là |
 |---|---|---|---|
 | Verdict et carte du blé dans le 77 (1.1 à 1.3, 4.1, 4.2) | MVP | **Open-Meteo**, 7 modèles | fourchette entre 7 modèles (l'énoncé demande d'en comparer au moins 2) ; source attendue par l'énoncé |
 | Résumé climatique de la commune : gel, chaleur, pluie (3.3) | MVP | **Open-Meteo** | mêmes séries que le verdict |
-| Contrôle des résultats Open-Meteo dans le 77 | MVP (interne, non affiché) | **DRIAS** | source la plus juste pour la France : elle dit si l'écart de 0,40 °C d'Open-Meteo change des verdicts |
+| Verdict du blé dans le 77 avec DRIAS, au choix par le sélecteur de source | MVP | **DRIAS** (CNRM-CM5/ALADIN63, RCP 4.5 et RCP 8.5) | source la plus juste pour la France (écart à SAFRAN 0,12 °C contre 0,40 °C) ; les deux sources ne sont jamais mélangées |
 | Toute la France, 10 cultures | palier 2 | Open-Meteo, puis DRIAS et NEX | le code ne change pas : il faut seulement une base plus grande |
 | Comparaison des modèles (6.1 à 6.5) | palier 2 | **NEX**, 30 modèles | fourchette bien plus solide qu'avec 7 modèles |
 | Comparaison des scénarios (« et si on réduit les émissions ? ») | palier 2 | **DRIAS** (RCP 4.5 / 8.5) et **NEX** (SSP2-4.5 / 5-8.5) | Open-Meteo n'a qu'un scénario |
