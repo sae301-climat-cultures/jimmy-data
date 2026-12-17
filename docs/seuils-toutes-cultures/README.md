@@ -1,4 +1,4 @@
-# Seuils de toutes les cultures (mis à jour le 14/12/2026)
+# Seuils de toutes les cultures (mis à jour le 17/12/2026)
 
 Ce dossier contient deux documents, qui ont chacun leur rôle :
 
@@ -13,10 +13,46 @@ Ce dossier contient deux documents, qui ont chacun leur rôle :
 | `referentiel/sources.csv` | 169 documents, une ligne par document |
 | `referentiel/notes.csv` | 82 informations sans seuil utilisable, à ne pas calculer |
 | `referentiel/listes.csv` | Les valeurs permises de chaque colonne codée |
+| `referentiel/seuils_retenus.csv` | **Le fichier d'import dans la base** : 246 seuils, une valeur retenue par seuil (voir « Une valeur par seuil ») |
+| `referentiel/choix_seuils.csv` | Écrit à la main : pour chaque seuil trouvé dans plusieurs sources, la ligne retenue et pourquoi |
 
 **Vérification.** Les 372 lignes d'origine ont été vérifiées par Lord le 11/12/2026 (`verifie_par`). Les 37 lignes ajoutées le même jour (`origine = J2-recherche-11-12`) sont marquées `À RELIRE` : elles doivent être relues avant de servir. Les 87 lignes ajoutées le 14/12/2026 (`origine = J2-recherche-14-12` : semis, durée du cycle, base, plafond et degrés-jours de l'orge, du colza, du soja, de la betterave et de la pomme de terre) sont aussi `À RELIRE`.
 
 **Application.** Elle n'utilise aucun de ces fichiers directement. Les règles qu'elle applique sont dans `sae301-climat-cultures/sql/04_referentiel_candidat.sql` ; la colonne `utilise_application = oui` marque les 40 seuils qui en viennent.
+
+## Une valeur par seuil (17/12/2026)
+
+Un **seuil**, c'est une culture × un indicateur × une phase, par exemple le gel du blé à la montaison. Quand les sources
+parlent de choses différentes (blé endurci ou non, dégâts graves, variété), le seuil a une **variante** :
+`BLE.GEL.HIVER.ENDURCI`, `MAIS.CHALEUR.FLORAISON.GRAVE`.
+
+Plusieurs lignes de `seuils.csv` peuvent décrire le même seuil (une par source). On en **retient une seule** ; les autres
+restent dans `seuils.csv`, avec leur source, marquées `retenu = non`. L'ordre de choix :
+
+1. la valeur déjà utilisée par l'application ;
+2. une source primaire française (ARVALIS, INRAE, Terres Inovia…) plutôt qu'une source secondaire ou étrangère ;
+3. la valeur propre au stade plutôt que celle du cycle entier ;
+4. la plus récente.
+
+Pour une valeur qui dépend de la région, on prend celle du 77 (zone du MVP) : colza en sol profond et climat océanique
+dégradé, soja du groupe 000 au sud de l'Île-de-France. Les autres régions restent dans `seuils.csv`.
+
+**Une valeur ou une plage.** Les seuils qui sont par nature une fenêtre gardent un minimum et un maximum : dates de semis,
+degrés-jours, plages de température (vernalisation, optimum, froid de l'olivier), jours de vernalisation, indices
+viticoles. Les autres ont **une seule valeur**. Si la source retenue donne une fourchette, on prend :
+pour le gel et le froid, la borne la plus chaude (début des dégâts) ; pour la chaleur, la borne la plus basse ;
+sinon le milieu. La colonne `raison_choix` le dit.
+
+Colonnes ajoutées à `seuils.csv` : `seuil` (le code), `retenu` (`oui`, `non`, ou `min` / `max` pour une fenêtre faite
+de deux lignes) et `raison_choix`.
+
+`seuils_retenus.csv` a une ligne par seuil : le code, la culture, l'indicateur, la variable météo, la phase, la forme
+(`VALEUR` ou `PLAGE`), la valeur ou les bornes, l'unité, la ligne retenue (`id_seuil_retenu`) et sa source
+(`id_source`), les lignes écartées, la raison du choix, et `relecture`.
+
+**À relire.** Les 130 seuils où il a fallu choisir entre plusieurs lignes, ou dont la ligne n'était pas encore relue,
+sont marqués `relecture = À RELIRE`. Pour changer un choix, on modifie `choix_seuils.csv` puis on régénère ; le script
+refuse un seuil qui aurait plusieurs lignes et aucun choix.
 
 ## Comment c'est organisé
 
@@ -132,6 +168,6 @@ python outils/structurer_seuils.py docs/seuils-toutes-cultures/seuils_toutes_cul
 
 Pour ajouter une valeur : une ligne dans `seuils_toutes_cultures.csv`, avec sa source complète, puis on régénère. Le script refait l'Excel de l'agrégat et tout le référentiel.
 
-Le script contient toutes les règles de classement : quel paramètre donne quel indicateur, quel libellé donne quelle phase. Pour corriger un classement, on change la règle dans le script, puis on régénère. On ne modifie jamais à la main les fichiers du dossier `referentiel/`.
+Le script contient toutes les règles de classement : quel paramètre donne quel indicateur, quel libellé donne quelle phase. Pour corriger un classement, on change la règle dans le script, puis on régénère. On ne modifie jamais à la main les fichiers du dossier `referentiel/`, sauf `choix_seuils.csv`, qui contient les choix de l'équipe.
 
 L'ancien tableau v1 et son Excel à un onglet par culture restent dans l'historique git (commit `e8bc29f`). `outils/fusion_seuils.py` est l'outil qui avait fusionné les fichiers du J1 et du J2 en ce tableau.
