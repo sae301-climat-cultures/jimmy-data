@@ -31,7 +31,7 @@ Dans les tableaux : ✅ fourni · ⚠️ fourni en partie · ❌ absent · **?**
 | Écart de température moyenne avec SAFRAN, 1991-2020, 150 communes | 0,40 °C | 0,12 °C (avantagé : corrigé sur SAFRAN) | non mesuré |
 | Jours incohérents (min > max, moyenne hors de l'intervalle) | 0,02 % à 0,92 % selon le modèle ; jusqu'à 30 % des jours à certains points | 0 | 0 (0,001 % pour un modèle) |
 | Points de grille, France | 6 399 | 9 872 | 1 136 |
-| Points de grille, 77 | 89 | 108 | — |
+| Points de grille, 77 | 89 | 108 | - |
 | Licence | CC BY 4.0, mention obligatoire | Licence Ouverte (conditions du portail à relire) | à clarifier : CC BY-SA 4.0, CC BY 4.0 ou CC0 selon les fichiers |
 
 ---
