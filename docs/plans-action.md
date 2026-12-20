@@ -1,4 +1,4 @@
-# Plans d'action — FLORA2050 (SAÉ 3.01, FA2)
+# Plans d'action : FLORA2050 (SAÉ 3.01, FA2)
 
 État au 04/12/2026 au soir, relu le 09/12/2026 (plans 1 à 5 faits pour le MVP ; détail de l'application dans
 `sae301-climat-cultures`, `docs/conception/avancement-j2.md` et `points-ouverts.md` sur `dev`).
@@ -21,14 +21,14 @@ Chemin critique du MVP : **1 → 2 → 3 → 4 → 5**. Le plan 6 peut avancer e
 
 ---
 
-## Plan 1 — Pipeline d'extraction
+## Plan 1 : Pipeline d'extraction
 
 Objectif : pour chaque source, des séries E1 du 77 (puis de la France) dans le stockage Parquet, servies par l'API.
 Réalisé le 27/11/2026 sur le PC fixe, données dans `F:/jimmy-data` (`JIMMY_DATA_HOTE`, 872 Go libres).
 
 | Étape | Source | Commande (conteneur `outils`) | État | Résultat |
 |---|---|---|---|---|
-| 1.1 | — | `docker compose up -d --build` | ✅ | `/sante` répond |
+| 1.1 | - | `docker compose up -d --build` | ✅ | `/sante` répond |
 | 1.2 | NEX-GDDP | `telecharger_nex --modeles MRI-ESM2-0 --scenarios ssp245 --debut 2049 --fin 2050 --zone 77`, puis `--debut 2050 --fin 2050 --zone france` | ✅ | 77 : 30 points, 2 ans en 2 min 54 s. France : les 2 morceaux de longitude sont acceptés après correction (voir plus bas) ; 2 059 points, **16 Mo de brut par an**, valeurs identiques à l'import 77 au même point |
 | 1.3 | NEX-GDDP | `telecharger_nex --modeles MRI-ESM2-0 CNRM-CM6-1 IPSL-CM6A-LR EC-Earth3 MPI-ESM1-2-HR --scenarios ssp245 ssp585 --debut 1990 --fin 2100 --zone 77 --paralleles 6` | ✅ | **10 simulations** × 30 points, 1990-2100 (40 542 jours), calendrier standard, 0 jour écarté ; ~10 à 20 min chacune ; `/simulations` les liste. 322 Mo de séries + 209 Mo de brut pour le 77 |
 | 1.4 | Open-Meteo | `verifier_couverture` (T14) | ✅ | 6 modèles jusqu'au 2050-12-31 ; **EC_Earth3P_HR s'arrête au 2050-01-01** → `FIN_MODELE` dans `open_meteo.py` |
@@ -85,7 +85,7 @@ Points de vigilance :
 - **Clé Open-Meteo** : dans `.env` seulement ; elle n'apparaît ni dans les logs, ni dans le cache, ni dans les exports (vérifié).
 - **R8** : une simulation = source × modèle × scénario. On ne les mélange jamais, ni dans les séries ni dans les synthèses.
 
-## Plan 2 — Contrôle qualité des données
+## Plan 2 : Contrôle qualité des données
 
 Objectif : savoir, pour chaque point × simulation × période, si la série est exploitable, sans jamais corriger une valeur.
 
@@ -105,7 +105,7 @@ Objectif : savoir, pour chaque point × simulation × période, si la série est
 | DRIAS ALADIN63 | 11 jours en tout | 0,00 °C | Bruit de stockage float32 après K → °C : `t_moy` dépasse `t_max` de 1e-5 °C | Tolérance de 0,01 °C dans `qualite.py` : plus compté comme incohérence (valeurs inchangées) |
 | Open-Meteo EC_Earth3P_HR, MRI, NICAM, CMCC | 1 à 237 jours (≤ 0,012 %) | 0,1 à 0,4 °C | Valeurs arrondies au dixième par l'API, chaque variable agrégée séparément | Signalé, sans effet sur le calcul |
 | Open-Meteo **FGOALS_f3_H** | 3 688 jours (0,19 %), surtout mai à juillet ; 588 jours `t_min > t_max` | médiane 0,3 °C, p95 1,1 °C, max 1,9 °C | Correction de biais appliquée à chaque variable séparément (déjà vu au J1) | **À trancher par DATA** : garder FGOALS (0,19 % des jours) ou l'écarter des synthèses |
-| NEX-GDDP (10 simulations) | 0 | — | — | — |
+| NEX-GDDP (10 simulations) | 0 | - | - | - |
 
 ### Incohérences Open-Meteo sur la France (mesure du 30/11/2026, à expliquer)
 
@@ -148,7 +148,7 @@ et plus sec. Sa correction de biais repose sur une observation mondiale à 0,25�
 la référence elle-même a son incertitude. Pour les indicateurs en degrés-jours, l'écart NEX se traduit
 par des stades atteints plus tôt : ne comparer des résultats qu'au sein d'une même source (R8).
 
-## Plan 3 — Base de données et rattachement
+## Plan 3 : Base de données et rattachement
 
 | Étape | Action | État | Critère de fin |
 |---|---|---|---|
@@ -158,7 +158,7 @@ par des stades atteints plus tôt : ne comparer des résultats qu'au sein d'une 
 | 3.4 | Ajouter les simulations NEX et DRIAS dans `dim_modele` (`source_donnees`, `code_api`, `scenario`) | ✅ | `sql/03_modeles_nex_drias.sql` : 10 NEX + 2 DRIAS, `retenu = false` en attente de DATA. À monter aussi dans `docker-entrypoint-initdb.d` lors de la fusion de `feature/docker` (3.2) |
 | 3.5 | Prévenir DATA des changements du contrat (E2 par source, `id_point` à 3 décimales, `modele` en VARCHAR(60)) | ✅ / 🟡 | Contrat figé et tagué `contrat-v1` (T01, décision A4 du 04/12). La **v1.1** (agrégat `satisfaction_eau`, `sens = min_requis`) est proposée au §6 du contrat, pas encore validée ni taguée |
 
-## Plan 4 — Moteur phénologique et précalcul
+## Plan 4 : Moteur phénologique et précalcul
 
 Objectif : stories 4.1 à 4.5 et T.1. Le moteur est un paquet Python pur qui lit des séries E1 et produit les faits.
 
@@ -175,23 +175,23 @@ Objectif : stories 4.1 à 4.5 et T.1. Le moteur est un paquet Python pur qui lit
 
 Décision prise (C4, D16) : le moteur et le précalcul vivent dans **`jimmy-data`** ; l'application ne lit que les faits en base.
 
-## Plan 5 — Application web (MVP)
+## Plan 5 : Application web (MVP)
 
 Ordre du backlog : fiche culture → carte → détail.
 
 | Étape | Story | Action | État |
 |---|---|---|---|
-| 5.1 | — | PostgreSQL en développement (`DATABASE_URL`) ; SQLAlchemy et psycopg dans `requirements.txt` | ✅ |
+| 5.1 | - | PostgreSQL en développement (`DATABASE_URL`) ; SQLAlchemy et psycopg dans `requirements.txt` | ✅ |
 | 5.2 | 2.1, 2.2 | Fiche culture (requête `fiche_culture`) : stades, règles, sources, lignes de test signalées | ✅ |
 | 5.3 | 1.1, 1.2 | Choix culture × période ; carte du département (toute la France) | ✅ carte du Gers en 0,5 s |
 | 5.4 | 1.3, 1.5, T.1 | Détail commune : verdict, accord entre modèles, fourchette, fenêtre de semis, stade bloquant, badge de fiabilité | ✅ couches 1 et 2, réserve utile inconnue et distance au point signalées (C7) |
 | 5.5 | 3.4 | Comparaison à la référence (`evolution_reference`) | ✅ requête `evolution_reference` sur la fiche commune |
 | 5.6 | 6.7 | Choix de la source (Open-Meteo / NEX / DRIAS) et du scénario dans l'interface | 🔴 après MVP (D5 : Open-Meteo seul au MVP) |
-| 5.7 | — | Comptes et favoris selon `rgpd.md` (D19, E4) | ✅ fusionné dans `dev` (`696aaf1`) ; envoi d'e-mail non branché |
+| 5.7 | - | Comptes et favoris selon `rgpd.md` (D19, E4) | ✅ fusionné dans `dev` (`696aaf1`) ; envoi d'e-mail non branché |
 
 Les pages lisent les faits réels de la base France (D18 : accueil, département, commune, culture, sources).
 
-## Plan 6 — Conteneurs et hébergement
+## Plan 6 : Conteneurs et hébergement
 
 | Étape | Action | État |
 |---|---|---|
@@ -200,7 +200,7 @@ Les pages lisent les faits réels de la base France (D18 : accueil, département
 | 6.3 | **Décision d'équipe** sur l'hébergement : serveur de l'IUT, VM, ou PC de l'équipe pendant les démos. L'offre gratuite d'AlwaysData ne peut porter que l'application et les faits précalculés | ✅ décision E1, **rectifiée le 10/12** : application et base (précalcul, seuils) sur AlwaysData ; seule l'API Jimmy-Data reste en local |
 | 6.4 | Selon la décision : déploiement de l'application (T17) ; Jimmy-Data reste local si besoin | 🔴 reporté (E1) |
 
-## Plan 7 — Organisation du code entre les PC et l'équipe
+## Plan 7 : Organisation du code entre les PC et l'équipe
 
 | Dépôt | Remote | Rôle |
 |---|---|---|
