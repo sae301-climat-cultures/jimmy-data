@@ -1,0 +1,107 @@
+# Commande /relis pour les PR de jimmy-data.
+#
+# Les issues vivent dans le dépôt sae301-climat-cultures. Ici :
+# - à l'ouverture d'une PR qui ferme une issue (Closes sae301-climat-cultures/sae301-climat-cultures#N),
+#   le relecteur noté dans l'issue (« Relecteur : @login ») est demandé ;
+# - le commentaire « /relis » sur une PR ajoute son auteur aux relecteurs.
+# L'auteur de la PR ne peut pas se désigner. Ce workflow tourne depuis main.
+name: Relecteur
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request:
+    types: [opened, reopened, edited, ready_for_review]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  relecteur:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request' || startsWith(github.event.comment.body, '/relis')
+    steps:
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            /** Lit le login noté dans « Relecteur : @login », ou null s'il n'y en a pas. */
+            function lireRelecteur(texte) {
+              if (!texte) {
+                return null;
+              }
+              const trouve = texte.match(/^Relecteur : @([A-Za-z0-9-]+)/m);
+              if (trouve) {
+                return trouve[1];
+              }
+              return null;
+            }
+
+            /** Écrit un commentaire sur une issue ou une PR. */
+            async function repondre(numero, message) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                issue_number: numero, body: message,
+              });
+            }
+
+            /** Demande la relecture d'une PR à un membre, sauf s'il en est l'auteur. */
+            async function demanderRelecture(numeroPr, auteurPr, login) {
+              if (login === auteurPr) {
+                return;
+              }
+              await github.rest.pulls.requestReviewers({
+                owner: context.repo.owner, repo: context.repo.repo,
+                pull_number: numeroPr, reviewers: [login],
+              });
+            }
+
+            /** Liste les issues qu'une PR ferme (numéro et texte). */
+            async function issuesFermees(numeroPr) {
+              const requete = `query($owner: String!, $repo: String!, $numero: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  pullRequest(number: $numero) {
+                    closingIssuesReferences(first: 10) { nodes { number body } }
+                  }
+                }
+              }`;
+              const reponse = await github.graphql(requete, {
+                owner: context.repo.owner, repo: context.repo.repo, numero: numeroPr,
+              });
+              return reponse.repository.pullRequest.closingIssuesReferences.nodes;
+            }
+
+            /** /relis sur une PR : ajoute l'auteur du commentaire aux relecteurs. */
+            async function relisPr(issue, login) {
+              if (issue.user.login === login) {
+                await repondre(issue.number, `@${login} on ne relit pas sa propre PR.`);
+                return;
+              }
+              await demanderRelecture(issue.number, issue.user.login, login);
+            }
+
+            /** Ouverture d'une PR : demande la relecture au relecteur noté dans chaque issue fermée. */
+            async function prOuverte(pr) {
+              const issues = await issuesFermees(pr.number);
+              for (const issue of issues) {
+                const login = lireRelecteur(issue.body);
+                if (login) {
+                  await demanderRelecture(pr.number, pr.user.login, login);
+                }
+              }
+            }
+
+            if (context.eventName === "pull_request") {
+              await prOuverte(context.payload.pull_request);
+            } else {
+              const issue = context.payload.issue;
+              const login = context.payload.comment.user.login;
+              if (!issue.pull_request) {
+                return;
+              }
+              await relisPr(issue, login);
+              await github.rest.reactions.createForIssueComment({
+                owner: context.repo.owner, repo: context.repo.repo,
+                comment_id: context.payload.comment.id, content: "+1",
+              });
+            }
